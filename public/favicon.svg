@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 40 40" width="32" height="32">
+  <title>records.xyz</title>
+  <!-- top-left: triangle -->
+  <path fill="#1a1522" d="M0 0H16L0 16Z"/>
+  <!-- top-right: half-disc tab (the accent cell) -->
+  <path fill="#2a1eff" d="M16 0H24A8 8 0 0 1 24 16H16Z"/>
+  <!-- bottom-left: quarter disc anchored top-left -->
+  <path fill="#1a1522" d="M0 16V32A16 16 0 0 0 16 16Z"/>
+  <!-- bottom-right: quarter disc anchored bottom-left -->
+  <path fill="#1a1522" d="M16 32H32A16 16 0 0 0 16 16Z"/>
+</svg>
