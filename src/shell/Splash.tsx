@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useLocation } from "react-router-dom"
 import { useConnection, useEnsName } from "wagmi"
 import { cn } from "cn"
-import { Art, Btn, EnsMark, Icon, Mascot, MascotCircle } from "@/kit"
+import { Art, Btn, EnsMark, Icon, Mascot } from "@/kit"
 import { sfx } from "@/game"
 import { useShell } from "./context"
 import { shortName } from "@/lib/format"
@@ -42,7 +42,8 @@ function Welcome({ hello, still }: { hello: string; still?: boolean }) {
   return (
     <>
       <p className="text-[clamp(16px,4.4vw,22px)] font-semibold tracking-[.02em] text-primary">records.xyz</p>
-      <MascotCircle size="min(58vmin, 300px)" mood={still ? "idle" : "wave"} still={still} />
+      {/* the mascot stands in the scene, its shadow on the page, rather than framed in a circle */}
+      <Mascot size="min(50vmin, 260px)" mood={still ? "idle" : "wave"} still={still} className="my-[1vmin]" />
       <h1 className="text-[clamp(34px,9.5vmin,64px)] leading-[1.05] font-semibold">{hello}</h1>
       <p className="max-w-[20em] text-[clamp(16px,4.2vw,20px)] leading-snug text-soft">
         Your <EnsMark className="mx-[0.1em]" /> ENS names, made fun.
