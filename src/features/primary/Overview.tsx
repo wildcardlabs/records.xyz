@@ -6,6 +6,7 @@ import { Addr, Art, Avatar, Btn, Chip, Skel } from "@/kit"
 import { sameAddr } from "@/lib/format"
 import type { PrimaryRow } from "@/lib/ens/primary"
 import { ChainMark } from "./ChainMark"
+import { TagKey, TagMap, type TagState } from "./TagMap"
 import { DEFAULT_TARGET, PLANETS, fetchPointsTo, look, targetKey } from "./sky"
 
 /**
@@ -21,6 +22,7 @@ function Overview({ address, rows, loading, error, onRetry, avatarName, onTap }:
     return q?.data ? sameAddr(q.data[key], address) : undefined
   }
   const order = [...PLANETS, DEFAULT_TARGET]
+  const stateFor = (key: string, n: string | null): TagState => (!n ? "none" : pointsFor(n, key) === undefined ? "checking" : pointsFor(n, key) ? "shown" : "hidden")
   const shown = rows ? order.filter((t) => { const r = rows.find((x) => targetKey(x.target) === targetKey(t)); return r?.name && pointsFor(r.name, targetKey(t)) }).length : 0
 
   return (
@@ -32,6 +34,13 @@ function Overview({ address, rows, loading, error, onRetry, avatarName, onTap }:
           <Addr value={address} className="text-[14px] text-soft" />
         </div>
       </div>
+      {/* the picture: you, each chain, and the tag it shows */}
+      {!loading && !error ? (
+        <div className="border-b border-line bg-gradient-to-b from-lilac/50 to-transparent px-2 pt-6 pb-4">
+          <TagMap address={address} avatarName={avatarName} rows={rows} stateFor={stateFor} onTap={onTap} />
+          <div className="mt-3"><TagKey /></div>
+        </div>
+      ) : null}
       {loading ? (
         <div className="grid gap-3 p-4">{[0, 1, 2, 3, 4].map((i) => <Skel key={i} className="h-11" />)}</div>
       ) : error ? (
@@ -50,11 +59,11 @@ function Overview({ address, rows, loading, error, onRetry, avatarName, onTap }:
                 <button type="button" disabled={!onTap} onClick={() => onTap?.(targetKey(t))} className="flex w-full items-center gap-3 px-4 py-3 text-left enabled:active:bg-lilac/40 sm:px-5">
                 <ChainMark target={t} size={40} />
                 <div className="min-w-0 flex-1">
-                  <div className="t-h3">{isDefault ? "Every other chain" : look(t).title}</div>
-                  <div className="t-small">{isDefault ? "Your default" : !r?.name ? "Not set" : r.viaDefault ? "Uses your default" : "Its own setting"}</div>
+                  <div className="t-h3 whitespace-nowrap">{isDefault ? "Every other chain" : look(t).title}</div>
+                  <div className="t-small [overflow-wrap:normal]">{isDefault ? "Your default" : !r?.name ? "Not set" : r.viaDefault ? "Uses your default" : "Its own setting"}</div>
                 </div>
-                <div className="flex min-w-0 flex-col items-end gap-1 text-right">
-                  <span className={cn("max-w-[46vw] truncate font-semibold sm:max-w-none", !r?.name && "text-faint")}>{r?.name ?? "No name"}</span>
+                <div className="flex shrink-0 flex-col items-end gap-1 text-right">
+                  <span className={cn("max-w-[9.5rem] truncate font-semibold", !r?.name && "text-faint")}>{r?.name ?? "No name"}</span>
                   {r?.name ? (
                     ok === undefined ? <Chip className="!text-[12px]">Checking…</Chip>
                     : ok ? <Chip tone="ok" className="!text-[12px]"><Art e="✅" size={13} /> Shown</Chip>
