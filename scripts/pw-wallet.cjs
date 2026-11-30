@@ -12,6 +12,8 @@ async function installWallet(page, address, { rpc = 'https://ethereum-rpc.public
     const sent = []
     window.__sent = sent
     const listeners = {}
+    let chainId = '0x1'
+    const emit = (e, v) => (listeners[e] || []).forEach((f) => f(v))
     window.ethereum = {
       isMetaMask: true,
       on: (e, f) => { (listeners[e] ||= []).push(f) },
@@ -19,11 +21,11 @@ async function installWallet(page, address, { rpc = 'https://ethereum-rpc.public
       request: async ({ method, params }) => {
         switch (method) {
           case 'eth_requestAccounts': case 'eth_accounts': return owner ? [owner] : []
-          case 'eth_chainId': return '0x1'
-          case 'net_version': return '1'
-          case 'wallet_switchEthereumChain': return null
+          case 'eth_chainId': return chainId
+          case 'net_version': return String(parseInt(chainId, 16))
+          case 'wallet_switchEthereumChain': chainId = params[0].chainId; setTimeout(() => emit('chainChanged', chainId), 0); return null
           case 'wallet_requestPermissions': case 'wallet_getPermissions': return [{ parentCapability: 'eth_accounts' }]
-          case 'eth_sendTransaction': sent.push({ method, tx: params[0] }); return '0x' + 'ab'.repeat(32)
+          case 'eth_sendTransaction': sent.push({ method, chainId, tx: params[0] }); return '0x' + 'ab'.repeat(32)
           case 'eth_signTypedData_v4': case 'personal_sign': sent.push({ method, params }); return '0x' + '11'.repeat(65)
           case 'eth_getTransactionReceipt': return null
           default: {

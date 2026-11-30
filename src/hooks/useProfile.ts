@@ -13,7 +13,7 @@ export const profileQueryKey = (name: string, recordsChainId: number) => ["profi
  */
 export function useRecordSet(name: string | undefined, recordsChainId: number, extraIds: string[] = [], opts: RecordSetOptions = {}) {
   const extraKey = extraIds.slice().sort().join(",")
-  const optKey = `${opts.chainFirst ? "chain" : "indexed"}:${(opts.keyNames ?? []).slice().sort().join(",")}`
+  const optKey = `${opts.l2 ? `l2:${opts.l2.resolver}` : opts.chainFirst ? "chain" : "indexed"}:${(opts.keyNames ?? []).slice().sort().join(",")}`
   return useQuery({
     queryKey: [...profileQueryKey(name ?? "", recordsChainId), extraKey, optKey],
     queryFn: () => {

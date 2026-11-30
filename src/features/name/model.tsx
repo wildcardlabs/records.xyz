@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useConnection } from "wagmi"
 import type { Address } from "viem"
 import { type AccountKind, useRecord, recordQueryKey } from "@/hooks/useRecord"
+import { useBasename } from "@/hooks/useBasename"
+import { BASE_CHAIN, baseClient, isBasename } from "@/lib/ens/basenames"
 import { useNameOwner } from "@/hooks/useNameOwner"
 import { useRenewInfo } from "@/hooks/useRenew"
 import { isEthSecondLevel } from "@/lib/ens/renew"
@@ -71,8 +73,11 @@ export type EditBlock = {
  */
 function useNameModel(name: string) {
   const recordsChain = DEFAULT_RECORDS_CHAIN
+  // a Basename's records live on Base: edits go to its resolver there, by its owner there
+  const basename = isBasename(name)
+  const writeChain = basename ? chainById(BASE_CHAIN.id)! : recordsChain
   const recordsChainId = recordsChain.chain.id
-  const explorer = recordsChain.explorer
+  const explorer = writeChain.explorer
 
   const record = useRecord(name, recordsChainId)
   const owner = useNameOwner(name, recordsChainId)
@@ -101,17 +106,21 @@ function useNameModel(name: string) {
   // may the connected wallet change any profile record? (v1: owner or manager; v2: a text or address role)
   const editTextAuthority = auth({ text: true })
   const editAddrAuthority = auth({ addr: true })
-  const canEditProfile = !!(editTextAuthority.data?.canPublish || editAddrAuthority.data?.canPublish)
-  const checkingEdit = editTextAuthority.isLoading || editAddrAuthority.isLoading
+  const l2 = useBasename(name, address)
+  const l2Target = l2.data
+  const canEditProfile = basename ? !!l2Target?.canWrite : !!(editTextAuthority.data?.canPublish || editAddrAuthority.data?.canPublish)
+  const checkingEdit = basename ? l2.isLoading : editTextAuthority.isLoading || editAddrAuthority.isLoading
   const canPublishAccounts = accountsAuthority.data?.canPublish ?? false
-  const profileWritable = !!data?.capabilities?.profileWrite
-  const isOwnerOrManager = sameAddr(owner.data?.owner, address) || sameAddr(owner.data?.manager, address)
+  // while Base is being asked, don't call the name uneditable: the permission check shows instead
+  const profileWritable = basename ? l2.isLoading || !!l2Target?.resolver : !!data?.capabilities?.profileWrite
+  const isOwnerOrManager = sameAddr(owner.data?.owner, address) || sameAddr(owner.data?.manager, address) || (basename && sameAddr(l2Target?.owner, address))
+  const ownerAddr = (basename ? l2Target?.owner : null) ?? owner.data?.owner ?? null
   const notYours = !checkingEdit && !canEditProfile && !isOwnerOrManager && owner.data !== undefined
 
   const renewInfo = useRenewInfo(isEthSecondLevel(name) ? name : null)
   const expired = renewInfo.data && (renewInfo.data.status === "grace" || renewInfo.data.status === "expired") ? renewInfo.data : null
   const whoCanEdit = `Only the owner${data?.capabilities?.roles ? ", or a wallet it allowed," : owner.data?.manager ? " or manager" : ""} can edit.`
-  const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: owner.data?.owner ? `Owned by ${shortAddr(owner.data.owner)}` : "Owned by another wallet", body: whoCanEdit, owner: owner.data?.owner ?? null }
+  const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: ownerAddr ? `Owned by ${shortAddr(ownerAddr)}` : "Owned by another wallet", body: whoCanEdit, owner: ownerAddr }
   const editBlock: EditBlock | null = expired
     ? expired.status === "grace"
       ? { kind: "expired", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: `Extend it by ${fmtDate(expired.graceEnds!)} to keep it.` }
@@ -133,7 +142,12 @@ function useNameModel(name: string) {
   const hasLinks = !!data?.capabilities?.links
   const hasRoles = !!data?.capabilities?.roles
   const isV2 = !!data?.capabilities && (data.capabilities.writeFlavour === "name" || data.capabilities.canModifyName || !!data.capabilities.roles)
-  const publisher = usePublisher(name, recordsChainId, data?.resolver, { data: data?.capabilities?.writeFlavour ?? "node", profile: data?.capabilities?.profileWrite ?? "node" })
+  const publisher = usePublisher(
+    name,
+    writeChain.chain.id,
+    basename ? l2Target?.resolver : data?.resolver,
+    basename ? { data: "node", profile: "node" } : { data: data?.capabilities?.writeFlavour ?? "node", profile: data?.capabilities?.profileWrite ?? "node" }
+  )
   const stateFor = (group: PublishGroup): PublishState => ({
     sending: publisher.sending && publisher.active === group,
     mining: publisher.mining && publisher.active === group,
@@ -144,7 +158,7 @@ function useNameModel(name: string) {
   const links = useResolverLinks(name, recordsChainId, data?.resolver, hasLinks)
   const siblings = React.useMemo(() => siblingsOf(links.data?.rows, name), [links.data, name])
   // on ENSv2 the profile may be shared and the indexer may lag a link: read values from the chain
-  const profile = useProfile(name, recordsChainId, Object.keys(drafts.records), { chainFirst: hasLinks, keyNames: siblings })
+  const profile = useProfile(name, recordsChainId, Object.keys(drafts.records), basename && l2Target?.resolver ? { l2: { client: baseClient(), resolver: l2Target.resolver } } : { chainFirst: hasLinks, keyNames: siblings })
   const canLink = hasLinks && !!linkAuthority.data?.canPublish
   const defaultRecordId = links.data?.rows.find((r) => r.isDefault)?.recordId ?? "0"
   const myRecordId = effectiveRecord(links.data?.rows.find((r) => !r.isDefault && r.name === name), defaultRecordId)
@@ -264,7 +278,7 @@ function useNameModel(name: string) {
   /** may the connected wallet publish this group, and can the resolver take it at all */
   const can: Record<PublishGroup, { allowed: boolean; checking: boolean; capable: boolean; incapable?: string }> = {
     accounts: { allowed: canPublishAccounts, checking: accountsAuthority.isLoading, capable: !!data?.supportsData, incapable: "This name's resolver doesn't support wallets on the record." },
-    records: { allowed: recordsAuthority.data?.canPublish ?? false, checking: recordsAuthority.isLoading, capable: profileWritable, incapable: data?.noResolver ? `${name} has no resolver.` : "This name's resolver can't be edited here." },
+    records: { allowed: basename ? canEditProfile : recordsAuthority.data?.canPublish ?? false, checking: basename ? l2.isLoading : recordsAuthority.isLoading, capable: profileWritable, incapable: data?.noResolver ? `${name} has no resolver.` : "This name's resolver can't be edited here." },
     access: { allowed: accessAuthority.data?.canPublish ?? false, checking: accessAuthority.isLoading, capable: hasRoles },
     links: { allowed: canLink, checking: linkAuthority.isLoading, capable: hasLinks },
   }
@@ -272,6 +286,9 @@ function useNameModel(name: string) {
   return {
     name,
     recordsChain,
+    /** where this name's edits are written: Base for a Basename, else the records chain */
+    writeChain,
+    basename,
     recordsChainId,
     explorer,
     address,

@@ -92,7 +92,7 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
               <Btn block size="lg" tone="sun" disabled={!!reason} onClick={m.publish[group]}>
                 <Art e="🚀" size={24} /> Publish {count === 1 ? "it" : `all ${count}`}
               </Btn>
-              {reason ? <p className="mt-2.5 text-center text-[14px] font-medium text-soft">{reason}</p> : <p className="mt-2.5 text-center text-[13px] text-faint">One transaction on {m.recordsChain.label}</p>}
+              {reason ? <p className="mt-2.5 text-center text-[14px] font-medium text-soft">{reason}</p> : <p className="mt-2.5 text-center text-[13px] text-faint">One transaction on {m.writeChain.label === "base" ? "Base" : m.writeChain.label === "mainnet" ? "Ethereum" : m.writeChain.label}</p>}
             </div>
           </>
         ) : (
