@@ -12,6 +12,10 @@ export function daysUntil(unixSeconds: bigint | number, now = Date.now()): numbe
   return Math.ceil((Number(unixSeconds) * 1000 - now) / 86_400_000)
 }
 
+/** A name expiring within this many days is "soon" everywhere (amber chips, the ! badge). */
+export const SOON_DAYS = 30
+export const isSoon = (days: number) => days <= SOON_DAYS
+
 export const nowSeconds = () => BigInt(Math.floor(Date.now() / 1000))
 
 export const sameAddr = (a?: Address | null, b?: Address | null) => !!a && !!b && a.toLowerCase() === b.toLowerCase()
