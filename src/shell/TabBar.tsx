@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom"
 import { useConnection } from "wagmi"
-import { Icon, SearchEnsIcon } from "@/kit"
+import { Icon } from "@/kit"
 import { sfx } from "@/game"
 import { useShell } from "./context"
 
@@ -19,8 +19,8 @@ function TabBar() {
         <Icon name="house" className="tab-ico" />
         <span>Home</span>
       </NavLink>
-      <button type="button" className="tab-main" onClick={() => { sfx.pop(); openSearch() }} aria-label="Look up an ENS name">
-        <SearchEnsIcon className="text-[36px]" />
+      <button type="button" className="tab-main" onClick={() => { sfx.pop(); openSearch() }} aria-label="Look up a name">
+        <Icon name="search" />
       </button>
       {isConnected ? (
         <NavLink to="/account" className="tab" aria-current={onYou ? "page" : undefined} onClick={() => sfx.pop()}>
