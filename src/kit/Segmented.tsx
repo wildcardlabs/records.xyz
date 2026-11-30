@@ -1,13 +1,17 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Art } from "./Art"
+import { HScroll } from "./HScroll"
 
 export type SegOption<T extends string> = { value: T; label: React.ReactNode; art?: string; count?: number }
 
 /** A pill toggle between a few views. The chosen one rises as a white pill. */
 function Segmented<T extends string>({ options, value, onChange, className, scroll }: { options: SegOption<T>[]; value: T; onChange: (v: T) => void; className?: string; scroll?: boolean }) {
+  const Row = scroll ? HScroll : "div"
   return (
-    <div role="tablist" className={cn("flex gap-1 rounded-full bg-[#efe7da] p-1.5", scroll ? "no-scrollbar overflow-x-auto" : "w-full", className)}>
+    <div className={cn("rounded-full bg-[#efe7da] p-1.5", !scroll && "w-full", scroll && "overflow-hidden", className)}>
+    {/* scrolling: the options slide inside the pill, fading only the side with more */}
+    <Row role="tablist" className={cn("flex gap-1", scroll ? "!m-0 !py-0 [--gap:4px] [--pad:0px] [--fade:28px]" : "w-full")}>
       {options.map((o) => {
         const on = o.value === value
         return (
@@ -29,6 +33,7 @@ function Segmented<T extends string>({ options, value, onChange, className, scro
           </button>
         )
       })}
+    </Row>
     </div>
   )
 }

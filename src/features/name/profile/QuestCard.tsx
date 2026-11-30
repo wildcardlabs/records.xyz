@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { ChevronRight } from "lucide-react"
 import { cn } from "cn"
-import { Art, Mascot } from "@/kit"
+import { Art, HScroll, Mascot } from "@/kit"
 import type { Quest } from "../quests"
 
 /**
@@ -28,7 +28,7 @@ function QuestCard({ quests, stars, linkFor, skip, className }: { quests: Quest[
         <div className="h-full rounded-full bg-sun shadow-[inset_0_-3px_0_rgba(0,0,0,.08)] transition-[width] duration-700" style={{ width: `${(stars / quests.length) * 100}%` }} />
       </div>
       {todo.length > 0 ? (
-        <div className="no-scrollbar relative -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 sm:-mx-5 sm:flex-wrap sm:px-5">
+        <HScroll wrapWide className="relative mt-3 [--gap:8px] [--pad:1rem] sm:[--pad:1.25rem]">
           {todo.map((q) => (
             <Link key={q.id} to={linkFor(q)} className="press flex shrink-0 items-center gap-2 rounded-full bg-lilac py-1.5 pr-3 pl-2 text-[15px] font-semibold text-primary-d">
               <Art e={q.art} size={24} />
@@ -36,7 +36,7 @@ function QuestCard({ quests, stars, linkFor, skip, className }: { quests: Quest[
               <ChevronRight className="size-4" strokeWidth={3} />
             </Link>
           ))}
-        </div>
+        </HScroll>
       ) : all ? (
         <p className="t-body relative mt-3">Every star collected. Nice one!</p>
       ) : null}

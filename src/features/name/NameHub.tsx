@@ -1,5 +1,5 @@
 import { useConnection } from "wagmi"
-import { Art, Avatar, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton } from "@/kit"
+import { Art, Avatar, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton, HScroll } from "@/kit"
 import { daysUntil, fmtDate, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
@@ -133,7 +133,7 @@ export default function NameHub() {
         {ready ? (
           <Shelf title={mine ? "Your Quests" : "Name Power"} art="🏆" action={<span className="flex items-center gap-0.5">{/* a score, so the earned stars fill from the left */}
               {quests.map((q, i) => <Art key={q.id} e="⭐" size={20} className={cn(i >= stars && "grayscale opacity-30")} />)}</span>}>
-            <div className="no-scrollbar -mx-[var(--gut)] flex gap-2.5 overflow-x-auto px-[var(--gut)] pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            <HScroll wrapWide>
               {/* the quest the big card already offers isn't repeated here */}
               {quests.filter((q) => !(hero && nextQuest && q.id === nextQuest.id && hero.title === nextQuest.title)).map((q) => (
                 <Link key={q.id} to={q.to} className={cn("press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : mine ? "bg-white text-ink shadow-[var(--shadow)]" : "bg-sand text-faint")}>
@@ -141,7 +141,7 @@ export default function NameHub() {
                   {q.done ? q.doneTitle : mine ? q.title : q.missingTitle}
                 </Link>
               ))}
-            </div>
+            </HScroll>
           </Shelf>
         ) : null}
 

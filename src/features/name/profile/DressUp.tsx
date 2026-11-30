@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Check, Plus, Search, X } from "lucide-react"
 import { cn } from "cn"
-import { Art, Avatar, Btn, Chip, Dots, Icon, Round, Skel, Tile } from "@/kit"
+import { Art, Avatar, Btn, Chip, Dots, Icon, Round, Skel, Tile, HScroll } from "@/kit"
 import { sfx } from "@/game"
 import { canonicalKey, withLabel } from "@/lib/ens/profile"
 import { COIN_TYPE_DEFAULT, type RecordDef, addressDef, contenthashDef, isEvmCoinType, searchDefs, textDef } from "@/lib/records"
@@ -336,7 +336,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
       </div>
 
       {/* the six steps */}
-      <div role="tablist" aria-label="steps" className={cn("no-scrollbar -mx-[var(--gut)] flex gap-2.5 overflow-x-auto px-[var(--gut)] pt-2 pb-2 sm:mx-0 sm:grid sm:grid-cols-6 sm:overflow-visible sm:px-0", step === "picture" ? "mt-0" : "mt-4")}>
+      <HScroll role="tablist" aria-label="steps" className={cn("sm:!m-0 sm:!grid sm:grid-cols-6 sm:!overflow-visible sm:!p-0 sm:![mask-image:none] sm:after:!hidden", step === "picture" ? "mt-0" : "mt-3")}>
         {STEPS.map((x) => {
           const n = w.stagedPer[x.id] ?? 0
           const on = x.id === step
@@ -353,7 +353,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
             />
           )
         })}
-      </div>
+      </HScroll>
 
       {/* the open step */}
       <section ref={cardRef} key={step} className="card mt-3 scroll-mt-24 animate-rise p-4 sm:p-6">

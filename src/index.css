@@ -438,3 +438,34 @@
 @keyframes m-z { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(10px, -22px); opacity: 0; } }
 @keyframes m-poke { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
 @keyframes m-look { 0%, 100% { transform: translateX(0); } 30%, 45% { transform: translateX(-2.5px); } 65%, 80% { transform: translateX(2.5px); } }
+
+/* ---------- side-scrolling rows ----------
+   Bleeds to the screen (or card) edge so items scroll under it, starts and ends with the same
+   breathing room (an end spacer: browsers drop end padding in scrolling rows), fades at the edges to
+   show there's more, and snaps gently. --pad is how far it bleeds; .wrap-wide turns it back into a
+   wrapping row on wide screens. */
+.hscroll {
+  --pad: var(--gut);
+  --gap: 10px;
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  margin-inline: calc(var(--pad) * -1);
+  padding: 4px 0 8px var(--pad);
+  scroll-padding-inline: var(--pad);
+  scroll-snap-type: x proximity;
+  --fade: max(var(--pad), 28px);
+}
+/* fade an edge only while there is more that way (HScroll sets these as you scroll) */
+.hscroll[data-more-right] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent); }
+.hscroll[data-more-left] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade)); mask-image: linear-gradient(to right, transparent, #000 var(--fade)); }
+.hscroll[data-more-left][data-more-right] { -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+.hscroll::-webkit-scrollbar { display: none; }
+.hscroll > * { flex-shrink: 0; scroll-snap-align: start; }
+.hscroll::after { content: ""; flex: 0 0 max(0px, calc(var(--pad) - var(--gap))); }
+@media (min-width: 640px) {
+  .hscroll.wrap-wide { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }
+  .hscroll.wrap-wide::after { display: none; }
+}
