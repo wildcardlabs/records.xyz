@@ -124,8 +124,9 @@ export default function NameHub() {
 
         {ready ? (
           <Shelf title={mine ? "Your Quests" : "Name Power"} art="🏆" action={<span className="flex items-center gap-0.5">{quests.map((q) => <Art key={q.id} e="⭐" size={20} className={cn(!q.done && "grayscale opacity-30")} />)}</span>}>
-            <div className="no-scrollbar -mx-[var(--gut)] flex gap-2.5 overflow-x-auto px-[var(--gut)] pb-1">
-              {quests.map((q) => (
+            <div className="no-scrollbar -mx-[var(--gut)] flex gap-2.5 overflow-x-auto px-[var(--gut)] pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+              {/* the quest the big card already offers isn't repeated here */}
+              {quests.filter((q) => !(hero && nextQuest && q.id === nextQuest.id && hero.title === nextQuest.title)).map((q) => (
                 <Link key={q.id} to={q.to} className={cn("press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : mine ? "bg-white text-ink shadow-[var(--shadow)]" : "bg-sand text-faint")}>
                   <Art e={q.done ? "✅" : q.art} size={24} className={cn(!q.done && !mine && "grayscale opacity-50")} />
                   {q.done ? q.doneTitle : mine ? q.title : q.missingTitle}
