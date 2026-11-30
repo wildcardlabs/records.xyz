@@ -38,6 +38,8 @@ export type Profile = {
   /** where the data came from */
   source: "chain" | "bigname"
   asOfBlock?: number | null
+  /** which indexer answered */
+  indexer?: string
 }
 
 const SOCIAL_KEYS: { key: string; label: string; href: (v: string) => string | undefined }[] = [
@@ -210,6 +212,7 @@ export function profileFromRecordSet(set: RecordSet, name: string, recordsChainI
     fallbackChains,
     source: set.source,
     asOfBlock: set.asOfBlock,
+    indexer: set.indexer,
   }
 }
 

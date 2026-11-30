@@ -1,5 +1,5 @@
 import type { Address } from "viem"
-import { BIGNAME_BASE } from "./bigname"
+import { BIGNAME_BASE, indexerGet } from "./bigname"
 import { publicClient } from "./clients"
 import { RECORDS_CHAINS } from "./chains"
 
@@ -41,13 +41,14 @@ const saneExpiry = (v: string | null | undefined): number | null => {
 
 /** BigName `GET /v1/addresses/{address}/names`: every name this address owns or manages on a chain the indexer covers. */
 async function fetchIndexedNames(chainId: number, address: Address): Promise<MyName[]> {
-  const base = BIGNAME_BASE[chainId]
-  if (!base) return []
+  if (!BIGNAME_BASE[chainId]) return []
   const out: MyName[] = []
   let cursor: string | null = null
+  let pin: string | undefined
   for (let page = 0; page < 20; page++) {
-    const url = `${base}/addresses/${address.toLowerCase()}/names?relation=owner,manager&page_size=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
-    const res = await fetch(url, { headers: { accept: "application/json" } })
+    const path = `/addresses/${address.toLowerCase()}/names?relation=owner,manager&page_size=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
+    const { res, source } = await indexerGet(chainId, path, pin)
+    pin = source
     if (res.status === 404) return out
     if (!res.ok) throw new Error(`bigname ${res.status}`)
     const raw = (await res.json()) as RawNames

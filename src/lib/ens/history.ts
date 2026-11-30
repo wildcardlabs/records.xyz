@@ -1,5 +1,5 @@
 import type { Hex } from "viem"
-import { BIGNAME_BASE } from "./bigname"
+import { BIGNAME_BASE, indexerGet, pinCursor, unpinCursor } from "./bigname"
 import { addressLabel } from "./profile"
 import { CHAINS_KEY, decodeChains, decodeListing, parseListingKey, parseProofKey } from "@/lib/ensip28"
 import { addressDef, contenthashDef, decodeValue, textDef } from "@/lib/records"
@@ -238,21 +238,20 @@ function toRow(e: RawEvent, recordsChainId: number): HistoryRow | null {
 
 /** One page of a name's history from BigName, newest first. null when no indexer covers the chain. */
 export async function fetchNameHistory(recordsChainId: number, name: string, cursor?: string | null, pageSize = 25): Promise<{ rows: HistoryRow[]; nextCursor: string | null } | null> {
-  const base = BIGNAME_BASE[recordsChainId]
-  if (!base) return null
-  return fetchHistoryPage(recordsChainId, `${base}/names/${encodeURIComponent(name)}/history`, cursor, pageSize)
+  if (!BIGNAME_BASE[recordsChainId]) return null
+  return fetchHistoryPage(recordsChainId, `/names/${encodeURIComponent(name)}/history`, cursor, pageSize)
 }
 
 /** One page of everything a wallet did or had done to its names, newest first. */
 export async function fetchAddressHistory(recordsChainId: number, address: string, cursor?: string | null, pageSize = 25): Promise<{ rows: HistoryRow[]; nextCursor: string | null } | null> {
-  const base = BIGNAME_BASE[recordsChainId]
-  if (!base) return null
-  return fetchHistoryPage(recordsChainId, `${base}/addresses/${address.toLowerCase()}/history`, cursor, pageSize)
+  if (!BIGNAME_BASE[recordsChainId]) return null
+  return fetchHistoryPage(recordsChainId, `/addresses/${address.toLowerCase()}/history`, cursor, pageSize)
 }
 
-async function fetchHistoryPage(recordsChainId: number, endpoint: string, cursor: string | null | undefined, pageSize: number): Promise<{ rows: HistoryRow[]; nextCursor: string | null }> {
-  const url = `${endpoint}?include=data&page_size=${pageSize}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
-  const res = await fetch(url, { headers: { accept: "application/json" } })
+async function fetchHistoryPage(recordsChainId: number, endpoint: string, pinned: string | null | undefined, pageSize: number): Promise<{ rows: HistoryRow[]; nextCursor: string | null }> {
+  // the cursor carries the indexer that issued it, so older pages come from the same one
+  const { source: pin, cursor } = unpinCursor(pinned)
+  const { res, source } = await indexerGet(recordsChainId, `${endpoint}?include=data&page_size=${pageSize}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, pin)
   if (res.status === 404) return { rows: [], nextCursor: null }
   if (!res.ok) throw new Error(`bigname ${res.status}`)
   const raw = (await res.json()) as RawHistory
@@ -267,7 +266,7 @@ async function fetchHistoryPage(recordsChainId: number, endpoint: string, cursor
       seen.add(k)
       return true
     })
-  return { rows, nextCursor: raw.page?.has_more ? (raw.page.next_cursor ?? null) : null }
+  return { rows, nextCursor: raw.page?.has_more ? pinCursor(source, raw.page.next_cursor) : null }
 }
 
 /** The whole history, newest first, up to `max` events (a few indexer pages), so tabs can filter and page locally. */

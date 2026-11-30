@@ -160,9 +160,15 @@ function SourceLine({ p }: { p: Profile }) {
   return (
     <p className="t-tiny mt-6 text-center">
       Indexed by{" "}
-      <a className="font-semibold text-soft underline decoration-faint underline-offset-2 hover:text-primary" href="https://bigname.sh" target="_blank" rel="noreferrer">
-        bigname
-      </a>
+      {p.indexer === "goldsky" ? (
+        <a className="font-semibold text-soft underline decoration-faint underline-offset-2 hover:text-primary" href="https://ens-api.goldsky.com/docs" target="_blank" rel="noreferrer">
+          Goldsky
+        </a>
+      ) : (
+        <a className="font-semibold text-soft underline decoration-faint underline-offset-2 hover:text-primary" href="https://bigname.sh" target="_blank" rel="noreferrer">
+          bigname
+        </a>
+      )}
       {p.asOfBlock ? ` · block ${p.asOfBlock.toLocaleString()}` : ""}
     </p>
   )

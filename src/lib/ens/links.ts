@@ -1,6 +1,6 @@
 import { type Address, type Hex, type PublicClient, encodeFunctionData, namehash, toHex } from "viem"
 import { packetToBytes } from "viem/ens"
-import { BIGNAME_BASE } from "./bigname"
+import { BIGNAME_BASE, indexerGet } from "./bigname"
 
 /**
  * ENSv2 PermissionedResolver records and links. Every name a setter touches gets a record
@@ -39,13 +39,13 @@ type RawLinks = { data?: { name?: string; namehash?: string; record_id?: string;
 
 /** `GET /v1/resolvers/{chain}/{resolver}/links`: every name bound to the resolver with its record id. null without an indexer. */
 export async function fetchResolverLinks(chainId: number, resolver: Address): Promise<ResolverLink[] | null> {
-  const base = BIGNAME_BASE[chainId]
-  if (!base) return null
+  if (!BIGNAME_BASE[chainId]) return null
   const out: ResolverLink[] = []
   let cursor: string | null = null
+  let pin: string | undefined
   for (let page = 0; page < 10; page++) {
-    const url = `${base}/resolvers/${chainId}/${resolver.toLowerCase()}/links?page_size=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
-    const res = await fetch(url, { headers: { accept: "application/json" } })
+    const { res, source } = await indexerGet(chainId, `/resolvers/${chainId}/${resolver.toLowerCase()}/links?page_size=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, pin)
+    pin = source
     if (res.status === 404) return out
     if (!res.ok) throw new Error(`bigname ${res.status}`)
     const raw = (await res.json()) as RawLinks
@@ -66,13 +66,13 @@ type RawBound = { data?: { bound_names?: { data?: { name?: string; namehash?: st
  * including names that have never been written to and so have no record yet. null without an indexer.
  */
 export async function fetchBoundNames(chainId: number, resolver: Address): Promise<{ name: string; node: Hex }[] | null> {
-  const base = BIGNAME_BASE[chainId]
-  if (!base) return null
+  if (!BIGNAME_BASE[chainId]) return null
   const out: { name: string; node: Hex }[] = []
   let cursor: string | null = null
+  let pin: string | undefined
   for (let page = 0; page < 20; page++) {
-    const url = `${base}/resolvers/${chainId}/${resolver.toLowerCase()}?page_size=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
-    const res = await fetch(url, { headers: { accept: "application/json" } })
+    const { res, source } = await indexerGet(chainId, `/resolvers/${chainId}/${resolver.toLowerCase()}?page_size=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`, pin)
+    pin = source
     if (res.status === 404) return out
     if (!res.ok) throw new Error(`bigname ${res.status}`)
     const raw = (await res.json()) as RawBound

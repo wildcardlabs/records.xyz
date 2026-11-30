@@ -4,6 +4,8 @@ import { useConnection } from "wagmi"
 import { StickerPop } from "@/game/StickerPop"
 import { award, setStickerOwner } from "@/game"
 import { useMyNames } from "@/hooks/useMyNames"
+import { onIndexerFallback } from "@/lib/ens/bigname"
+import { toast } from "sonner"
 import { ShellProvider } from "./context"
 import { TabBar } from "./TabBar"
 import { SearchSheet } from "./SearchSheet"
@@ -31,6 +33,16 @@ function AppShell() {
     if (names.length >= 5) award("collector")
     if (names.some((n) => n.authority === "ens_v2")) award("upgraded")
   }, [mine.data])
+
+  // when the main indexer is down and the backup answers, say so once: lists may be shorter than usual
+  useEffect(() => {
+    let told = false
+    return onIndexerFallback(() => {
+      if (told) return
+      told = true
+      toast("Using backup data", { description: "Our name service isn't answering, so some names or history may be missing for now.", duration: 7000 })
+    })
+  }, [])
 
   // a new screen starts at the top
   useEffect(() => {

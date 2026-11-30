@@ -10,6 +10,58 @@ export const BIGNAME_BASE: Record<number, string> = {
   1: "https://api.bigname.sh/v1",
 }
 
+/**
+ * The indexers per chain, in order. Goldsky's ENS API serves BigName's wire shapes under the same
+ * /v1 paths, so it backs BigName up when BigName is down: same profiles where both index a name,
+ * slower, and it misses DNS names and some v1 subnames. https://ens-api.goldsky.com/docs
+ */
+export const INDEXERS: Record<number, { id: string; base: string; timeoutMs: number }[]> = {
+  1: [
+    { id: "bigname", base: BIGNAME_BASE[1], timeoutMs: 5000 },
+    { id: "goldsky", base: "https://ens-api.goldsky.com/v1", timeoutMs: 15000 },
+  ],
+}
+
+type FallbackListener = (from: string, to: string) => void
+const fallbackListeners = new Set<FallbackListener>()
+/** Hear when a read had to use the backup indexer (the shell tells the person once). */
+export function onIndexerFallback(f: FallbackListener) {
+  fallbackListeners.add(f)
+  return () => void fallbackListeners.delete(f)
+}
+
+/** a paging cursor remembers which indexer issued it: cursors only work where they came from */
+export const pinCursor = (source: string, cursor: string | null | undefined) => (cursor ? `${source}|${cursor}` : null)
+export function unpinCursor(cursor: string | null | undefined): { source?: string; cursor: string | null } {
+  if (!cursor) return { cursor: null }
+  const i = cursor.indexOf("|")
+  return i > 0 ? { source: cursor.slice(0, i), cursor: cursor.slice(i + 1) } : { cursor }
+}
+
+/**
+ * GET `path` (starting with "/", e.g. "/names/alice.eth") from the chain's indexers in order: the next
+ * one is tried after a network error, a server error, a rate limit or a timeout. A 404 is an answer.
+ * `pin` keeps a paged read on the indexer that started it. Throws when none answers.
+ */
+export async function indexerGet(chainId: number, path: string, pin?: string): Promise<{ res: Response; source: string }> {
+  const list = (INDEXERS[chainId] ?? []).filter((x) => !pin || x.id === pin)
+  let last: unknown = new Error("no indexer for this chain")
+  for (let i = 0; i < list.length; i++) {
+    const ix = list[i]
+    try {
+      const res = await fetch(`${ix.base}${path}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(ix.timeoutMs) })
+      if (res.ok || res.status === 404 || (res.status >= 400 && res.status < 500 && res.status !== 429)) {
+        if (i > 0) fallbackListeners.forEach((f) => f(list[0].id, ix.id))
+        return { res, source: ix.id }
+      }
+      last = new Error(`${ix.id} ${res.status}`)
+    } catch (e) {
+      last = e
+    }
+  }
+  throw last
+}
+
 export type BigNameRecord = {
   name: string
   owner: Address | null
@@ -23,6 +75,8 @@ export type BigNameRecord = {
   primaryAddress: Address | null
   asOfBlock: number | null
   source: string | null
+  /** which indexer answered: "bigname", or "goldsky" when it stood in */
+  indexer: string
 }
 
 type Raw = {
@@ -40,6 +94,7 @@ type Raw = {
       addresses?: Record<string, string>
     }
     primary_address?: string
+    resolution_unsupported_reason?: string
   }
   meta?: { as_of?: Record<string, { block_number?: number }>; source?: string }
 }
@@ -48,9 +103,8 @@ export const hasBigName = (chainId: number) => chainId in BIGNAME_BASE
 
 /** Returns null when the indexer does not know the name (404). Throws on network failure. */
 export async function fetchBigName(chainId: number, name: string): Promise<BigNameRecord | null> {
-  const base = BIGNAME_BASE[chainId]
-  if (!base) return null
-  const res = await fetch(`${base}/names/${encodeURIComponent(name)}`, { headers: { accept: "application/json" } })
+  if (!BIGNAME_BASE[chainId]) return null
+  const { res, source: indexer } = await indexerGet(chainId, `/names/${encodeURIComponent(name)}`)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`bigname ${res.status}`)
   const raw = (await res.json()) as Raw
@@ -67,11 +121,13 @@ export async function fetchBigName(chainId: number, name: string): Promise<BigNa
     status: d.status ?? null,
     authority: d.authority ?? null,
     expiresAt: d.expires_at != null ? Number(d.expires_at) : null,
-    texts: d.records?.texts ?? {},
-    addresses: d.records?.addresses ?? {},
+    // an indexer that can't read this name's resolver (offchain or custom) says so; its records are then unknown, not empty
+    texts: d.resolution_unsupported_reason ? {} : d.records?.texts ?? {},
+    addresses: d.resolution_unsupported_reason ? {} : d.records?.addresses ?? {},
     primaryAddress: addr(d.primary_address),
     asOfBlock: asOf,
     source: raw.meta?.source ?? null,
+    indexer,
   }
 }
 
@@ -79,9 +135,8 @@ export type BigNameRoleRow = { address: Address; resource: string; powers: strin
 
 /** `GET /v1/resolvers/{chainId}/{resolver}/roles`: who holds which roles on a resolver, per resource ("0" = root). */
 export async function fetchResolverRoles(chainId: number, resolver: Address): Promise<BigNameRoleRow[] | null> {
-  const base = BIGNAME_BASE[chainId]
-  if (!base) return null
-  const res = await fetch(`${base}/resolvers/${chainId}/${resolver.toLowerCase()}/roles?page_size=200`, { headers: { accept: "application/json" } })
+  if (!BIGNAME_BASE[chainId]) return null
+  const { res } = await indexerGet(chainId, `/resolvers/${chainId}/${resolver.toLowerCase()}/roles?page_size=200`)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`bigname ${res.status}`)
   const raw = (await res.json()) as { data?: { address?: string; eac_resource?: string; powers?: string[] }[] }

@@ -9,6 +9,8 @@ export type RecordSet = {
   values: Record<string, string>
   source: "chain" | "bigname"
   asOfBlock?: number | null
+  /** the indexer that answered, when source is "bigname" (an indexer) */
+  indexer?: string
 }
 
 const universalResolverResolveAbi = [
@@ -77,7 +79,7 @@ export async function fetchRecordSet(client: PublicClient, name: string, records
         // the indexer does not carry the content hash; fetch it from chain alongside
         const ch = await readProfile(client, name, "contenthash", [namehash(name)])
         if (!isEmpty(ch)) values[contenthashDef.id] = ch
-        return { values, source: "bigname", asOfBlock: bn.asOfBlock }
+        return { values, source: "bigname", asOfBlock: bn.asOfBlock, indexer: bn.indexer }
       }
     } catch {
       /* fall through to chain */
