@@ -121,12 +121,7 @@ export default function Home() {
           </Rail>
         </Shelf>
 
-
-        <footer className="mt-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[13px] font-medium text-faint">
-          <span>records.xyz</span>
-          <a className="hover:text-primary" href="https://docs.ens.domains" target="_blank" rel="noreferrer">ENS Docs</a>
-          <span>© NamePass LLC</span>
-        </footer>
+        <footer className="mt-12 text-center text-[13px] font-medium text-faint">© NamePass LLC</footer>
       </div>
 
       <Sheet open={lesson !== null} onOpenChange={(o) => !o && setLesson(null)} title={lesson !== null && lesson >= 0 ? LESSONS[lesson].title : "Learn"} art={lesson !== null && lesson >= 0 ? LESSONS[lesson].art : "💡"}>
