@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Addr, Art, Btn, Chip, Empty, Faq, Hero, Note, Rows, Screen, Shelf, Skel, TopBar } from "@/kit"
 import { sfx } from "@/game"
 import { ACCOUNT_CHAINS } from "@/lib/ens/chains"
-import { daysUntil, sameAddr, shortAddr } from "@/lib/format"
+import { daysUntil, sameAddr } from "@/lib/format"
 import { EditNote } from "../EditNote"
 import { PublishDock } from "../PublishDock"
 import { type WalletRow, useName } from "../model"
@@ -73,7 +73,7 @@ export default function WalletsApp() {
           </Note>
         ) : null}
         {m.data?.chains.some((c) => c.malformed) ? (
-          <Note tone="wait" art="🧩" className="mt-4" title="A broken wallet list was skipped">The owner can fix it by publishing the list again.</Note>
+          <Note tone="wait" art="🧩" className="mt-4" title="Some wallets couldn't be read">The owner can fix this by publishing the list again.</Note>
         ) : null}
         {expiredBlock ? <EditNote className="mt-4" /> : null}
 
@@ -82,7 +82,7 @@ export default function WalletsApp() {
           <EditNote className="mt-5" />
         ) : deciding && !related ? null : !related ? (
           <Note tone="info" art="👀" className="mt-5" title="You're visiting">
-            {m.name} isn't yours and doesn't point at {shortAddr(me!)}, so there's nothing for this wallet to sign here.
+            {m.name} isn't yours, so there's nothing for you to sign here.
           </Note>
         ) : (
           <MyWallet rows={myRows} onProve={() => openProve()} onRenew={(r) => openProve(r.chainId, r.account)} />
@@ -164,11 +164,11 @@ function Scoreboard() {
         className="!pt-4 !pb-2"
         mood={cant ? "think" : "wave"}
         title={cant ? `${m.name} can't hold proven wallets` : "No proven wallets yet"}
-        body={cant ? (m.data?.noResolver ? "It needs setting up in the ENS App first." : "Its settings don't support them.") : `Wallets that sign for ${m.name} show up here.`}
+        body={cant ? (m.data?.noResolver ? "It needs setting up in the ENS App first." : "It isn't set up for this.") : undefined}
       />
     )
   }
-  const title = proven > 0 ? `${proven} ${proven === 1 ? "Wallet" : "Wallets"} Proven` : live.length > 0 ? "None Proven Right Now" : "Waiting to Publish"
+  const title = proven > 0 ? `${proven} ${proven === 1 ? "Wallet" : "Wallets"} Proven` : live.length > 0 ? "Proofs Need Signing Again" : "Waiting to Publish"
 
   return (
     <section className="card relative mt-1 overflow-hidden">
@@ -208,8 +208,8 @@ function Scoreboard() {
               <>
                 <div className="mt-4 text-left">
                   <div className="mb-1.5 flex items-baseline justify-between px-1 text-[13px] font-semibold">
-                    <span>{proven} of {live.length} check out</span>
-                    {live.length > proven ? <span className="text-soft">{live.length - proven} need{live.length - proven === 1 ? "s" : ""} a new signature</span> : <span className="text-ok">All good</span>}
+                    <span>{proven} of {live.length} still valid</span>
+                    {live.length > proven ? <span className="text-soft">{live.length - proven} need{live.length - proven === 1 ? "s" : ""} signing again</span> : <span className="text-ok">All good</span>}
                   </div>
                   <div className="h-3 overflow-hidden rounded-full bg-sand">
                     <div className="h-full rounded-full bg-grass transition-[width] duration-700" style={{ width: `${(proven / live.length) * 100}%` }} />
@@ -247,7 +247,7 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
   if (ending && !ending.pending) {
     const s = STATUS[ending.status]
     return (
-      <Note tone={ending.status === "expiring" ? "wait" : "err"} art={s.art} className="mt-5" title={ending.status === "expiring" ? "Your proof ends soon" : ending.status === "expired" ? "Your proof ran out" : ending.status === "other-name" ? `Your wallet signed for ${ending.reason.replace(/^signed for /, "")}` : "Your proof doesn't check out"} action={<Btn size="sm" tone="green" onClick={() => onRenew(ending)}><Art e="✍️" size={18} /> {ending.status === "other-name" ? "Sign for this name" : "Sign again"}</Btn>}>
+      <Note tone={ending.status === "expiring" ? "wait" : "err"} art={s.art} className="mt-5" title={ending.status === "expiring" ? "Your proof ends soon" : ending.status === "expired" ? "Your proof ran out" : ending.status === "other-name" ? `Your proof is for ${ending.reason.replace(/^signed for /, "")}` : "Your proof isn't valid"} action={<Btn size="sm" tone="green" onClick={() => onRenew(ending)}><Art e="✍️" size={18} /> {ending.status === "other-name" ? "Sign for this one" : "Sign again"}</Btn>}>
         {chainLook(ending.chainId).title}{ending.expiresAt ? ` · ${ending.status === "expired" ? "ended" : "until"} ${niceDate(ending.expiresAt)}` : ""}
       </Note>
     )
@@ -274,7 +274,7 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
     <>
       <Hero className="mt-5" art="🤝" title="Prove Your Wallet" sub={`Sign to show it belongs to ${m.name}`} onClick={onProve} />
       <p className="t-small mt-2.5 flex items-center justify-center gap-1.5 text-center">
-        <Art e="🚀" size={16} /> {m.can.accounts.allowed ? "Sign, then publish it in one transaction." : "Your wallet signs, then the owner publishes it."}
+        <Art e="🚀" size={16} /> {m.can.accounts.allowed ? "Sign with your wallet, then publish." : "Sign with your wallet. The owner then adds it."}
       </p>
     </>
   )
@@ -310,8 +310,8 @@ function WalletsFaq() {
             </ul>
           ),
         },
-        { art: "✍️", q: "Who can add a wallet?", a: <p>Any wallet can sign for {m.name}. Only the owner can publish it.</p> },
-        { art: "⏳", q: "Can I take a signature back?", a: <p>Not before it ends. The owner can remove the wallet from the list at any time.</p> },
+        { art: "✍️", q: "Who can add a wallet?", a: <p>Any wallet can sign to say it belongs to {m.name}. Only the owner can add it to the list.</p> },
+        { art: "⏳", q: "Can I take a signature back?", a: <p>Not until it runs out. The owner can take a wallet off the list any time.</p> },
         ...(m.data?.resolver && m.data.supportsData
           ? [{ art: "🗄️", q: "Where is this kept?", a: <p>In the contract that holds {m.name}'s records, <Addr value={m.data.resolver} explorer={m.explorer} />.</p> }]
           : []),

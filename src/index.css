@@ -299,10 +299,15 @@
   @media (min-width: 640px) { .rail { --cols: 4; } .rail.two, .rail.three { --cols: 3; } }
   .tile {
     position: relative; container-type: inline-size; aspect-ratio: 1 / 1.12; min-width: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px 12px;
+    /* top-aligned, not centred: the picture and title sit at the same height in every tile of a row,
+       whether or not a sub line hangs under the title */
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 13% 6px 10px;
     border-radius: clamp(20px, 5vw, 28px); background: var(--c, var(--lilac)); color: var(--ink);
     text-align: center; transition: transform 0.1s, filter 0.15s;
   }
+  /* every tile in a row is as tall as the tallest (e.g. a two-line title): an explicit stretch, since
+     grid items with an aspect ratio otherwise keep their own height */
+  .rail > .tile { align-self: stretch; }
   .tile:active { transform: scale(0.95); }
   .tile[aria-disabled="true"] { filter: grayscale(0.7) opacity(0.55); }
   .tile-art { font-size: 50cqw; line-height: 1; display: grid; place-items: center; }

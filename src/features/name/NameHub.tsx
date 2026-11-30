@@ -6,7 +6,6 @@ import { hasBigName } from "@/lib/ens/bigname"
 import { useName } from "./model"
 import { chainName } from "./profile/site"
 import { questHeadline, useQuests } from "./quests"
-import { CONTENTHASH_ID, isRedirect } from "@/lib/ens/redirect"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
 
@@ -31,7 +30,6 @@ export default function NameHub() {
   const alreadyPrimary = !!address && (m.primaryFor(60, address) !== null || m.primaryFor(0x80000000, address) !== null)
   const { quests, stars, ready } = useQuests(m)
   const canRedirect = m.name.endsWith(".eth") && !m.basename
-  const redirectOn = isRedirect(m.profile.set?.values?.[CONTENTHASH_ID])
   // a name whose records can't hold wallet proofs gets no Proven Wallets tile (it would lead nowhere)
   const canHoldProofs = !m.data || m.canAddAccount
   const nextQuest = mine ? quests.find((q) => !q.done) : undefined
@@ -152,7 +150,7 @@ export default function NameHub() {
           <Rail>
             <Tile art="😎" title="Profile" tint="lilac" to={`/${m.name}/profile`} badge={counts.records || undefined} hot={counts.records > 0} />
             {canHoldProofs ? <Tile art="🤝" title="Proven Wallets" tint="mint" to={`/${m.name}/wallets`} badge={counts.accounts || undefined} hot={counts.accounts > 0} /> : null}
-            {canRedirect ? <Tile art="🪧" title="Redirect" tint="sand" to={`/${m.name}/redirect`} sub={m.profile.isLoading ? undefined : redirectOn ? "On" : "Off"} /> : null}
+            {canRedirect ? <Tile art="🪧" title="Redirect" tint="sand" to={`/${m.name}/redirect`} /> : null}
             {hasBigName(m.recordsChainId) ? <Tile art="🕰️" title="History" tint="butter" to={`/${m.name}/history`} /> : null}
             {eth2ld ? <Tile art="🗓️" title="Extend" tint="peach" to={`/renew/${m.name}`} /> : null}
             {m.hasRoles ? <Tile art="🔑" title="Who Can Edit" tint="ice" to={`/${m.name}/access`} badge={counts.access || undefined} hot={counts.access > 0} /> : null}

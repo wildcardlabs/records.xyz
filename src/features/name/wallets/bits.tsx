@@ -41,12 +41,12 @@ export type Status = WalletRow["status"]
 
 /** Every status a wallet on the record can have: its picture, chip and one plain line. */
 export const STATUS: Record<Status, { art: string; chip: string; tone: ChipTone; line: string }> = {
-  verified: { art: "✅", chip: "Proven", tone: "ok", line: "It signed for this name and the signature checks out." },
-  expiring: { art: "⏰", chip: "Ends soon", tone: "wait", line: "Proven, but the signature ends within 30 days." },
-  expired: { art: "⌛", chip: "Expired", tone: "err", line: "The signature ran out. The wallet can sign again." },
-  invalid: { art: "❌", chip: "Doesn't match", tone: "err", line: "The signature doesn't match this wallet, name and chain." },
-  unverified: { art: "❔", chip: "No proof", tone: "plain", line: "Listed, but it never signed." },
-  "other-name": { art: "🧩", chip: "Other name", tone: "wait", line: "Signed for another name that shares this profile." },
+  verified: { art: "✅", chip: "Proven", tone: "ok", line: "It signed to say it belongs to this name." },
+  expiring: { art: "⏰", chip: "Ends soon", tone: "wait", line: "Proven, but its signature runs out within 30 days." },
+  expired: { art: "⌛", chip: "Expired", tone: "err", line: "Its signature ran out. It can sign again." },
+  invalid: { art: "❌", chip: "Doesn't match", tone: "err", line: "Its signature is for a different wallet, name or chain." },
+  unverified: { art: "❔", chip: "No proof", tone: "plain", line: "On the list, but it never signed." },
+  "other-name": { art: "🧩", chip: "Other name", tone: "wait", line: "It signed for another name that shares this profile." },
   draft: { art: "✍️", chip: "Not published", tone: "info", line: "Signed. It shows for everyone once the owner publishes." },
   removing: { art: "🗑️", chip: "Removing", tone: "err", line: "It leaves the list when the owner publishes." },
 }
