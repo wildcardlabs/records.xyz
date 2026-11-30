@@ -1,5 +1,5 @@
 import { type Hex, pad } from "viem"
-import { type Pricing, type Solution, type Tier, YEAR, ceilToCent, priceFor, tierFor, tiers } from "@/lib/ens/renew"
+import { type Pricing, type Solution, type Tier, YEAR, ceilToCent, priceFor, solveBudget, tierFor, tiers } from "@/lib/ens/renew"
 
 export const MAINNET = 1
 /** records.xyz is the referrer on every renewal it sends: the address, left-padded to 32 bytes. Never change it. */
@@ -11,6 +11,7 @@ export const SAMPLE_LABEL = "alice"
 
 const MONTH_SECONDS = 2_629_800
 const DAY = 86_400
+const DAY_SECONDS = 86_400n
 
 /** "13 more months", or days when it is under a month */
 export function fmtGain(seconds: bigint): string {
@@ -65,3 +66,29 @@ export function nextOffer(solution: Solution | null, budget: bigint | null, p: P
 
 /** the picture for a discount tier: a star, a shining star, then the diamond (the Six-Year Club) */
 export const tierArt = (years: number) => (years >= 6 ? "💎" : years >= 3 ? "🌟" : years >= 2 ? "⭐" : "🗓️")
+
+/** what to tell someone who picked a term (by years or by date) */
+export type DurationTip =
+  /** a slightly longer term costs less than the one picked: the next discount starts just past it */
+  | { kind: "longer-cheaper"; years: number; off: number; price: bigint; tierPrice: bigint }
+  /** a little more money reaches the next discount */
+  | { kind: "nudge"; offer: Offer }
+
+/**
+ * Asks ens-budget's solver what the picked term's price would buy. If that money buys more time
+ * than was picked, a discount starts just past the pick and the longer term is cheaper; otherwise its
+ * next-tier answer becomes the same "add $X" nudge the budget mode shows.
+ */
+export function durationTip(p: Pricing | undefined, label: string | undefined, seconds: bigint, decimals: number): DurationTip | null {
+  if (!p || !label || seconds <= 0n) return null
+  const price = priceFor(p, label, seconds)
+  if (price <= 0n) return null
+  const sol = solveBudget(p, label, price)
+  if (!sol) return null
+  if (sol.duration > seconds + DAY_SECONDS) {
+    const t = tierFor(p, sol.duration)
+    if (t.start > seconds) return { kind: "longer-cheaper", years: t.years, off: t.off, price, tierPrice: ceilToCent(priceFor(p, label, t.start), decimals) }
+  }
+  const offer = nextOffer(sol, price, p, decimals)
+  return offer ? { kind: "nudge", offer } : null
+}

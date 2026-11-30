@@ -11,8 +11,8 @@ import { useRenewInfo, useRenewQuote, useRentPricing } from "@/hooks/useRenew"
 import { PAY_TOKENS, type PayToken, RENEW, type Tier, YEAR, ceilToCent, fmtDuration, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
 import { daysUntil, fmtDate, shortAddr } from "@/lib/format"
 import { Extensions } from "./Extensions"
-import { MAINNET, QUICK_YEARS, SAMPLE_LABEL, discountTiers, nextOffer, niceDate, tierCosts } from "./logic"
-import { BudgetPanel, DurationPanel, Treasures } from "./Panels"
+import { MAINNET, QUICK_YEARS, SAMPLE_LABEL, discountTiers, nextOffer, niceDate, tierCosts, durationTip } from "./logic"
+import { BudgetPanel, DurationPanel, DurationTipCard, Treasures } from "./Panels"
 import { Piggy } from "./Piggy"
 import { type Done, type Step, useExtend } from "./useExtend"
 import { YearsTrack } from "./YearsTrack"
@@ -98,6 +98,8 @@ export default function RenewApp() {
   const amount = quote.data?.amount
   const tier = pricing.data && seconds > 0n ? tierFor(pricing.data, seconds) : null
   const offer = useMemo(() => (renewable ? nextOffer(solution, budgetAmount, pricing.data, token.decimals) : null), [renewable, solution, budgetAmount, pricing.data, token.decimals])
+  // by years or by date: is a longer term cheaper, or a discount a small top-up away? (ens-budget's solver)
+  const tip = useMemo(() => (renewable && mode === "duration" ? durationTip(pricing.data, label, wantedSeconds, token.decimals) : null), [renewable, mode, pricing.data, label, wantedSeconds, token.decimals])
   const perYear = amount && seconds > 0n ? (amount * YEAR) / seconds : null
   const confirmed = !!quote.data && !quote.isFetching && !quote.isError && quote.data.label === label && quote.data.token === token.address
 
@@ -247,6 +249,17 @@ export default function RenewApp() {
                   busy={busy}
                 />
               )}
+              {mode === "duration" ? (
+                <DurationTipCard
+                  tip={tip}
+                  decimals={token.decimals}
+                  busy={busy}
+                  onPick={(y) => {
+                    setDurKind("years")
+                    setYears(String(y))
+                  }}
+                />
+              ) : null}
               {mode === "budget" ? (
                 <Treasures items={tierList.map((t, i) => ({ years: t.years, off: t.off, sub: fmtToken(costs[i] ?? 0n, token.decimals) === "0.00" ? undefined : `$${fmtToken(costs[i], token.decimals)}` }))} active={tier?.years ?? -1} busy={busy} onPick={(y) => {
                   const i = tierList.findIndex((t) => t.years === y)

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { createPublicClient, custom, encodeAbiParameters, maxUint256 } from "viem"
 import { mainnet } from "viem/chains"
 import { type Pricing, PAY_TOKENS, RENEW, YEAR, parseDollars, renewCalls, solveBudget } from "@/lib/ens/renew"
-import { REFERRER, fmtGain, nextOffer, niceDate, sliderMax, tierCosts, yearsText } from "./logic"
+import { REFERRER, durationTip, fmtGain, nextOffer, niceDate, sliderMax, tierCosts, yearsText } from "./logic"
 
 // the mainnet oracle as read on 2026-10-28, priced in USDC (6 decimals)
 const p: Pricing = {
@@ -61,5 +61,36 @@ describe("extend a name", () => {
     expect(niceDate(1_798_761_600)).toBe("Jan 1, 2027")
     expect(yearsText(6n * YEAR)).toBe("6")
     expect(yearsText(YEAR / 2n)).toBe("0.5")
+  })
+})
+
+describe("durationTip: a longer term or a small top-up", () => {
+  // the same mainnet prices as above: alice is a 5+ letter name, $8 a year
+  const yrs = (y: number) => BigInt(Math.round(y * Number(YEAR)))
+
+  it("says 2 years costs less than a date just short of it", () => {
+    const t = durationTip(p, "alice", yrs(1.95), 6)
+    expect(t?.kind).toBe("longer-cheaper")
+    if (t?.kind === "longer-cheaper") {
+      expect(t.years).toBe(2)
+      expect(t.tierPrice < t.price).toBe(true)
+    }
+  })
+
+  it("says 6 years costs less than 5.5", () => {
+    const t = durationTip(p, "alice", yrs(5.5), 6)
+    expect(t?.kind === "longer-cheaper" && t.years).toBe(6)
+  })
+
+  it("nudges from 4 years to the 6-year rate when the top-up is small", () => {
+    const t = durationTip(p, "alice", yrs(4), 6)
+    expect(t?.kind).toBe("nudge")
+    if (t?.kind === "nudge") expect(t.offer.years).toBe(6)
+  })
+
+  it("stays quiet when the next discount is far away", () => {
+    expect(durationTip(p, "alice", yrs(1), 6)).toBeNull()
+    expect(durationTip(p, "alice", yrs(3), 6)).toBeNull()
+    expect(durationTip(p, "alice", yrs(6), 6)).toBeNull()
   })
 })

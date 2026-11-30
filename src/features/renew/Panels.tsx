@@ -3,12 +3,50 @@ import { cn } from "cn"
 import { Art, Round } from "@/kit"
 import { sfx } from "@/game"
 import { type Tier, ceilToCent, fmtDollars, fmtDuration, fmtToken, parseDollars } from "@/lib/ens/renew"
-import { type Offer, fmtGain, tierArt, yearsText } from "./logic"
+import { type DurationTip, type Offer, fmtGain, tierArt, yearsText } from "./logic"
 import { Piggy } from "./Piggy"
 
 const THUMB = 34 // the slider thumb, as drawn by .slider in index.css
 /** the big amount shrinks as it gets longer, so "$2,160.01" fits next to the pig on a phone */
 const amountSize = (text: string) => (text.length <= 6 ? "clamp(34px,10vw,52px)" : text.length <= 8 ? "clamp(28px,8vw,46px)" : "clamp(23px,6.6vw,40px)")
+
+/** Under the duration picker: a longer term that costs less, or a small top-up to the next discount. */
+export function DurationTipCard({ tip, decimals, busy, onPick }: { tip: DurationTip | null; decimals: number; busy?: boolean; onPick: (years: number) => void }) {
+  if (!tip) return null
+  const years = tip.kind === "longer-cheaper" ? tip.years : tip.offer.years
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={() => {
+        sfx.pop()
+        onPick(years)
+      }}
+      className="btn sun mt-4 !flex !h-auto w-full !justify-start !gap-3 !whitespace-normal !rounded-[22px] !py-3 !pr-4 !pl-3 text-left animate-popin"
+    >
+      <Art e={tierArt(years)} size={40} className="shrink-0 animate-[wobble_1s_ease-in-out_1]" />
+      <span className="min-w-0 flex-1">
+        {tip.kind === "longer-cheaper" ? (
+          <>
+            <span className="block text-[17px] leading-tight font-semibold">{years} years costs less!</span>
+            <span className="mt-0.5 block text-[14px] font-medium leading-tight text-ink/70">
+              {fmtDollars(tip.tierPrice, decimals)} for {years} years at {tip.off}% off, instead of {fmtDollars(tip.price, decimals)}. Tap to switch.
+            </span>
+          </>
+        ) : (
+          <>
+            <span className="block text-[17px] leading-tight font-semibold">
+              Add {fmtDollars(tip.offer.extraAmount, decimals)} → {years}-year treasure!
+            </span>
+            <span className="mt-0.5 block text-[14px] font-medium leading-tight text-ink/70">
+              Get {fmtGain(tip.offer.extraDuration)} · {years}-year rate · {tip.offer.off}% off
+            </span>
+          </>
+        )}
+      </span>
+    </button>
+  )
+}
 
 /**
  * The budget, as a piggy bank to feed: the big amount (tap to type), a slider that fills the pig
