@@ -29,6 +29,8 @@ export default function NameHub() {
   const isMyAddress = !!address && m.cardAddresses.includes(address.toLowerCase() as `0x${string}`)
   const alreadyPrimary = !!address && (m.primaryFor(60, address) !== null || m.primaryFor(0x80000000, address) !== null)
   const { quests, stars, ready } = useQuests(m)
+  // how many tiles the Explore shelf will show (keep in step with the tiles below)
+  const exploreCount = 2 + (hasBigName(m.recordsChainId) ? 1 : 0) + (eth2ld ? 1 : 0) + (m.hasRoles ? 1 : 0) + (m.hasLinks ? 1 : 0) + (isMyAddress && !alreadyPrimary ? 1 : 0)
   const nextQuest = mine ? quests.find((q) => !q.done) : undefined
   const copy = () => {
     navigator.clipboard?.writeText(`${window.location.origin}/${m.name}`)
@@ -151,8 +153,9 @@ export default function NameHub() {
         ) : null}
 
         <Shelf title="Explore" art="🧭">
-          <Rail>
-            <Tile art="🪪" title="Profile" tint="lilac" to={`/${m.name}/profile`} badge={counts.records || undefined} hot={counts.records > 0} />
+          {/* never leave one tile alone on a row: four tiles sit two by two on phones */}
+          <Rail pairs={exploreCount === 4}>
+            <Tile art="😎" title="Profile" tint="lilac" to={`/${m.name}/profile`} badge={counts.records || undefined} hot={counts.records > 0} />
             <Tile art="🤝" title="Wallets" tint="mint" to={`/${m.name}/wallets`} badge={counts.accounts || (m.onChain.length ? m.onChain.length : undefined)} hot={counts.accounts > 0} />
             {hasBigName(m.recordsChainId) ? <Tile art="🕰️" title="History" tint="butter" to={`/${m.name}/history`} /> : null}
             {eth2ld ? <Tile art="🗓️" title="Extend" tint="peach" to={`/renew/${m.name}`} sub={days !== null && !m.expired ? `${days.toLocaleString()} days` : undefined} /> : null}

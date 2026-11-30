@@ -43,8 +43,8 @@ function Tile({ art, title, sub, tint = "lilac", badge, hot, to, onClick, disabl
 }
 
 /** The grid tiles sit in: 3 across on phones, 4 on wider screens (`three` keeps 3, `two` makes 2→3). */
-function Rail({ two, three, className, children }: { two?: boolean; three?: boolean; className?: string; children: React.ReactNode }) {
-  return <div className={cn("rail stagger", two && "two", three && "three", className)}>{children}</div>
+function Rail({ two, three, pairs, className, children }: { two?: boolean; three?: boolean; /** 2 across on phones, 4 on wide screens: for exactly 4 tiles */ pairs?: boolean; className?: string; children: React.ReactNode }) {
+  return <div className={cn("rail stagger", two && "two", three && "three", pairs && "pairs", className)}>{children}</div>
 }
 
 export { Tile, Rail }

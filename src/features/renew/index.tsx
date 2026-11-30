@@ -200,7 +200,7 @@ export default function RenewApp() {
               ) : null}
               {name && info.data?.status !== "unregistered" ? (
                 <Btn size="sm" tone="white" to={`/${name}`}>
-                  <Art e="🪪" size={20} /> Open record
+                  <Art e="🏷️" size={20} /> Open record
                 </Btn>
               ) : null}
             </div>

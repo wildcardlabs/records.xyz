@@ -133,7 +133,7 @@ export default function ProfileApp() {
     <Screen key="view">
       <TopBar
         title="Profile"
-        art="🪪"
+        art="😎"
         sub={m.name}
         back={`/${m.name}`}
         right={
