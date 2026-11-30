@@ -1,6 +1,6 @@
 import { toast } from "sonner"
 import { useConnection } from "wagmi"
-import { Art, Avatar, Chip, Hero, Icon, Rail, Round, Screen, Shelf, Skel, Tile, TopBar } from "@/kit"
+import { Art, Avatar, Btn, Chip, Empty, Hero, Icon, Rail, Round, Screen, Shelf, Skel, Tile, TopBar } from "@/kit"
 import { daysUntil, fmtDate } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
@@ -25,7 +25,9 @@ export default function NameHub() {
   const staged = counts.records + counts.accounts + counts.access + counts.links
   const mine = m.isOwnerOrManager
   const walletOnRecord = !!address && m.onChain.some((a) => a.account.toLowerCase() === address.toLowerCase())
+  // the name points at the connected wallet (so it can be that wallet's primary), and whether it already is
   const isMyAddress = !!address && m.cardAddresses.includes(address.toLowerCase() as `0x${string}`)
+  const alreadyPrimary = !!address && (m.primaryFor(60, address) !== null || m.primaryFor(0x80000000, address) !== null)
   const { quests, stars, ready } = useQuests(m)
   const nextQuest = mine ? quests.find((q) => !q.done) : undefined
   const copy = () => {
@@ -40,9 +42,27 @@ export default function NameHub() {
       ? { tone: "sun" as const, art: "📝", title: `${staged} ${staged === 1 ? "Change" : "Changes"} to Publish`, sub: "Review and publish them", to: `/${m.name}/${counts.records ? "profile" : counts.accounts ? "wallets" : counts.access ? "access" : "shared"}` }
       : nextQuest && ready
         ? { tone: "primary" as const, art: nextQuest.art, title: nextQuest.title, sub: `Next quest · ${stars} of ${quests.length} stars`, to: nextQuest.to }
-        : address && m.canAddAccount && !walletOnRecord && !m.record.isLoading
+        : address && (mine || isMyAddress) && m.canAddAccount && !walletOnRecord && !m.record.isLoading
           ? { tone: "mint" as const, art: "🤝", title: "Prove Your Wallet", sub: `Sign to show it belongs to ${m.name}`, to: `/${m.name}/wallets` }
-          : { tone: "primary" as const, art: "🪪", title: "See the Profile", sub: "Links, addresses and more", to: `/${m.name}/profile` }
+          : null
+
+  // nobody owns it: no owner, no resolver and (for .eth) not registered. Nothing to show but how to get it.
+  const available = !m.record.isLoading && m.owner.data !== undefined && !m.owner.data.owner && !!m.data?.noResolver && (!eth2ld || m.renewInfo.data?.status === "unregistered")
+  if (available) {
+    return (
+      <Screen>
+        <TopBar title={m.name} back="/" />
+        <div className="col">
+          <Empty
+            art="🎁"
+            title={`Nobody owns ${m.name} yet`}
+            body={eth2ld ? "It's up for grabs. Register it in the ENS app, then come back to dress it up." : "Its parent name hasn't created it."}
+            action={eth2ld ? <Btn href={`https://app.ens.domains/${m.name}/register`}>Register in the ENS app</Btn> : <Btn tone="white" to={`/${m.name.split(".").slice(1).join(".")}`}>Open {m.name.split(".").slice(1).join(".")}</Btn>}
+          />
+        </div>
+      </Screen>
+    )
+  }
 
   return (
     <Screen>
@@ -100,7 +120,7 @@ export default function NameHub() {
           </div>
         ) : null}
 
-        <Hero className="mt-5" tone={hero.tone} art={hero.art} title={hero.title} sub={hero.sub} to={hero.to} />
+        {hero ? <Hero className="mt-5" tone={hero.tone} art={hero.art} title={hero.title} sub={hero.sub} to={hero.to} /> : null}
 
         {ready ? (
           <Shelf title={mine ? "Your Quests" : "Name Power"} art="🏆" action={<span className="flex items-center gap-0.5">{quests.map((q) => <Art key={q.id} e="⭐" size={20} className={cn(!q.done && "grayscale opacity-30")} />)}</span>}>
@@ -108,7 +128,7 @@ export default function NameHub() {
               {quests.map((q) => (
                 <Link key={q.id} to={q.to} className={cn("press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : mine ? "bg-white text-ink shadow-[var(--shadow)]" : "bg-sand text-faint")}>
                   <Art e={q.done ? "✅" : q.art} size={24} className={cn(!q.done && !mine && "grayscale opacity-50")} />
-                  {q.done || !mine ? q.doneTitle : q.title}
+                  {q.done ? q.doneTitle : mine ? q.title : q.missingTitle}
                 </Link>
               ))}
             </div>
@@ -123,8 +143,7 @@ export default function NameHub() {
             {eth2ld ? <Tile art="🗓️" title="Extend" tint="peach" to={`/renew/${m.name}`} sub={days !== null && !m.expired ? `${days.toLocaleString()} days` : undefined} /> : null}
             {m.hasRoles ? <Tile art="🔑" title="Who Can Edit" tint="ice" to={`/${m.name}/access`} badge={counts.access || undefined} hot={counts.access > 0} /> : null}
             {m.hasLinks ? <Tile art="🔗" title="Shared Profile" tint="aqua" to={`/${m.name}/shared`} badge={counts.links || undefined} hot={counts.links > 0} /> : null}
-            {isMyAddress ? <Tile art="⭐" title="Make Primary" tint="rose" to={`/primary?name=${encodeURIComponent(m.name)}`} /> : null}
-            <Tile art="📋" title="Copy Link" tint="sand" onClick={copy} />
+            {isMyAddress && !alreadyPrimary ? <Tile art="⭐" title="Make Primary" tint="rose" to={`/primary?name=${encodeURIComponent(m.name)}`} /> : null}
           </Rail>
         </Shelf>
       </div>

@@ -4,7 +4,7 @@
  * pops it up with a fanfare (see StickerPop).
  */
 export type StickerId =
-  | "hello" | "explorer" | "lucky" | "picture" | "story" | "linked" | "primary" | "handshake"
+  | "hello" | "explorer" | "spotter" | "picture" | "story" | "linked" | "primary" | "handshake"
   | "launch" | "extender" | "saver" | "six" | "builder" | "keys" | "time" | "collector" | "upgraded" | "sharer"
 
 export type Sticker = { id: StickerId; art: string; title: string; how: string }
@@ -12,7 +12,7 @@ export type Sticker = { id: StickerId; art: string; title: string; how: string }
 export const STICKERS: Sticker[] = [
   { id: "hello", art: "👋", title: "Hello!", how: "Connect a wallet" },
   { id: "explorer", art: "🔍", title: "Explorer", how: "Look up 3 names" },
-  { id: "lucky", art: "🎲", title: "Lucky Dip", how: "Tap Surprise me" },
+  { id: "spotter", art: "👀", title: "Wallet Spotter", how: "Look up a wallet address" },
   { id: "time", art: "🕰️", title: "Time Traveller", how: "Open a name's history" },
   { id: "picture", art: "🖼️", title: "Picture Perfect", how: "Give your name a picture" },
   { id: "story", art: "✍️", title: "Storyteller", how: "Write your name's bio" },

@@ -71,7 +71,7 @@ Shell: `useShell()` gives `openSearch()` and `openWallet()`. The tab bar is glob
 - `cheer(el?)` = confetti + happy chime. Call it whenever something lands (tx mined, signature done).
 - `sfx.pop() / sfx.yay() / sfx.fanfare() / sfx.oops()` — small sounds; `oops` on errors.
 - `award(id)` gives a sticker (pops up automatically, only the first time). IDs and when to award:
-  `explorer` `lucky` `hello` `collector` `upgraded` (already wired) ·
+  `explorer` `spotter` `hello` `collector` `upgraded` (already wired) ·
   `time` open a history · `picture` `story` `linked` (profile quests; auto-awarded for owners on the
   name hub, also award when the matching record is published) · `primary` primary name set ·
   `handshake` a wallet signed its consent · `launch` any publish mined (PublishDock does it) ·

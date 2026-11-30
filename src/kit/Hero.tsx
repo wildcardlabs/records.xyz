@@ -1,8 +1,8 @@
 import * as React from "react"
 import { Link } from "react-router-dom"
-import { Play } from "lucide-react"
 import { cn } from "cn"
 import { Art } from "./Art"
+import { Icon } from "./Icon"
 import { sfx } from "@/game/sfx"
 
 type HeroProps = {
@@ -14,7 +14,7 @@ type HeroProps = {
   tone?: "primary" | "sun" | "mint"
   to?: string
   onClick?: () => void
-  /** the pulsing round button on the right; false hides it */
+  /** the round button on the right (an arrow by default); false hides it */
   go?: React.ReactNode | false
   className?: string
   children?: React.ReactNode
@@ -30,7 +30,7 @@ function Hero({ title, sub, art, visual, tone = "primary", to, onClick, go, clas
         {sub ? <small className="text-[clamp(14px,3.6vw,17px)] leading-tight opacity-85">{sub}</small> : null}
         {children}
       </span>
-      {go === false ? null : <span className="hero-go">{go ?? <Play className="size-7 translate-x-0.5 fill-current" />}</span>}
+      {go === false ? null : <span className="hero-go">{go ?? <Icon name="arrow" className="text-[30px]" />}</span>}
     </>
   )
   const cls = cn("hero", tone !== "primary" && tone, className)

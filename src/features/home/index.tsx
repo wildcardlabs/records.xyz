@@ -1,15 +1,13 @@
 import { useMemo, useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
 import { Art, Avatar, Btn, Hero, Icon, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
-import { STICKERS, award, useStickers } from "@/game"
+import { STICKERS, sfx, useStickers } from "@/game"
 import { useMute } from "@/game/useMute"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
 import { daysUntil } from "@/lib/format"
 import type { MyName } from "@/lib/ens/names"
-
-const SURPRISE = ["vitalik.eth", "nick.eth", "ens.eth", "brantly.eth", "jesse.base.eth", "luc.eth", "dao.eth", "validator.eth", "uniswap.eth", "gregskril.eth"]
 
 const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; body: string[] }[] = [
   { art: "⭐", title: "Primary name", tint: "butter", body: ["Your primary name is what apps show instead of 0x…", "Set it once per wallet. The name must point back at that wallet."] },
@@ -19,7 +17,6 @@ const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; 
 
 /** Home: hello, the one big thing to do, your names, every tool as a tile, and three tiny lessons. */
 export default function Home() {
-  const nav = useNavigate()
   const { openSearch, openWallet } = useShell()
   const { address, isConnected } = useConnection()
   const primary = useEnsName({ address, chainId: 1, query: { enabled: !!address, staleTime: 60_000 } })
@@ -28,13 +25,11 @@ export default function Home() {
   const names = mine.data?.names ?? []
   const [lesson, setLesson] = useState<number | null>(null)
   const soon = useMemo(() => names.filter((n) => n.expiresAt && daysUntil(n.expiresAt) <= 30).sort((a, b) => (a.expiresAt ?? 0) - (b.expiresAt ?? 0)), [names])
+  // the big card: your name if you have one, else picking one (when you own names), else looking one up
+  const heroIs: "name" | "primary" | "lookup" = primary.data ? "name" : isConnected && !primary.isLoading && names.length > 0 ? "primary" : "lookup"
   const book = useStickers()
   const got = STICKERS.filter((s) => book[s.id]).length
   const [muted, setMuted] = useMute()
-  const surprise = () => {
-    award("lucky")
-    nav(`/${SURPRISE[Math.floor(Math.random() * SURPRISE.length)]}`)
-  }
 
   return (
     <Screen enter="up">
@@ -60,15 +55,22 @@ export default function Home() {
       <div className="col">
         {/* the big thing */}
         <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,1fr)_170px]">
-          {primary.data ? (
+          {heroIs === "name" ? (
             <Hero visual={<Avatar src={avatar.data ?? undefined} name={primary.data} size={84} ring className="animate-floaty" />} title={primary.data} sub="Open your name" to={`/${primary.data}`} />
+          ) : heroIs === "primary" ? (
+            <Hero title="Pick Your Primary Name" sub="So apps show a name instead of 0x…" to="/primary" />
           ) : (
             <Hero title="Look Up a Name" sub="See its profile, wallets and history" onClick={openSearch} />
           )}
-          <button type="button" onClick={surprise} className="hero sun press !min-h-0 flex-row !justify-start !gap-3 !py-3 sm:!min-h-[128px] sm:!flex-col sm:!justify-center sm:!text-center">
-            <Art e="🎲" size="clamp(44px, 12vw, 72px)" />
-            <b className="text-[18px] font-semibold leading-tight">Surprise me</b>
-          </button>
+          <Link to="/stickers" onClick={() => sfx.pop()} className="hero sun press !min-h-0 flex-row !justify-start !gap-3 !py-3 sm:!min-h-[128px] sm:!flex-col sm:!justify-center sm:!gap-2 sm:!text-center">
+            <Art e="📒" size="clamp(44px, 12vw, 64px)" />
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-full sm:flex-none">
+              <b className="text-[18px] font-semibold leading-tight">Stickers <span className="font-medium text-soft">{got}/{STICKERS.length}</span></b>
+              <span className="block h-2.5 overflow-hidden rounded-full bg-white/70">
+                <span className="block h-full rounded-full bg-orange transition-[width] duration-700" style={{ width: `${Math.max(4, (got / STICKERS.length) * 100)}%` }} />
+              </span>
+            </span>
+          </Link>
         </div>
 
         {soon.length > 0 ? (
@@ -92,29 +94,18 @@ export default function Home() {
         {/* every tool */}
         <Shelf title="Things to Do" art="🧰">
           <Rail three>
-            <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} />
+            {/* never repeat the big card above: look up is a tile only when the hero is your name */}
+            {heroIs !== "lookup" ? <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} /> : null}
             <Tile art="🗓️" title="Extend a Name" tint="peach" to="/renew" />
-            <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" />
-            <Tile art="🗂️" title="Your Names" tint="mint" to="/account" onClick={isConnected ? undefined : openWallet} />
-            <Tile art="🤝" title="Prove a Wallet" tint="aqua" to={primary.data ? `/${primary.data}/wallets` : undefined} onClick={primary.data ? undefined : isConnected ? openSearch : openWallet} />
-            <Tile art="✏️" title="Edit Profile" tint="rose" to={primary.data ? `/${primary.data}/profile` : isConnected ? "/account" : undefined} onClick={isConnected ? undefined : openWallet} />
+            {heroIs !== "primary" ? <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" /> : null}
+            {/* your names have their own shelf once connected */}
+            {!isConnected ? <Tile art="🗂️" title="Your Names" tint="mint" to="/account" /> : null}
+            <Tile art="🕰️" title="Your History" tint="rose" to="/account?view=history" />
             <Tile art="🏗️" title="Contract Names" tint="ice" to="/contract-names" />
-            <Tile art="🕰️" title="History" tint="butter" to={isConnected ? "/account?view=history" : undefined} onClick={isConnected ? undefined : openWallet} />
-            <Tile art="📒" title="Stickers" tint="lilac" to="/stickers" badge={`${got}/${STICKERS.length}`} />
+            <Tile art="💡" title="Learn" tint="aqua" onClick={() => setLesson(-1)} />
           </Rail>
         </Shelf>
 
-        {/* tiny lessons */}
-        <Shelf title="Good to Know" art="💡">
-          <div className="grid gap-3 sm:grid-cols-3">
-            {LESSONS.map((l, i) => (
-              <button key={l.title} type="button" onClick={() => setLesson(i)} className="press flex items-center gap-3 rounded-[24px] p-4 text-left" style={{ background: `var(--${l.tint})` }}>
-                <Art e={l.art} size={44} />
-                <span className="t-h3">{l.title}</span>
-              </button>
-            ))}
-          </div>
-        </Shelf>
 
         <footer className="mt-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[13px] font-medium text-faint">
           <span>records.xyz</span>
@@ -124,13 +115,24 @@ export default function Home() {
         </footer>
       </div>
 
-      <Sheet open={lesson !== null} onOpenChange={(o) => !o && setLesson(null)} title={lesson !== null ? LESSONS[lesson].title : ""} art={lesson !== null ? LESSONS[lesson].art : undefined}>
-        {lesson !== null ? (
+      <Sheet open={lesson !== null} onOpenChange={(o) => !o && setLesson(null)} title={lesson !== null && lesson >= 0 ? LESSONS[lesson].title : "Learn"} art={lesson !== null && lesson >= 0 ? LESSONS[lesson].art : "💡"}>
+        {lesson === -1 ? (
+          <div className="grid gap-3 pb-4">
+            {LESSONS.map((l, i) => (
+              <button key={l.title} type="button" onClick={() => { sfx.pop(); setLesson(i) }} className="press flex items-center gap-3 rounded-[24px] p-4 text-left" style={{ background: `var(--${l.tint})` }}>
+                <Art e={l.art} size={44} />
+                <span className="t-h3 flex-1">{l.title}</span>
+                <Icon name="arrow" className="text-[22px] text-soft" />
+              </button>
+            ))}
+          </div>
+        ) : lesson !== null ? (
           <div className="pb-4">
             {LESSONS[lesson].body.map((t) => (
               <p key={t} className="t-body mb-3 !text-[17px] !text-ink">{t}</p>
             ))}
             <Btn block className="mt-2" onClick={() => setLesson(null)}>Got it</Btn>
+            <button type="button" className="t-small mt-3 w-full font-semibold" onClick={() => setLesson(-1)}>More lessons</button>
           </div>
         ) : null}
       </Sheet>
