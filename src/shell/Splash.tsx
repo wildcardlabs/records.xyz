@@ -129,12 +129,17 @@ function Splash() {
             <div className="grid w-full auto-rows-fr grid-cols-2 gap-[clamp(12px,3.4vmin,20px)]">
               <button type="button" onClick={() => pick("wallet")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-[28px] bg-butter p-3 sm:p-4">
                 <Art e="👛" size="clamp(64px, 20vmin, 110px)" />
-                <span className="text-[clamp(14px,4.4vw,22px)] leading-tight font-semibold whitespace-nowrap">Connect wallet</span>
+                {/* both titles break the same way: two lines on phones, one on wider screens */}
+                <span className="text-[clamp(17px,4.6vw,22px)] leading-tight font-semibold">
+                  <span className="block sm:inline">Connect</span> wallet
+                </span>
                 <span className="t-small whitespace-nowrap">View &amp; edit names</span>
               </button>
               <button type="button" onClick={() => pick("look")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-[28px] bg-lilac p-3 sm:p-4">
                 <Art e="🔭" size="clamp(64px, 20vmin, 110px)" />
-                <span className="text-[clamp(14px,4.4vw,22px)] leading-tight font-semibold whitespace-nowrap">Look around</span>
+                <span className="text-[clamp(17px,4.6vw,22px)] leading-tight font-semibold">
+                  <span className="block sm:inline">Look</span> around
+                </span>
                 <span className="t-small whitespace-nowrap">Explore any name</span>
               </button>
             </div>
