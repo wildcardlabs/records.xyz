@@ -34,7 +34,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} tall title="Look Up a Name" art="🔍" sub="Any ENS name, or a wallet address">
+    <Sheet open={open} onOpenChange={onOpenChange} tall title="Look Up an ENS Name" art="🔍" sub="Any ENS name, or a wallet address">
       <form
         onSubmit={(e) => {
           e.preventDefault()

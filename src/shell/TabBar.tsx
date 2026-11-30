@@ -19,7 +19,7 @@ function TabBar() {
         <Icon name="house" className="tab-ico" />
         <span>Home</span>
       </NavLink>
-      <button type="button" className="tab-main" onClick={() => { sfx.pop(); openSearch() }} aria-label="Look up a name">
+      <button type="button" className="tab-main" onClick={() => { sfx.pop(); openSearch() }} aria-label="Look up an ENS name">
         <Icon name="search" />
       </button>
       {isConnected ? (
