@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest"
+import { createPublicClient, custom, encodeAbiParameters, maxUint256 } from "viem"
+import { mainnet } from "viem/chains"
+import { type Pricing, PAY_TOKENS, RENEW, YEAR, parseDollars, renewCalls, solveBudget } from "@/lib/ens/renew"
+import { REFERRER, fmtGain, nextOffer, niceDate, sliderMax, tierCosts, yearsText } from "./logic"
+
+// the mainnet oracle as read on 2026-10-28, priced in USDC (6 decimals)
+const p: Pricing = {
+  oracle: "0x76f29609a363a8a1a2a6abe2e859c0f8916af469",
+  token: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  baseRates: [0n, 0n, 20_294_267n, 5_073_567n, 253_679n],
+  discountPoints: [
+    { duration: 2n * YEAR, numer: 87_500_000_000_000_000_000_000_000_000_000_000_000n },
+    { duration: 3n * YEAR, numer: 68_750_000_000_000_000_000_000_000_000_000_000_000n },
+    { duration: 6n * YEAR, numer: 56_250_000_000_000_000_000_000_000_000_000_000_000n },
+  ],
+  discountDenominator: 100_000_000_000_000_000_000_000_000_000_000_000_000n,
+  tokenRatio: { numer: 1n, denom: 1_000_000n },
+}
+const usd = (s: string) => parseDollars(s, 6)!
+
+describe("extend a name", () => {
+  it("always refers renewals to records.xyz", () => {
+    expect(REFERRER.toLowerCase()).toBe("0x0000000000000000000000001208a26faa0f4ac65b42098419eb4daa5e580ac6")
+  })
+
+  it("puts the referrer in the renew call, after an exact approval when needed", async () => {
+    const quote = { label: "alice", renewer: RENEW.registrar, token: PAY_TOKENS[0].address, oracle: p.oracle, budget: usd("8"), duration: YEAR, amount: usd("8"), tier: null, nextTier: null }
+    const client = (allowance: bigint) => createPublicClient({ chain: mainnet, transport: custom({ request: async ({ method }) => (method === "eth_call" ? encodeAbiParameters([{ type: "uint256" }], [allowance]) : method === "eth_chainId" ? "0x1" : null) }) })
+    const account = "0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6"
+    const ref = REFERRER.slice(2).toLowerCase()
+
+    const two = await renewCalls(client(0n), quote, account, REFERRER)
+    expect(two).toHaveLength(2)
+    expect(two[0].to).toBe(PAY_TOKENS[0].address)
+    expect(two[0].data.endsWith(usd("8").toString(16).padStart(64, "0"))).toBe(true)
+    expect(two[1].to).toBe(RENEW.registrar)
+    expect(two[1].data.toLowerCase()).toContain(ref)
+
+    const one = await renewCalls(client(maxUint256), quote, account, REFERRER)
+    expect(one).toHaveLength(1)
+    expect(one[0].data.toLowerCase()).toContain(ref)
+  })
+
+  it("prices the treasures and the slider", () => {
+    expect(tierCosts(p, "alice", 6)).toEqual([usd("14.01"), usd("16.51"), usd("27.01")])
+    expect(sliderMax(tierCosts(p, "alice", 6))).toBe(usd("43.216"))
+  })
+
+  it("nudges toward the next tier only when it is close", () => {
+    const near = nextOffer(solveBudget(p, "alice", usd("27.00")), usd("27.00"), p, 6)!
+    expect(near.years).toBe(6)
+    expect(near.off).toBe(43.75)
+    expect(near.cost).toBe(usd("27.01"))
+    expect(nextOffer(solveBudget(p, "alice", usd("8.01")), usd("8.01"), p, 6)).toBeNull()
+  })
+
+  it("speaks plainly", () => {
+    expect(fmtGain(13n * 2_629_800n)).toBe("13 more months")
+    expect(fmtGain(86_400n)).toBe("1 more day")
+    expect(niceDate(1_798_761_600)).toBe("Jan 1, 2027")
+    expect(yearsText(6n * YEAR)).toBe("6")
+    expect(yearsText(YEAR / 2n)).toBe("0.5")
+  })
+})
