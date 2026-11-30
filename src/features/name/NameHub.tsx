@@ -9,6 +9,9 @@ import { useQuests } from "./quests"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
 
+/** A `theme` record is only used when it is a plain colour. */
+const themeColour = (t: string | null | undefined) => (t && /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\))$/i.test(t.trim()) ? t.trim() : null)
+
 /** The name's home: who it is at a glance, the one thing to do next, and a tile per mini app. */
 export default function NameHub() {
   const m = useName()
@@ -57,11 +60,12 @@ export default function NameHub() {
         <section className="card relative mt-1 overflow-hidden">
           <div
             className="h-24 sm:h-28"
-            style={
-              p?.header
-                ? { backgroundImage: `url("${/^https?:\/\//.test(p.header) ? p.header : `https://metadata.ens.domains/mainnet/header/${m.name}`}")`, backgroundSize: "cover", backgroundPosition: "center" }
-                : { background: `linear-gradient(120deg, ${p?.theme ?? "var(--lilac)"}, var(--butter))` }
-            }
+            style={{
+              // the header picture over a soft gradient, so a broken picture still leaves a banner
+              backgroundImage: [p?.header ? `url("${/^https?:\/\//.test(p.header) ? p.header : `https://metadata.ens.domains/mainnet/header/${m.name}`}")` : null, `linear-gradient(120deg, ${themeColour(p?.theme) ?? "var(--lilac)"}, var(--butter))`].filter(Boolean).join(", "),
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
           />
           <div className="-mt-12 flex flex-col items-center px-5 pb-6 text-center">
             {loading ? <Skel className="!rounded-full ring-4 ring-white" style={{ width: 96, height: 96 }} /> : <Avatar src={p?.avatarUrl ?? null} name={m.name} size={96} ring />}
@@ -102,9 +106,9 @@ export default function NameHub() {
           <Shelf title={mine ? "Your Quests" : "Name Power"} art="🏆" action={<span className="flex items-center gap-0.5">{quests.map((q) => <Art key={q.id} e="⭐" size={20} className={cn(!q.done && "grayscale opacity-30")} />)}</span>}>
             <div className="no-scrollbar -mx-[var(--gut)] flex gap-2.5 overflow-x-auto px-[var(--gut)] pb-1">
               {quests.map((q) => (
-                <Link key={q.id} to={q.to} className={cn("press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : "bg-white text-ink shadow-[var(--shadow)]")}>
-                  <Art e={q.done ? "✅" : q.art} size={24} />
-                  {q.title}
+                <Link key={q.id} to={q.to} className={cn("press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : mine ? "bg-white text-ink shadow-[var(--shadow)]" : "bg-sand text-faint")}>
+                  <Art e={q.done ? "✅" : q.art} size={24} className={cn(!q.done && !mine && "grayscale opacity-50")} />
+                  {q.done || !mine ? q.doneTitle : q.title}
                 </Link>
               ))}
             </div>

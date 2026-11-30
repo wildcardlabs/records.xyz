@@ -5,7 +5,7 @@ import { isEthSecondLevel } from "@/lib/ens/renew"
 import { COIN_TYPE_DEFAULT } from "@/lib/records"
 import type { NameModel } from "./model"
 
-export type Quest = { id: StickerId; art: string; title: string; done: boolean; to: string }
+export type Quest = { id: StickerId; art: string; title: string; /** said once it is done */ doneTitle: string; done: boolean; to: string }
 
 /**
  * A name's six quests: a picture, a bio, a link, a proven wallet, being someone's primary name and
@@ -17,12 +17,12 @@ export function useQuests(m: NameModel): { quests: Quest[]; stars: number; ready
   const days = m.renewInfo.data?.expiry ? daysUntil(m.renewInfo.data.expiry) : null
   const isPrimary = (p?.addresses ?? []).some((a) => a.evm && (a.coinType === 60 || a.coinType === COIN_TYPE_DEFAULT) && m.primaryFor(a.coinType, a.address) !== null)
   const quests: Quest[] = [
-    { id: "picture", art: "🖼️", title: "Add a picture", done: !!p?.avatar, to: `/${m.name}/profile` },
-    { id: "story", art: "✍️", title: "Write a bio", done: !!p?.description, to: `/${m.name}/profile` },
-    { id: "linked", art: "🔗", title: "Add a link", done: !!p && (p.socials.length > 0 || !!p.url), to: `/${m.name}/profile` },
-    { id: "handshake", art: "🤝", title: "Prove a wallet", done: m.verified.length > 0, to: `/${m.name}/wallets` },
-    { id: "primary", art: "⭐", title: "Be a primary name", done: isPrimary, to: `/primary?name=${encodeURIComponent(m.name)}` },
-    ...(isEthSecondLevel(m.name) ? [{ id: "extender" as const, art: "🗓️", title: "Safe for a year", done: days !== null && days >= 365, to: `/renew/${m.name}` }] : []),
+    { id: "picture", art: "🖼️", title: "Add a picture", doneTitle: "Has a picture", done: !!p?.avatar, to: `/${m.name}/profile` },
+    { id: "story", art: "✍️", title: "Write a bio", doneTitle: "Has a bio", done: !!p?.description, to: `/${m.name}/profile` },
+    { id: "linked", art: "🔗", title: "Add a link", doneTitle: "Has links", done: !!p && (p.socials.length > 0 || !!p.url), to: `/${m.name}/profile` },
+    { id: "handshake", art: "🤝", title: "Prove a wallet", doneTitle: "Proven wallet", done: m.verified.length > 0, to: `/${m.name}/wallets` },
+    { id: "primary", art: "⭐", title: "Be a primary name", doneTitle: "Primary name", done: isPrimary, to: `/primary?name=${encodeURIComponent(m.name)}` },
+    ...(isEthSecondLevel(m.name) ? [{ id: "extender" as const, art: "🗓️", title: "Safe for a year", doneTitle: "Safe for a year", done: days !== null && days >= 365, to: `/renew/${m.name}` }] : []),
   ]
   const stars = quests.filter((q) => q.done).length
 
