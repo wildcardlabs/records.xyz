@@ -44,7 +44,7 @@ function Sheet({ open, onOpenChange, title, art, sub, children, tall, className 
                 <D.Title className="t-h2">{title}</D.Title>
                 {sub ? <D.Description className="t-body mt-1">{sub}</D.Description> : null}
               </div>
-              <D.Close className="round sm -mt-1 -mr-2 shadow-none bg-sand" aria-label="close">
+              <D.Close className="round sm -mt-1 -mr-2 shadow-none bg-sand" aria-label="Close">
                 <Icon name="close" className="text-[22px]" />
               </D.Close>
             </div>

@@ -57,9 +57,9 @@ export const sentence = cap
 
 const CHAIN_NAMES: Record<string, string> = { ethereum: "Ethereum", base: "Base", optimism: "Optimism", arbitrum: "Arbitrum", polygon: "Polygon", linea: "Linea", scroll: "Scroll", celo: "Celo" }
 
-/** How a payment address's chain or coin reads on a row: "Ethereum", "Any EVM chain", "Bitcoin". */
+/** How a payment address's chain or coin reads on a row: "Ethereum", "Default", "Bitcoin". */
 export function chainTitle(coinType: number, recordsChainId: number): string {
-  if (coinType === COIN_TYPE_DEFAULT) return "Any EVM chain"
+  if (coinType === COIN_TYPE_DEFAULT) return "Default"
   const l = addressLabel(coinType, recordsChainId)
   if (CHAIN_NAMES[l.label]) return CHAIN_NAMES[l.label]
   const m = coinMeta(coinType)

@@ -73,7 +73,6 @@ function SiteShelf({ p, name }: { p: Profile; name: string }) {
           <Art e="🪧" size={44} />
           <span className="min-w-0 flex-1">
             <span className="t-h3 block">{p.url ? `Goes to ${p.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}` : "Redirect on, no destination yet"}</span>
-            <span className="t-small block">Visitors of {name} land there</span>
           </span>
           <Icon name="arrow" className="text-[22px] text-soft" />
         </Link>
@@ -100,7 +99,7 @@ function SiteShelf({ p, name }: { p: Profile; name: string }) {
             <Art e="🪐" size={22} /> Open {siteKind(ch).replace(/ site$/, "")} site
           </Btn>
         ) : (
-          <p className="t-small">Opens in ENS-aware browsers.</p>
+          <p className="t-small">Opens in browsers that support ENS.</p>
         )}
       </div>
     </Shelf>
@@ -125,7 +124,7 @@ function PayShelf({ p, m }: { p: Profile; m: NameModel }) {
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   {title}
                   {proven ? (
-                    <Chip tone="ok" title={`This wallet signed to say it belongs to ${m.name}`}>
+                    <Chip tone="ok" title={`This wallet signed for ${m.name}`}>
                       <Art e="🤝" size={14} /> Proven
                     </Chip>
                   ) : null}

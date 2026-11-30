@@ -78,7 +78,7 @@ export default function AccountApp({ address: given }: { address?: Address }) {
             {primary.isLoading ? <Skel className="mt-3 h-8 w-48" /> : <h2 className="t-title mt-3 break-all">{who}</h2>}
             <Addr value={address} chars={6} className="mt-1 text-[15px] text-soft" />
             <div className="mt-4 flex flex-wrap justify-center gap-2">
-              {!yours ? <Chip tone="white"><Art e="👀" size={16} /> Just looking</Chip> : null}
+              {!yours ? <Chip tone="white"><Art e="👀" size={16} /> View only</Chip> : null}
               {mine.data ? <Chip tone="info"><Art e="🗂️" size={16} /> {names.length} {names.length === 1 ? "name" : "names"}</Chip> : null}
               {v2 > 0 ? <Chip tone="info">{v2} on ENSv2</Chip> : null}
               {yours && primary.isSuccess && !primary.data ? (
@@ -165,8 +165,7 @@ function ConnectFirst({ onConnect, onSettings }: { onConnect: () => void; onSett
           <span aria-hidden className="absolute -right-12 top-16 -z-10 size-32 rounded-full bg-lilac" />
           <span aria-hidden className="absolute -right-10 -bottom-20 -z-10 size-40 rounded-full bg-mint" />
           <Mascot size="clamp(110px, 32vw, 150px)" mood="wave" />
-          <h2 className="t-title mt-3">Connect a wallet</h2>
-          <p className="t-body mt-2 max-w-[30ch] !text-[17px]">See your names and your history.</p>
+          <h2 className="t-title mt-3">No wallet connected</h2>
           <Btn size="lg" className="mt-6" onClick={onConnect}>
             <Icon name="wallet" className="text-[26px]" /> Connect wallet
           </Btn>

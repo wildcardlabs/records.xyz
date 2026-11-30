@@ -25,7 +25,7 @@ function StickerPop() {
   const close = () => setBatch([])
   const one = batch.length === 1 ? batch[0] : null
   return (
-    <div role="dialog" aria-modal="true" aria-label="new stickers" onClick={close} className="fixed inset-0 z-[95] grid place-items-center bg-[rgba(43,35,80,.6)] p-6 animate-in fade-in-0 duration-200">
+    <div role="dialog" aria-modal="true" aria-label="New stickers" onClick={close} className="fixed inset-0 z-[95] grid place-items-center bg-[rgba(43,35,80,.6)] p-6 animate-in fade-in-0 duration-200">
       <div className="relative animate-popin" onClick={(e) => e.stopPropagation()}>
       {/* cheering, peeking over the card's corner */}
       <Mascot size={80} mood="happy" className="pointer-events-none absolute -top-14 -left-3 z-10 drop-shadow-[0_6px_8px_rgba(42,37,80,.25)]" />

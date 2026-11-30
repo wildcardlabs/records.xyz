@@ -95,14 +95,14 @@ export default function RedirectApp() {
       <Screen>
         <TopBar title="Redirect" art="🪧" sub={m.name} back={`/${m.name}`} />
         <div className="col">
-          <Empty mood="think" title="Redirects need a .eth name on Ethereum" body={m.basename ? "Basenames live on Base, where the redirect page can't read them yet." : "eth.limo, which opens the redirect in any browser, only serves .eth names."} />
+          <Empty mood="think" title="Redirects need a .eth name on Ethereum" body={m.basename ? "The redirect page can't read Basenames yet." : "It works through eth.limo, which only serves .eth names."} />
         </div>
       </Screen>
     )
   }
 
   // what visitors get now; nothing to add when it is off and there is no site either
-  const status = liveNow ? (currentUrl ? `${m.name} → ${host(currentUrl)}` : `${m.name} is on, but has no destination yet`) : otherSite ? `Visitors see ${m.name}'s onchain site.` : null
+  const status = liveNow ? (currentUrl ? `${m.name} → ${host(currentUrl)}` : "No destination yet") : otherSite ? `Visitors see ${m.name}'s onchain site.` : null
   return (
     <Screen>
       <TopBar title="Redirect" art="🪧" sub={m.name} back={`/${m.name}`} />
@@ -134,7 +134,7 @@ export default function RedirectApp() {
               <Btn size="sm" tone="white" onClick={copy}>Copy site link</Btn>
             </div>
           }>
-            eth.limo can take a few minutes to catch up.
+            It can take a few minutes to work.
           </Note>
         ) : null}
 
@@ -146,7 +146,6 @@ export default function RedirectApp() {
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <div className="t-h3">Send visitors to your site</div>
-              <div className="t-small mt-0.5">Anyone who opens {m.name} lands on it</div>
             </div>
             <Switch label="Redirect" on={on} onChange={setOn} disabled={loading} />
           </div>
@@ -161,14 +160,14 @@ export default function RedirectApp() {
             autoCorrect="off"
             spellCheck={false}
             error={destError}
-            hint="Also your profile's website. Change either one and both follow."
+            hint="This is also the website on your profile."
           />
         </section>
         ) : null}
 
         {on && otherSite ? (
           <Danger className="mt-4" title={`This replaces ${m.name}'s onchain site`}>
-            It currently opens {siteName.length > 40 ? `${siteName.slice(0, 36)}…` : siteName}. Publishing points it at the redirect instead.
+            Now it opens {siteName.length > 40 ? `${siteName.slice(0, 36)}…` : siteName}. After you publish, it goes to the redirect.
           </Danger>
         ) : null}
 

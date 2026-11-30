@@ -38,7 +38,7 @@ describe("profile helpers", () => {
   })
 
   it("labels records for people", () => {
-    expect(chainTitle(COIN_TYPE_DEFAULT, 1)).toBe("Any EVM chain")
+    expect(chainTitle(COIN_TYPE_DEFAULT, 1)).toBe("Default")
     expect(chainTitle(60, 1)).toBe("Ethereum")
     expect(chainTitle(0, 1)).toBe("Bitcoin")
     expect(recordTitle(textDef("com.github"), 1)).toBe("GitHub")

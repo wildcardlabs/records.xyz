@@ -30,7 +30,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
       <div className="relative flex items-center gap-3">
         <Avatar name={homeName} seed={address} size={44} ring />
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-semibold text-soft">What apps call</div>
+          <div className="text-[13px] font-semibold text-soft">Your wallet</div>
           <Addr value={address} chars={4} className="text-[15px]" />
         </div>
       </div>
@@ -38,7 +38,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
       {error ? (
         <div className="relative my-8 text-center">
           <Art e="🔭" size={64} />
-          <p className="t-h3 mt-2">Couldn't read the sky</p>
+          <p className="t-h3 mt-2">Couldn't load your primary names</p>
           <button type="button" className="mt-1 text-[15px] font-semibold text-primary underline" onClick={onRetry}>Try again</button>
         </div>
       ) : (
@@ -96,7 +96,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
             </div>
           ) : null}
           <p className="relative mt-1.5 text-center text-[14px] font-semibold text-soft">
-            {loading ? "Looking at the sky…" : shown === 5 ? "Every chain shows your name!" : `${shown} of 5 show your name.`}
+            {loading ? "Loading…" : shown === 5 ? "Every chain shows your name!" : `${shown} of 5 show your name.`}
           </p>
         </>
       )}

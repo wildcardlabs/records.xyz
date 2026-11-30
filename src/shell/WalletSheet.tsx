@@ -44,12 +44,12 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Connect a Wallet" art="👛" sub="To edit your names, prove wallets and extend them">
+    <Sheet open={open} onOpenChange={onOpenChange} title="Connect a Wallet" art="👛" sub="To edit or extend names">
       {visible.length === 0 ? (
         <div className="rounded-[22px] bg-paper p-5 text-center">
           <Mascot size={96} mood="think" className="mx-auto" />
           <p className="t-h3 mt-2">No wallet found in this browser</p>
-          <p className="t-small mt-1">Install a wallet extension, or open this page in your wallet app's browser.</p>
+          <p className="t-small mt-1">Install a wallet extension, or open this page in your wallet app.</p>
         </div>
       ) : (
         <Rows className="!shadow-none ring-2 ring-sand">
@@ -67,15 +67,15 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
                     toast.success("Connected")
                   })
                   .catch((e: Error) => {
-                    const msg = e.message?.split("\n")[0] ?? "connection failed"
-                    toast.error(/rejected|denied/i.test(msg) ? "Request rejected in the wallet" : msg.slice(0, 140))
+                    const msg = e.message?.split("\n")[0] ?? "Couldn't connect"
+                    toast.error(/rejected|denied/i.test(msg) ? "Rejected in your wallet" : msg.slice(0, 140))
                   })
               }
             />
           ))}
         </Rows>
       )}
-      <p className="t-small mt-4 px-1 pb-2">records.xyz can't move anything on its own. Your wallet asks you first, every time.</p>
+      <p className="t-small mt-4 px-1 pb-2">Your wallet asks you before it signs or sends anything.</p>
     </Sheet>
   )
 }

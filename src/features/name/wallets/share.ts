@@ -72,5 +72,5 @@ export async function checkProof(d: Draft, node: Hex, recordsChainId: number, no
   if (expiresAt > now + MAX_VALIDITY_SECONDS) return { ok: false, why: "It lasts longer than the 2-year limit." }
   const typed = consentTypedData(recordsChainId, { node, accountChainId: BigInt(d.chainId), account: d.account, expiresAt })
   const ok = await validateConsentSignature(publicClient(d.chainId), d.account, typed, d.signature)
-  return ok ? { ok: true } : { ok: false, why: "The signature doesn't check out for this name." }
+  return ok ? { ok: true } : { ok: false, why: "The signature isn't valid for this name." }
 }

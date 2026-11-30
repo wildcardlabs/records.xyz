@@ -2,11 +2,11 @@ import { Btn, Empty, Screen, TopBar } from "@/kit"
 import { useShell } from "@/shell/context"
 
 /** The one "nothing here" screen: a bad address in the bar, or something that can't be an ENS name. */
-export function Lost({ title, body }: { title: React.ReactNode; body: React.ReactNode }) {
+export function Lost({ title, body }: { title: React.ReactNode; body?: React.ReactNode }) {
   const { openSearch } = useShell()
   return (
     <Screen>
-      <TopBar title="Lost?" art="🧭" />
+      <TopBar title="Not Found" art="🧭" />
       <div className="col">
         <Empty
           title={title}
@@ -24,5 +24,5 @@ export function Lost({ title, body }: { title: React.ReactNode; body: React.Reac
 }
 
 export default function NotFound() {
-  return <Lost title="Nothing lives here" body="This page doesn't exist." />
+  return <Lost title="This page doesn't exist" />
 }

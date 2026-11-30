@@ -30,16 +30,16 @@ export function DurationTipCard({ tip, decimals, busy, onPick }: { tip: Duration
           <>
             <span className="block text-[17px] leading-tight font-semibold">{years} years costs less!</span>
             <span className="mt-0.5 block text-[14px] font-medium leading-tight text-ink/70">
-              {fmtDollars(tip.tierPrice, decimals)} for {years} years at {tip.off}% off, instead of {fmtDollars(tip.price, decimals)}. Tap to switch.
+              {fmtDollars(tip.tierPrice, decimals)} for {years} years, instead of {fmtDollars(tip.price, decimals)}
             </span>
           </>
         ) : (
           <>
             <span className="block text-[17px] leading-tight font-semibold">
-              Add {fmtDollars(tip.offer.extraAmount, decimals)} → {years}-year treasure!
+              Add {fmtDollars(tip.offer.extraAmount, decimals)} for {years} years
             </span>
             <span className="mt-0.5 block text-[14px] font-medium leading-tight text-ink/70">
-              Get {fmtGain(tip.offer.extraDuration)} · {years}-year rate · {tip.offer.off}% off
+              {fmtGain(tip.offer.extraDuration)} · {tip.offer.off}% off
             </span>
           </>
         )}
@@ -86,7 +86,7 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
           <Piggy fill={pig} happy={full} className="w-full" />
           {best > 0n ? (
             <span className={cn("-mt-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold whitespace-nowrap tabular", full ? "bg-ok-bg text-ok" : "bg-sand text-soft")}>
-              {full ? `Full: ${tiers[tiers.length - 1]?.off}% off` : `Full at ${fmtDollars(best, decimals)}`}
+              {full ? `Best rate: ${tiers[tiers.length - 1]?.off}% off` : `Best rate at ${fmtDollars(best, decimals)}`}
             </span>
           ) : null}
         </div>
@@ -131,7 +131,7 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
                 buys <b className="font-semibold text-ink">{fmtDuration(seconds)}</b>
               </>
             ) : budget !== null && budget > 0n ? (
-              "Not enough for a day yet"
+              "Not enough for 1 day"
             ) : (
               "Tap to type an amount"
             )}
@@ -199,10 +199,10 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
           <Art e={tierArt(offer.years)} size={40} className="shrink-0 animate-[wobble_1s_ease-in-out_1]" />
           <span className="min-w-0 flex-1">
             <span className="block text-[17px] leading-tight font-semibold">
-              Add {fmtDollars(offer.cost - (budget ?? 0n), decimals)} → {offer.years}-year treasure!
+              Add {fmtDollars(offer.cost - (budget ?? 0n), decimals)} for {offer.years} years
             </span>
             <span className="mt-0.5 block text-[14px] font-medium leading-tight text-ink/70">
-              Get {fmtGain(offer.extraDuration)} · {offer.years}-year rate · {offer.off}% off
+              {fmtGain(offer.extraDuration)} · {offer.off}% off
             </span>
           </span>
         </button>
@@ -278,7 +278,7 @@ export function DurationPanel({ years, setYears, durKind, setDurKind, untilDate,
 
       <div className="my-4 flex items-center gap-3 text-[14px] font-semibold text-faint">
         <span className="h-0.5 flex-1 rounded-full bg-sand" />
-        or pick the new expiry day
+        or pick the new expiry date
         <span className="h-0.5 flex-1 rounded-full bg-sand" />
       </div>
       <label className={cn("flex min-h-[56px] items-center gap-3 rounded-[20px] border-[3px] bg-white px-4 shadow-[var(--shadow)]", dateError ? "border-err/60" : durKind === "date" ? "border-primary/55" : "border-transparent")}>

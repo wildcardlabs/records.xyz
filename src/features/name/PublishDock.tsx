@@ -49,11 +49,11 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
   const [one, many] = NOUN[group]
   const phase = state.sending ? "sign" : state.mining ? "mining" : justDone ? "done" : "idle"
   const reason = !can.capable
-    ? can.incapable ?? "This name can't take these changes here."
+    ? can.incapable ?? "These changes can't be published here."
     : can.checking
       ? "Checking permissions…"
       : !can.allowed
-        ? m.isConnected ? "Only the owner's wallet can publish these." : "Connect the owner's wallet to publish."
+        ? m.isConnected ? "Your wallet can't publish these." : "Connect wallet to publish."
         : state.blocked
           ? "Wait for the other transaction to finish."
           : null
@@ -81,7 +81,7 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
                       <span className={cn("block truncate text-[13px] text-soft", r.tabular && "tabular")}>{cap(r.detail)}</span>
                       {r.warn ? <span className="mt-0.5 block text-[13px] font-semibold text-err">{r.warn}</span> : null}
                     </span>
-                    <button type="button" onClick={r.onDiscard} aria-label={`discard ${r.label}`} className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-soft shadow-[var(--shadow)]">
+                    <button type="button" onClick={r.onDiscard} aria-label={`Discard ${r.label}`} className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-soft shadow-[var(--shadow)]">
                       <X className="size-4" strokeWidth={3} />
                     </button>
                   </li>

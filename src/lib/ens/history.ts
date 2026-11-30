@@ -120,7 +120,7 @@ function recordRow(key: string, value: unknown, recordsChainId: number): Pick<Hi
       return { group: "accounts", label: "chains with wallets", detail: chains.length ? chains.map((c) => chainById(c)?.label ?? `chain ${c}`).join(", ") : "none", meta: { family: "data", dataKind: "chains", cleared: chains.length === 0 } }
     }
     const proof = parseProofKey(arg)
-    if (proof) return { group: "accounts", label: "consent", address: proof.account, detail: isEmptyHex(str) ? `removed on ${chainById(proof.chainId)?.label ?? proof.chainId}` : `signed on ${chainById(proof.chainId)?.label ?? proof.chainId}`, meta: { family: "data", dataKind: "proof", cleared: isEmptyHex(str) } }
+    if (proof) return { group: "accounts", label: "wallet proof", address: proof.account, detail: isEmptyHex(str) ? `removed on ${chainById(proof.chainId)?.label ?? proof.chainId}` : `signed on ${chainById(proof.chainId)?.label ?? proof.chainId}`, meta: { family: "data", dataKind: "proof", cleared: isEmptyHex(str) } }
     const listing = parseListingKey(arg)
     if (listing) {
       const accounts = isEmptyHex(str) ? [] : (decodeListing(str as Hex) ?? [])
@@ -171,21 +171,21 @@ function toRow(e: RawEvent, recordsChainId: number): HistoryRow | null {
     }
     case "resolver_record_linked": {
       const linkedName = d.dns_encoded_name ? decodeDnsName(d.dns_encoded_name) : undefined
-      return { ...base, group: "links", label: "profile", name: linkedName ?? base.name, meta: { ...base.meta, linkedName }, detail: d.record_id && d.record_id !== "0" ? "started using a profile on this resolver" : "detached from its profile" }
+      return { ...base, group: "links", label: "profile", name: linkedName ?? base.name, meta: { ...base.meta, linkedName }, detail: d.record_id && d.record_id !== "0" ? "started using a shared profile" : "stopped using a shared profile" }
     }
     case "resolver_changed":
-      return { ...base, group: "name", label: "resolver", detail: d.resolver?.address ? `set to ${shortAddr(d.resolver.address, 6)}` : "changed" }
+      return { ...base, group: "name", label: "records contract", detail: d.resolver?.address ? `set to ${shortAddr(d.resolver.address, 6)}` : "changed" }
     case "permission_changed":
     case "root_permission_changed":
     case "roles_changed":
     case "eac_roles_changed": {
       // resolver roles have app labels; registry-level powers (who may set the resolver, create subnames, transfer) get plain words
       const REGISTRY_POWER: Record<string, string> = {
-        set_resolver: "the resolver",
+        set_resolver: "the records contract",
         set_subregistry: "subnames",
         can_transfer: "ownership",
         can_transfer_admin: "ownership",
-        renew: "renewal",
+        renew: "extending",
         burn: "burning",
         set_token_observer: "the token observer",
         registration_control: "the registration",
@@ -228,7 +228,7 @@ function toRow(e: RawEvent, recordsChainId: number): HistoryRow | null {
     case "token_control_transferred":
       return { ...base, group: "name", label: "owner", address: d.owner ?? d.to, detail: d.owner ? `now ${shortAddr(d.owner, 4)}` : d.to ? `now ${shortAddr(d.to, 4)}` : "changed" }
     case "name_wrapped":
-      return { ...base, group: "name", label: "wrapped", detail: "name wrapper (v1)" }
+      return { ...base, group: "name", label: "wrapped", detail: "in the Name Wrapper" }
     case "migration_applied":
       return { ...base, group: "name", label: "migrated", detail: "moved to ENSv2" }
     default:

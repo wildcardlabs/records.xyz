@@ -7,7 +7,7 @@ import { Mascot, type MascotMood } from "./Mascot"
 export type TxPhase = "idle" | "approve" | "sign" | "mining" | "done" | "failed"
 
 const STEPS: { key: TxPhase; art: string; label: string }[] = [
-  { key: "sign", art: "✍️", label: "Sign in your wallet" },
+  { key: "sign", art: "✍️", label: "Sign with your wallet" },
   { key: "mining", art: "⏳", label: "Writing onchain" },
   { key: "done", art: "🎉", label: "Done" },
 ]

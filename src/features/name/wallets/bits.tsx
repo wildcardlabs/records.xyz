@@ -32,23 +32,31 @@ export function inDays(days: number): string {
 }
 
 export const KIND: Record<AccountKind, { art: string; title: string; hint: string }> = {
-  eoa: { art: "👛", title: "Wallet", hint: "Checked with its signature" },
-  contract: { art: "🤖", title: "Smart account", hint: "Checked by asking the account (ERC-1271)" },
-  "7702": { art: "✨", title: "Upgraded wallet", hint: "A wallet with smart powers (EIP-7702), checked through them" },
+  eoa: { art: "👛", title: "Wallet", hint: "A regular wallet" },
+  contract: { art: "🤖", title: "Smart account", hint: "A wallet that is a contract" },
+  "7702": { art: "✨", title: "Upgraded wallet", hint: "A regular wallet with smart account features" },
 }
 
 export type Status = WalletRow["status"]
 
 /** Every status a wallet on the record can have: its picture, chip and one plain line. */
 export const STATUS: Record<Status, { art: string; chip: string; tone: ChipTone; line: string }> = {
-  verified: { art: "✅", chip: "Proven", tone: "ok", line: "It signed to say it belongs to this name." },
-  expiring: { art: "⏰", chip: "Ends soon", tone: "wait", line: "Proven, but its signature runs out within 30 days." },
-  expired: { art: "⌛", chip: "Expired", tone: "err", line: "Its signature ran out. It can sign again." },
-  invalid: { art: "❌", chip: "Doesn't match", tone: "err", line: "Its signature is for a different wallet, name or chain." },
-  unverified: { art: "❔", chip: "No proof", tone: "plain", line: "On the list, but it never signed." },
+  verified: { art: "✅", chip: "Proven", tone: "ok", line: "It signed for this name." },
+  expiring: { art: "⏰", chip: "Ends soon", tone: "wait", line: "Proven. Its signature ends within 30 days." },
+  expired: { art: "⌛", chip: "Ended", tone: "err", line: "Its signature ended. It can sign again." },
+  invalid: { art: "❌", chip: "Doesn't match", tone: "err", line: "Its signature doesn't match this wallet, name or chain." },
+  unverified: { art: "❔", chip: "Not signed", tone: "plain", line: "On the list, but it didn't sign." },
   "other-name": { art: "🧩", chip: "Other name", tone: "wait", line: "It signed for another name that shares this profile." },
-  draft: { art: "✍️", chip: "Not published", tone: "info", line: "Signed. It shows for everyone once the owner publishes." },
-  removing: { art: "🗑️", chip: "Removing", tone: "err", line: "It leaves the list when the owner publishes." },
+  draft: { art: "✍️", chip: "Not published", tone: "info", line: "Signed. Everyone sees it after the owner publishes." },
+  removing: { art: "🗑️", chip: "Removing", tone: "err", line: "Removed when the owner publishes." },
+}
+
+/** Why a signature isn't valid, in plain words (the checker's reasons are code-facing). */
+export const INVALID_WHY: Record<string, string> = {
+  "proof record is malformed": "The proof can't be read.",
+  "expiry is zero": "It has no end date.",
+  "signature is empty": "The signature is empty.",
+  "expiry is more than two years ahead": "It lasts more than 2 years.",
 }
 
 /** The order the legend shows statuses in. */

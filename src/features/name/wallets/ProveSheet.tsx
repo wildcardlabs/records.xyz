@@ -126,7 +126,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
         const ok = await validateConsentSignature(publicClient(chainId), address, typed, signature)
         if (!ok) {
           setPhase((p) => ({ ...p, [chainId]: "failed" }))
-          setError(`That signature doesn't check out for ${shortAddr(address)} on ${where}. If it's a smart account, it has to be set up on ${where} first.`)
+          setError(`That signature isn't valid for ${shortAddr(address)} on ${where}. If it's a smart account, it must be set up on ${where} first.`)
           sfx.oops()
           break
         }
@@ -140,7 +140,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
       } catch (e) {
         setPhase((p) => ({ ...p, [chainId]: "failed" }))
         const msg = (e as Error).message?.split("\n")[0] ?? ""
-        setError(/reject|denied|cancel/i.test(msg) ? "You said no in your wallet. Try again when you're ready." : msg.slice(0, 160) || "Signing didn't work. Try again.")
+        setError(/reject|denied|cancel/i.test(msg) ? "You cancelled in your wallet." : msg.slice(0, 160) || "Signing didn't work. Try again.")
         sfx.oops()
         break
       }
@@ -168,7 +168,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
         ) : step === 0 ? (
           <>
             <WhoSigns address={address} />
-            <p className="t-h3 mt-5 mb-3 px-1">Where does this wallet live?</p>
+            <p className="t-h3 mt-5 mb-3 px-1">Which chains do you use it on?</p>
             <div className="grid grid-cols-2 gap-3">
               {ACCOUNT_CHAINS.map((c) => {
                 const id = c.chain.id
@@ -192,7 +192,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
                 )
               })}
             </div>
-            <p className="t-small mt-3 px-1">One signature per chain. Pick the ones you use.</p>
+            <p className="t-small mt-3 px-1">You sign once for each chain.</p>
             <Btn block size="lg" className="mt-5" disabled={chains.length === 0} onClick={() => setStep(1)}>
               Next
             </Btn>
@@ -222,7 +222,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
                 )
               })}
             </div>
-            <p className="t-small mt-3 px-1">A signature can't be taken back before it ends. The owner can still remove the wallet.</p>
+            <p className="t-small mt-3 px-1">You can't cancel a signature. The owner can still remove the wallet.</p>
             <div className="mt-5 grid grid-cols-[auto_1fr] gap-3">
               <Btn tone="white" size="lg" onClick={() => setStep(0)}>Back</Btn>
               <Btn size="lg" onClick={() => setStep(2)}>Next</Btn>
@@ -241,13 +241,13 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
             <SignSteps chains={chains} phase={phase} className="mt-4" />
             {wrongWallet ? (
               <Note tone="wait" art="🔁" className="mt-4" title={`Switch to ${shortAddr(target!)}`}>
-                Only that wallet can sign again for itself. You're on {shortAddr(address)}.
+                Only that wallet can sign for itself. You're using {shortAddr(address)}.
               </Note>
             ) : error ? (
-              <Note tone="err" art="🙈" className="mt-4" title="Not signed">{error}</Note>
+              <Note tone="err" art="🙈" className="mt-4">{error}</Note>
             ) : (
               <p className="t-small mt-3 px-1 text-center">
-                Free: it's a signature, not a transaction.{m.recordsChainId !== walletChainId ? ` Your wallet may ask to switch to ${chainLook(m.recordsChainId).title} first.` : ""}
+                Signing is free. It isn't a transaction.{m.recordsChainId !== walletChainId ? ` Your wallet may ask to switch to ${chainLook(m.recordsChainId).title} first.` : ""}
               </p>
             )}
             <div className="mt-5 grid grid-cols-[auto_1fr] gap-3">
@@ -278,7 +278,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
               <Art e="🚀" size={34} />
               <div className="min-w-0 flex-1">
                 <div className="t-h3">{m.can.accounts.allowed ? "Last step: publish it" : "Next: the owner publishes it"}</div>
-                <div className="t-small !text-ink/70">Then everyone can see {signed.length > 1 ? "these proofs" : "this proof"} on {m.name}.</div>
+                <div className="t-small !text-ink/70">Then it shows on {m.name}.</div>
               </div>
             </div>
             {canPublishNow ? (
@@ -315,11 +315,11 @@ function WhoSigns({ address }: { address: Address }) {
 }
 
 const PHASE: Record<Phase, { art: string; label: string }> = {
-  wait: { art: "💤", label: "waiting" },
-  sign: { art: "✍️", label: "sign in wallet" },
-  check: { art: "🔍", label: "checking" },
-  done: { art: "✅", label: "signed" },
-  failed: { art: "❌", label: "not signed" },
+  wait: { art: "💤", label: "Waiting" },
+  sign: { art: "✍️", label: "Sign in wallet" },
+  check: { art: "🔍", label: "Checking" },
+  done: { art: "✅", label: "Signed" },
+  failed: { art: "❌", label: "Not signed" },
 }
 
 /** One bubble per chain lighting up in turn: sign in the wallet → checked → done. */

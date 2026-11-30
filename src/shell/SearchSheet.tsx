@@ -35,7 +35,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} tall title="Look Up a Name" art="🔍" sub="Any ENS name, or a wallet address">
+    <Sheet open={open} onOpenChange={onOpenChange} tall title="Look Up a Name" art="🔍" sub="A name or a wallet address">
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -57,7 +57,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
             className="field !bg-paper !pl-14 !pr-12 !text-[20px] !shadow-none"
           />
           {q ? (
-            <button type="button" aria-label="clear" onClick={() => setQ("")} className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-sand text-soft">
+            <button type="button" aria-label="Clear" onClick={() => setQ("")} className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-sand text-soft">
               <X className="size-4" strokeWidth={3} />
             </button>
           ) : null}
@@ -67,12 +67,12 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
             Open <span className="clamp-1 max-w-[60vw]">{target.label.startsWith("0x") ? `${target.label.slice(0, 8)}…${target.label.slice(-4)}` : target.label}</span>
           </Btn>
         ) : q ? (
-          <p className="mt-3 px-1 text-[15px] font-medium text-soft">Keep typing… a name looks like alice.eth</p>
+          <p className="mt-3 px-1 text-[15px] font-medium text-soft">Type a name like alice.eth, or an address.</p>
         ) : null}
       </form>
 
       {yours.length > 0 ? (
-        <Group art="🗂️" title="Your names">
+        <Group art="🗂️" title="Your Names">
           {yours.map((n) => (
             <Row key={`${n.chainId}:${n.name}`} lead={<Avatar name={n.name} size={40} />} title={n.name} onClick={() => go(`/${n.name}`)} />
           ))}
@@ -86,7 +86,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
         </Group>
       ) : null}
       {!q ? (
-        <Group art="🌟" title="Try one">
+        <Group art="🌟" title="Try One">
           <div className="flex flex-wrap gap-2 p-1">
             {FAMOUS.map((n) => (
               <button key={n} type="button" onClick={() => go(`/${n}`)} className="pill press !py-2 text-[16px]">

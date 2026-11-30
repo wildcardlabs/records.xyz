@@ -19,9 +19,9 @@ import { powerInfo } from "./powers"
 
 type Kind = "text" | "address" | "data" | "link"
 const KINDS: { kind: Kind; power: Power; art: string; title: string; sub: string; all: string; rootOnly?: boolean }[] = [
-  { kind: "text", power: "text", art: "📝", title: "Text records", sub: "Bio, avatar, links, any text", all: "all text records" },
+  { kind: "text", power: "text", art: "📝", title: "Text records", sub: "Bio, picture, links, any text", all: "all text records" },
   { kind: "address", power: "address", art: "💰", title: "Payment addresses", sub: "Where people send money, per chain", all: "all payment addresses" },
-  { kind: "data", power: "data", art: "🤝", title: "Wallets on the record", sub: "The proven wallets", all: "the wallets on the record", rootOnly: true },
+  { kind: "data", power: "data", art: "🤝", title: "Proven wallets", sub: "The list of proven wallets", all: "the proven wallets", rootOnly: true },
   { kind: "link", power: "link", art: "🧩", title: "Shared profile", sub: "Which profile each name shows", all: "which profile each name shows", rootOnly: true },
 ]
 
@@ -154,7 +154,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
         >
           <Field label="Wallet address or name" placeholder="0x… or alice.eth" value={input} autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={(e) => setInput(e.target.value)} error={error} inputClassName="tabular" />
           {me && !input ? (
-            <p className="t-small px-1">Tip: give it to a second wallet of yours, so you can still edit if one gets lost.</p>
+            <p className="t-small px-1">Tip: give one to a second wallet of yours, in case you lose one.</p>
           ) : null}
           <Btn type="submit" block size="lg" disabled={busy || !input.trim()}>{busy ? "Looking it up…" : "Next"}</Btn>
         </form>
@@ -192,7 +192,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
               onChange={(v) => !(v === "one" && k.rootOnly) && setScope(v)}
               options={[
                 { value: "all", label: "All of them" },
-                { value: "one", label: k.rootOnly ? "Just one (n/a)" : "Just one" },
+                { value: "one", label: "Just one" },
               ]}
             />
             {k.rootOnly ? <p className="t-small mt-2 px-1">{k.title} can only be given all at once.</p> : null}
@@ -217,7 +217,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
           {scope === "all" ? (
             <Choice art="👑" title="It can give this key to others" sub="And take it back from them" on={withAdmin} onClick={() => setWithAdmin((v) => !v)} />
           ) : (
-            <p className="t-small px-1">A one-record key can't be passed on.</p>
+            <p className="t-small px-1">A key for one record can't be given to others.</p>
           )}
 
           {plan ? (

@@ -71,26 +71,24 @@ function Body({ wallet, failing, onClose }: { wallet: Address; failing: PrimaryT
   }, [state.mined, state.txHash, m.name, qc])
 
   if (raw.isLoading) return <div className="space-y-2"><Skel className="h-16" /><Skel className="h-16" /></div>
-  if (raw.isError) return <Note tone="info" art="🔭" title={`Couldn't read ${m.name}'s addresses`} action={<Btn size="sm" tone="white" onClick={() => raw.refetch()}>Try again</Btn>} />
-  if (!fixes.length) return <Note tone="ok" art="✅" title={`${m.name} already points back`} />
+  if (raw.isError) return <Note tone="info" art="🔭" title={`Couldn't load ${m.name}'s addresses`} action={<Btn size="sm" tone="white" onClick={() => raw.refetch()}>Try again</Btn>} />
+  if (!fixes.length) return <Note tone="ok" art="✅" title={`${m.name} already points to your wallet`} />
 
   const phase = state.sending ? "sign" : state.mining ? "mining" : done ? "done" : "idle"
   const others = m.pending.records.length - fixes.length
   const reason = !can.capable
-    ? can.incapable ?? "This name can't take this change here."
-    : can.checking
-      ? "Checking permissions…"
-      : !can.allowed
-        ? null // EditNote says why
-        : state.blocked
-          ? "Wait for the other transaction to finish."
-          : null
-  const chain = (where: string) => TARGETS.find((t) => (where === "Any EVM chain" ? t.kind === "default" : where === "Ethereum" ? t.kind === "home" : t.kind === "l2" && t.label.toLowerCase().includes(where.toLowerCase())))
+    ? can.incapable ?? "This name can't be changed here."
+    : can.checking || !can.allowed
+      ? null // EditNote says why
+      : state.blocked
+        ? "Wait for the other transaction to finish."
+        : null
+  const chain = (where: string) => TARGETS.find((t) => (where === "Default" ? t.kind === "default" : where === "Ethereum" ? t.kind === "home" : t.kind === "l2" && t.label.toLowerCase().includes(where.toLowerCase())))
 
   return (
     <div className="space-y-3">
       <p className="t-body px-1">
-        {fixes.length === 1 ? "One record" : `${fixes.length} records`} on {m.name}, set to your wallet <span className="mono text-[0.9em] text-ink">{shortAddr(wallet)}</span>
+        Sets {fixes.length === 1 ? "this address" : "these addresses"} on {m.name} to your wallet, <span className="mono text-[0.9em] text-ink">{shortAddr(wallet)}</span>.
       </p>
       <Rows>
         {fixes.map((f) => {
@@ -100,17 +98,17 @@ function Body({ wallet, failing, onClose }: { wallet: Address; failing: PrimaryT
               key={f.coinType}
               lead={t ? <ChainMark target={t} size={40} /> : <Art e="🌐" size={40} />}
               title={f.where}
-              sub={f.covers.length > 1 || f.covers[0] !== f.where ? `Shows it on ${listJoin(f.covers)}` : "Shows it there"}
+              sub={f.covers.length > 1 || f.covers[0] !== f.where ? `Shows your name on ${listJoin(f.covers)}` : "Shows your name there"}
             />
           )
         })}
       </Rows>
       {fixes.filter((f) => f.replaces).map((f) => (
-        <Danger key={f.coinType} title={`Money moves to this wallet on ${f.where}`}>
-          Right now money sent to {m.name} there goes to <Addr value={f.replaces!} chars={4} className="!text-white" />. After this it comes to your wallet.
+        <Danger key={f.coinType} title={`Money sent to ${m.name} will come to your wallet`}>
+          On {f.where === "Default" ? "chains with no address of their own" : f.where}, it goes to <Addr value={f.replaces!} chars={4} className="!text-white" /> now.
         </Danger>
       ))}
-      {others > 0 ? <Note tone="info" art="📝" title={`Also publishes ${others} other ${others === 1 ? "change" : "changes"} staged on ${m.name}`} /> : null}
+      {others > 0 ? <Note tone="info" art="📝" title={`Also publishes your ${others} other ${others === 1 ? "change" : "changes"} to ${m.name}`} /> : null}
       <EditNote />
       {phase !== "idle" ? <TxSteps phase={phase} hash={state.txHash} explorer={m.explorer} /> : null}
       {phase !== "idle" && !done ? null : done ? (

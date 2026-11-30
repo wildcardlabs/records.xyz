@@ -12,7 +12,7 @@ const [base, op] = [PLANETS.find((t) => t.chain.id === 8453)!, PLANETS.find((t) 
 describe("planPointBack", () => {
   it("one default record covers the sun and every L2 without its own address", () => {
     const fixes = planPointBack({ eth: me, dflt: null, l2: { 8453: null, 10: null } }, me, [dflt, base, op])
-    expect(fixes).toEqual([{ coinType: COIN_TYPE_DEFAULT, where: "Any EVM chain", covers: ["Base", "Optimism", "other chains"], replaces: null }])
+    expect(fixes).toEqual([{ coinType: COIN_TYPE_DEFAULT, where: "Default", covers: ["Base", "Optimism", "other chains"], replaces: null }])
   })
   it("an L2 holding someone else's address gets its own record, flagged as replacing it", () => {
     const fixes = planPointBack({ eth: me, dflt: null, l2: { 8453: them } }, me, [base])

@@ -3,7 +3,7 @@ import { cn } from "cn"
 import { Addr, Art, Btn, Chip, Facts, Row } from "@/kit"
 import { daysUntil, sameAddr, shortAddr } from "@/lib/format"
 import type { WalletRow } from "../model"
-import { KIND, STATUS, WalletFace, chainExplorer, chainLook, inDays, niceDate } from "./bits"
+import { INVALID_WHY, KIND, STATUS, WalletFace, chainExplorer, chainLook, inDays, niceDate } from "./bits"
 
 type Props = {
   row: WalletRow
@@ -26,7 +26,7 @@ function WalletItem({ row: r, me, canRemove, onRemove, onUndo, onResign }: Props
   const mine = sameAddr(r.account, me)
   const days = r.expiresAt ? daysUntil(r.expiresAt) : undefined
   const other = r.status === "other-name" ? r.reason.replace(/^signed for /, "") : null
-  const reason = other ? `Signed for ${other}, which shares this profile. It only counts there.` : r.status === "invalid" && r.reason && r.reason !== "signature does not verify" ? `${s.line} (${r.reason})` : s.line
+  const reason = other ? `Signed for ${other}. It only counts there.` : r.status === "invalid" && INVALID_WHY[r.reason] ? `${s.line} ${INVALID_WHY[r.reason]}` : s.line
   const when = r.expiresAt ? `${days !== undefined && days < 0 ? "ended" : "until"} ${niceDate(r.expiresAt)}` : null
   // a plain wallet just shows its date; other kinds say what they are first
   const sub = other ? `Signed for ${other}` : !when ? k.title : r.kind === "eoa" ? `${when.charAt(0).toUpperCase()}${when.slice(1)}` : `${k.title} · ${when}`
@@ -52,9 +52,9 @@ function WalletItem({ row: r, me, canRemove, onRemove, onUndo, onResign }: Props
             items={[
               { label: "Address", value: <Addr value={r.account} explorer={chainExplorer(r.chainId)} chars={6} /> },
               { label: "Chain", value: <span className="inline-flex items-center gap-1.5"><Art e={chainLook(r.chainId).art} size={18} />{chainLook(r.chainId).title}</span> },
-              { label: "Kind", value: <span className="inline-flex items-center gap-1.5" title={k.hint}><Art e={k.art} size={18} />{k.title}</span> },
+              { label: "Type", value: <span className="inline-flex items-center gap-1.5" title={k.hint}><Art e={k.art} size={18} />{k.title}</span> },
               ...(r.expiresAt
-                ? [{ label: days !== undefined && days < 0 ? "Ended" : "Lasts until", value: <span className={cn("tabular", days !== undefined && days <= 30 && "text-wait")}>{niceDate(r.expiresAt)} <span className="font-medium text-soft">· {inDays(days ?? 0)}</span></span> }]
+                ? [{ label: days !== undefined && days < 0 ? "Ended" : "Ends", value: <span className={cn("tabular", days !== undefined && days <= 30 && "text-wait")}>{niceDate(r.expiresAt)} <span className="font-medium text-soft">· {inDays(days ?? 0)}</span></span> }]
                 : []),
             ]}
           />
@@ -81,7 +81,7 @@ function WalletItem({ row: r, me, canRemove, onRemove, onUndo, onResign }: Props
             </div>
           ) : null}
           {me && !mine && !r.pending && r.status !== "verified" && RESIGN.has(r.status) ? (
-            <p className="t-small px-1">Only {shortAddr(r.account)} can sign again for itself.</p>
+            <p className="t-small px-1">Only this wallet can sign again.</p>
           ) : null}
         </div>
       }

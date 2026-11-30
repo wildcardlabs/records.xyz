@@ -71,7 +71,7 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
     )
   }
   if (error) {
-    return <Empty mood="sad" title="Couldn't find the names" body="The name service didn't answer." action={<Btn tone="white" onClick={onRetry}>Try again</Btn>} />
+    return <Empty mood="sad" title="Couldn't load the names" body="Our name service didn't answer." action={<Btn tone="white" onClick={onRetry}>Try again</Btn>} />
   }
   if (names.length === 0) {
     return (
@@ -79,8 +79,7 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
         {!indexed ? <NoIndex className="mt-4" /> : null}
         <Empty
           mood="think"
-          title={yours ? "No names yet" : "No names here"}
-          body={yours ? "Names you own or manage will grow here." : "This wallet doesn't own or manage any names."}
+          title={yours ? "No names yet" : "This wallet has no names"}
           action={yours ? <Btn onClick={openSearch}>Look up a name</Btn> : undefined}
         />
       </>
@@ -94,9 +93,9 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
         <div className="mt-4 flex items-center gap-2.5">
           <label className="relative block min-w-0 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-faint" strokeWidth={2.6} />
-            <input value={q} onChange={(e) => find(e.target.value)} placeholder="Find" aria-label="Find one of these names" className={cn("field !pl-10", q ? "!pr-11" : "!pr-2")} />
+            <input value={q} onChange={(e) => find(e.target.value)} placeholder="Find" aria-label="Find a name" className={cn("field !pl-10", q ? "!pr-11" : "!pr-2")} />
             {q ? (
-              <button type="button" onClick={() => find("")} aria-label="clear" className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-sand text-soft">
+              <button type="button" onClick={() => find("")} aria-label="Clear" className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-sand text-soft">
                 <X className="size-4" strokeWidth={3} />
               </button>
             ) : null}
@@ -115,7 +114,7 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
       ) : null}
 
       {found.length === 0 ? (
-        <Empty mood="think" title={`No "${q.trim()}" here`} action={<Btn tone="white" onClick={() => find("")}>Show all</Btn>} />
+        <Empty mood="think" title={`No names match "${q.trim()}"`} action={<Btn tone="white" onClick={() => find("")}>Show all</Btn>} />
       ) : (
         <>
           <ul className="rows stagger mt-4">
@@ -142,7 +141,7 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
 function NoIndex({ className }: { className?: string }) {
   return (
     <Note tone="info" art="🔭" className={className} title="Only the primary name shows here">
-      This network has no name index yet, so other names can't be listed.
+      We can't list other names on this network yet.
     </Note>
   )
 }

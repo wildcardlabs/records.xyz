@@ -28,7 +28,7 @@ function InboxSheet() {
     setVerdicts({})
     for (const d of incoming) {
       checkProof(d, node, m.recordsChainId)
-        .catch((): ProofVerdict => ({ ok: false, why: "Couldn't check it right now." }))
+        .catch((): ProofVerdict => ({ ok: false, why: "Couldn't check it." }))
         .then((v) => live && setVerdicts((s) => ({ ...s, [key(d)]: v })))
     }
     return () => {
@@ -57,10 +57,10 @@ function InboxSheet() {
   }
 
   return (
-    <Sheet open onOpenChange={(o) => !o && close()} title={incoming && incoming.length > 1 ? "Wallets Want In!" : "A Wallet Wants In!"} art="📬" sub={incoming ? `${incoming.length === 1 ? "It signed" : "They signed"} to say ${incoming.length === 1 ? "it belongs" : "they belong"} to ${m.name}` : undefined}>
+    <Sheet open onOpenChange={(o) => !o && close()} title={incoming && incoming.length > 1 ? "New Wallet Proofs" : "New Wallet Proof"} art="📬" sub={incoming ? `Signed for ${m.name}` : undefined}>
       <div className="pb-3">
         {!incoming ? (
-          <Note tone="err" art="🧐" title="This link is broken">Ask for a fresh link and try again.</Note>
+          <Note tone="err" art="🧐" title="This link is broken">Ask for a new link.</Note>
         ) : (
           <>
             <ul className="divide-y divide-line rounded-[22px] bg-paper">
@@ -77,7 +77,7 @@ function InboxSheet() {
                       </div>
                       {v && !v.ok ? <div className="mt-0.5 text-[13px] font-semibold text-err">{v.why}</div> : null}
                     </div>
-                    {!v ? <Chip className={cn("animate-pulse-soft")}>Checking…</Chip> : already ? <Chip tone="info">Added</Chip> : v.ok ? <Chip tone="ok">Checks out</Chip> : <Chip tone="err">Skip</Chip>}
+                    {!v ? <Chip className={cn("animate-pulse-soft")}>Checking…</Chip> : already ? <Chip tone="info">Added</Chip> : v.ok ? <Chip tone="ok">Valid</Chip> : <Chip tone="err">Not valid</Chip>}
                   </li>
                 )
               })}

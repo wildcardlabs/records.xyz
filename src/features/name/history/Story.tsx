@@ -75,18 +75,18 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
   }
 
   if (!enabled) {
-    return <Empty mood="think" title="No history here yet" body="History isn't available on this network." />
+    return <Empty mood="think" title="No history here" body="History isn't available on this network." />
   }
 
   const first = actions[actions.length - 1]
   const sub = q.isLoading
-    ? "Opening the book…"
+    ? "Loading…"
     : isError && !actions.length
-      ? "The pages wouldn't open"
+      ? "Couldn't load it"
       : streaming
-        ? `Reading the pages… ${actions.length} so far`
+        ? `Loading… ${actions.length} so far`
         : !actions.length
-          ? "No pages yet"
+          ? "Nothing yet"
           : complete
             ? `${actions.length} ${actions.length === 1 ? "moment" : "moments"} since ${monthYear(first.at)}`
             : `The latest ${actions.length} moments`
@@ -115,7 +115,7 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
       {q.isLoading ? (
         <Loading />
       ) : isError && !actions.length ? (
-        <Empty mood="sad" title="Couldn't open the story" body="The history service didn't answer." action={<Btn tone="white" onClick={() => q.refetch()}>Try again</Btn>} />
+        <Empty mood="sad" title="Couldn't load the history" body="The history service didn't answer." action={<Btn tone="white" onClick={() => q.refetch()}>Try again</Btn>} />
       ) : filtered.length === 0 ? (
         streaming ? (
           <Loading short />
@@ -167,13 +167,13 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
           ) : streaming ? (
             <Reading />
           ) : hasNextPage ? (
-            <More busy={isFetchingNextPage} onClick={() => { void fetchNextPage(); setLimit((l) => l + STEP) }}>Load older moments</More>
+            <More busy={isFetchingNextPage} onClick={() => { void fetchNextPage(); setLimit((l) => l + STEP) }}>Show older moments</More>
           ) : isError ? (
-            <More onClick={() => void fetchNextPage()}>Try loading more</More>
+            <More onClick={() => void fetchNextPage()}>Try again</More>
           ) : tab === "all" && first ? (
             <TheBeginning at={first.at} />
           ) : (
-            <p className="t-small relative z-10 mt-6 pl-[64px] font-semibold">That's every page.</p>
+            <p className="t-small relative z-10 mt-6 pl-[64px] font-semibold">That's all.</p>
           )}
         </div>
       )}
@@ -186,7 +186,7 @@ function More({ onClick, busy, children }: { onClick: () => void; busy?: boolean
   return (
     <div className="relative z-10 mt-6 flex justify-center">
       <Btn tone="white" onClick={onClick} disabled={busy}>
-        <Art e="📖" size={24} /> {busy ? "Turning the page…" : children}
+        <Art e="📖" size={24} /> {busy ? "Loading…" : children}
       </Btn>
     </div>
   )
@@ -199,7 +199,7 @@ function Reading() {
       <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-white shadow-[0_0_0_5px_var(--paper)]">
         <Art e="⏳" size={28} className="animate-pulse-soft" />
       </span>
-      <span className="t-body font-medium">Reading older pages…</span>
+      <span className="t-body font-medium">Loading older moments…</span>
     </div>
   )
 }
@@ -209,8 +209,8 @@ function TheBeginning({ at }: { at: number }) {
   return (
     <div className="relative z-10 mt-8 flex flex-col items-center rounded-[30px] bg-white px-6 py-7 text-center shadow-[var(--shadow)]">
       <Art e="🐣" size={72} className="animate-floaty" />
-      <div className="t-h2 mt-2">Where It All Began</div>
-      <p className="t-body mt-1">The very first page, {monthYear(at)}.</p>
+      <div className="t-h2 mt-2">The Beginning</div>
+      <p className="t-body mt-1">{monthYear(at)}</p>
     </div>
   )
 }

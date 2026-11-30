@@ -16,13 +16,13 @@ export const targetKey = (t: PrimaryTarget) => `${t.kind}:${t.chain.id}`
 
 export type Look = { title: string; hue: string; ring: boolean; registrar: string }
 const LOOKS: Record<string, Look> = {
-  "default:1": { title: "Default", hue: "var(--sun)", ring: false, registrar: "Default reverse registrar" },
-  "home:1": { title: "Ethereum", hue: "var(--purple)", ring: true, registrar: "Reverse registrar" },
-  "l2:8453": { title: "Base", hue: "var(--sky)", ring: false, registrar: "L2 reverse registrar" },
-  "l2:10": { title: "Optimism", hue: "var(--red)", ring: true, registrar: "L2 reverse registrar" },
-  "l2:42161": { title: "Arbitrum", hue: "var(--teal)", ring: false, registrar: "L2 reverse registrar" },
+  "default:1": { title: "Default", hue: "var(--sun)", ring: false, registrar: "ENS default names" },
+  "home:1": { title: "Ethereum", hue: "var(--purple)", ring: true, registrar: "ENS primary names" },
+  "l2:8453": { title: "Base", hue: "var(--sky)", ring: false, registrar: "ENS primary names" },
+  "l2:10": { title: "Optimism", hue: "var(--red)", ring: true, registrar: "ENS primary names" },
+  "l2:42161": { title: "Arbitrum", hue: "var(--teal)", ring: false, registrar: "ENS primary names" },
 }
-export const look = (t: PrimaryTarget): Look => LOOKS[targetKey(t)] ?? { title: t.label, hue: "var(--pink)", ring: true, registrar: "Reverse registrar" }
+export const look = (t: PrimaryTarget): Look => LOOKS[targetKey(t)] ?? { title: t.label, hue: "var(--pink)", ring: true, registrar: "ENS primary names" }
 
 /** A typed or linked name, normalized; null when it isn't a name ENS can use. */
 export function cleanName(raw: string | null | undefined): string | null {

@@ -16,14 +16,14 @@ function Addr({ value, explorer = "https://etherscan.io", kind = "address", char
   }
   return (
     <span className={cn("inline-flex max-w-full items-center gap-1 align-middle", className)}>
-      <button type="button" onClick={copy} title={`copy ${value}`} className={cn("min-w-0 truncate font-semibold tabular", !plain && "mono")}>
+      <button type="button" onClick={copy} title={`Copy ${value}`} className={cn("min-w-0 truncate font-semibold tabular", !plain && "mono")}>
         {label ?? shortAddr(value, chars)}
       </button>
-      <button type="button" onClick={copy} aria-label="copy" className="grid size-7 shrink-0 place-items-center rounded-full text-faint hover:bg-sand hover:text-primary">
+      <button type="button" onClick={copy} aria-label="Copy" className="grid size-7 shrink-0 place-items-center rounded-full text-faint hover:bg-sand hover:text-primary">
         {copied ? <Check className="size-4 text-ok" strokeWidth={3} /> : <Copy className="size-3.5" strokeWidth={2.4} />}
       </button>
       {explorer ? (
-        <a href={`${explorer}/${kind}/${value}`} target="_blank" rel="noreferrer" aria-label="open in explorer" className="grid size-7 shrink-0 place-items-center rounded-full text-faint hover:bg-sand hover:text-primary">
+        <a href={`${explorer}/${kind}/${value}`} target="_blank" rel="noreferrer" aria-label="Open in explorer" className="grid size-7 shrink-0 place-items-center rounded-full text-faint hover:bg-sand hover:text-primary">
           <ExternalLink className="size-3.5" strokeWidth={2.4} />
         </a>
       ) : null}

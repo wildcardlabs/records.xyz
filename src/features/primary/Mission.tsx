@@ -65,11 +65,11 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
   const keepOwn = sun ? (rows ?? []).filter((r) => r.target.kind !== "default" && r.name && !r.viaDefault && r.name !== name) : []
   const borrowed = !sun && !!row?.viaDefault && row.name === name
   const status =
-    tx.phase === "mining" ? <Chip tone="wait"><Art e="⏳" size={15} /> Writing…</Chip>
+    tx.phase === "mining" ? <Chip tone="wait"><Art e="⏳" size={15} /> Sending…</Chip>
     // set but not pointing back: apps there won't show it, so it isn't a success
     : (isSet || done || borrowed) && pointsBack === false ? <Chip tone="wait"><Art e="⚠️" size={15} /> Not shown</Chip>
     : isSet || done ? <Chip tone="ok"><Art e="✅" size={15} /> Set</Chip>
-    : borrowed ? <Chip tone="ok"><Art e="✅" size={15} /> Via default</Chip>
+    : borrowed ? <Chip tone="ok"><Art e="✅" size={15} /> Uses default</Chip>
     : null
 
   const shining = (isSet || done) && pointsBack !== false
@@ -79,7 +79,7 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
       tone={shining ? "mint" : "sun"}
       visual={<ChainMark target={target} size={72} className="mx-1" />}
       title={shining ? "Your Default" : waiting ? "Default Not Shown" : "Set as Your Default"}
-      sub={shining ? `Every chain without its own setting shows ${name}` : waiting ? `Other chains don't show ${name}` : "One signature covers every chain without its own setting"}
+      sub={shining ? `Apps on other chains show ${name}` : waiting ? `Apps on other chains don't show ${name}` : "Used on chains with no name of their own"}
       onClick={onOpen}
       go={tx.phase === "mining" ? <Art e="⏳" size={30} className="animate-pulse-soft" /> : shining ? <Art e="✅" size={30} /> : waiting ? <Art e="⚠️" size={30} /> : undefined}
     />
@@ -89,9 +89,9 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
       <span className="min-w-0 flex-1">
         <span className="t-h3 block">{l.title}</span>
         <span className="t-small mt-0.5 flex items-center gap-1">
-          <span className="truncate">{row?.name ? `Now ${row.name}${row.viaDefault ? " (from default)" : ""}` : "No name yet"}</span>
+          <span className="truncate">{row?.name ? `Now ${row.name}${row.viaDefault ? " (your default)" : ""}` : "No name yet"}</span>
         </span>
-        {pointsBack === false ? <span className="mt-0.5 block text-[13px] font-semibold text-wait">Doesn't point to you here</span> : null}
+        {pointsBack === false ? <span className="mt-0.5 block text-[13px] font-semibold text-wait">Doesn't point to your wallet here</span> : null}
       </span>
       {status ?? <span className={cn("btn sm shrink-0", pointsBack === false && "white")}>Set</span>}
     </button>
@@ -104,7 +104,7 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
         <div className="pb-2">
           <div ref={art} className="flex flex-col items-center pt-1 pb-4 text-center">
             <ChainMark target={target} size={88} />
-            <div className="t-small mt-3 font-semibold">{done ? "Yay! " : ""}{sun ? (done ? "Chains without their own setting show" : "Chains without their own setting will show") : `${l.title} ${done ? "shows" : "will show"}`}</div>
+            <div className="t-small mt-3 font-semibold">{done ? "Yay! " : ""}{sun ? (done ? "Other chains show" : "Other chains will show") : `${l.title} ${done ? "shows" : "will show"}`}</div>
             <div className="t-title mt-0.5 break-all">{name}</div>
           </div>
 
@@ -118,15 +118,15 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
           />
 
           {pointsBack === false ? (
-            <Note tone="wait" art="⚠️" className="mt-3" title={sun ? `${name} doesn't point to you on other chains` : `On ${l.title}, ${name} doesn't point to you`}>
+            <Note tone="wait" art="⚠️" className="mt-3" title={`${name} doesn't point to your wallet on ${sun ? "other chains" : l.title}`}>
               {sun
-                ? "Apps there will only show it once it does. You can still set it now."
-                : `It points to ${pointsTo ? shortAddr(pointsTo) : "nothing"} there, so apps won't show it yet. You can still set it now.`}
+                ? "Apps there won't show it yet. You can still set it."
+                : `${pointsTo ? `It points to ${shortAddr(pointsTo)} there.` : "It has no address there."} Apps won't show it yet. You can still set it.`}
             </Note>
           ) : null}
           {keepOwn.length ? (
             <Note tone="info" art="ℹ️" className="mt-3">
-              {listJoin(keepOwn.map((r) => look(r.target).title))} {keepOwn.length === 1 ? "keeps its own name" : "keep their own names"} ({listJoin([...new Set(keepOwn.map((r) => r.name!))])}).
+              {listJoin(keepOwn.map((r) => look(r.target).title))} {keepOwn.length === 1 ? "keeps its own name" : "keep their own names"}: {listJoin([...new Set(keepOwn.map((r) => r.name!))])}.
             </Note>
           ) : null}
 
@@ -140,10 +140,10 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
             ) : (
               <>
                 <Btn block size="lg" disabled={tx.phase === "sign" || blocked} onClick={sign}>
-                  {tx.phase === "sign" ? "Check your wallet…" : <><Art e="✍️" size={24} /> {tx.phase === "failed" ? "Try again" : isSet ? "Set it again" : "Sign in wallet"}</>}
+                  {tx.phase === "sign" ? "Check your wallet…" : <><Art e="✍️" size={24} /> {tx.phase === "failed" ? "Try again" : isSet ? "Set it again" : "Set it"}</>}
                 </Btn>
                 <p className="t-small mt-2.5 text-center">
-                  {blocked ? "Finish the other signature first." : walletChainId !== target.chain.id ? `Your wallet will switch to ${target.chain.id === 1 ? "Ethereum" : l.title}.` : `One transaction on ${target.chain.id === 1 ? "Ethereum" : l.title}.`}
+                  {blocked ? "Finish the other transaction first." : walletChainId !== target.chain.id ? `Your wallet will switch to ${target.chain.id === 1 ? "Ethereum" : l.title}.` : `One transaction on ${target.chain.id === 1 ? "Ethereum" : l.title}.`}
                 </p>
               </>
             )}

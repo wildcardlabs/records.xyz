@@ -149,7 +149,7 @@ export default function ContractNamesApp() {
             autoFocus
             aria-label="contract address"
             inputClassName="mono !text-[16px]"
-            error={contractText && !contract ? "That's not an address: 0x and 40 more characters." : undefined}
+            error={contractText && !contract ? "That's not an address. Use 0x and 40 more characters." : undefined}
           />
         </Step>
 
@@ -157,7 +157,7 @@ export default function ContractNamesApp() {
           <Field value={name} onChange={(e) => edit(setName)(e.target.value)} placeholder="alice.eth" spellCheck={false} autoCapitalize="none" autoCorrect="off" aria-label="name" />
         </Step>
 
-        <Step n={3} done={flags[2]} title="Does It Check Out?" art="🔍">
+        <Step n={3} done={flags[2]} title="Checks" art="🔍">
           <div className="grid gap-2.5" data-testid="cp-checks">
             <OwnerCheck
               contract={contract}
@@ -173,12 +173,12 @@ export default function ContractNamesApp() {
             />
             <Check
               state={!contract || !trimmed ? "idle" : reading || typing ? "wait" : forwardOk ? "ok" : "err"}
-              title={!trimmed ? "Does the name point to it?" : reading || typing ? `Looking up ${trimmed}…` : forwardOk ? `${trimmed} points to the contract` : data?.forward ? `${trimmed} points somewhere else` : `${trimmed} has no ETH address`}
+              title={!trimmed ? "Does the name point to it?" : reading || typing ? `Looking up ${trimmed}…` : forwardOk ? `${trimmed} points to the contract` : data?.forward ? `${trimmed} points to another address` : `${trimmed} has no Ethereum address`}
               sub={
-                !contract ? "Pick the contract first." : !trimmed ? "Type the name above." : reading || typing ? null : forwardOk ? null : data?.forward ? (
-                  <>It points to <Addr value={data.forward} chars={4} />, not this contract, so the primary name won't verify.</>
+                !contract || !trimmed || reading || typing || forwardOk ? null : data?.forward ? (
+                  <>It points to <Addr value={data.forward} chars={4} />. It must point to the contract.</>
                 ) : (
-                  "Set its ETH address to the contract first, or the primary name won't verify."
+                  "Set its Ethereum address to the contract first."
                 )
               }
             />
@@ -188,17 +188,17 @@ export default function ContractNamesApp() {
             <div className="card mt-3 p-4">
               <div className="mb-2 flex items-center gap-2 px-1">
                 <Art e="🪧" size={22} />
-                <span className="t-h3">Called Now</span>
+                <span className="t-h3">Current Name</span>
               </div>
               {alreadyNamed ? (
                 <Note tone="ok" art="⭐" className="mb-3" title="Already named!">
-                  Ethereum already calls this contract {homeNow}.
+                  Its name on Ethereum is already {homeNow}.
                 </Note>
               ) : null}
               <Facts
                 items={[
                   { label: "Ethereum", value: current.isLoading ? "…" : homeNow ? <span className={cn(alreadyNamed && "text-ok")}>{homeNow}</span> : <span className="font-medium text-faint">No name</span> },
-                  { label: "Every chain", value: current.isLoading ? "…" : defaultNow ? defaultNow : <span className="font-medium text-faint">No name</span> },
+                  { label: "Other chains", value: current.isLoading ? "…" : defaultNow ? defaultNow : <span className="font-medium text-faint">No name</span> },
                 ]}
               />
             </div>
@@ -210,7 +210,7 @@ export default function ContractNamesApp() {
             <div className="card flex flex-col items-center px-6 py-7 text-center animate-popin">
               <Art e="🎉" size={84} className="animate-floaty" />
               <div className="t-title mt-2">Named!</div>
-              <p className="t-body mt-1">Ethereum now calls {sent.current ? shortAddr(sent.current.contract) : "it"} <b className="text-ink">{sent.current?.name}</b>.</p>
+              <p className="t-body mt-1">{sent.current ? shortAddr(sent.current.contract) : "It"} is now <b className="text-ink">{sent.current?.name}</b> on Ethereum.</p>
               <TxSteps className="mt-4 w-full" phase="done" hash={tx.hash} explorer={HOME.explorer} />
               <Btn tone="white" className="mt-5" onClick={reset}>Name another</Btn>
             </div>
@@ -223,7 +223,7 @@ export default function ContractNamesApp() {
                     viaSafe
                       ? { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>Its Safe</span><Addr value={owner} chars={4} className="text-[14px] text-soft" /></span> }
                       : { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-[14px] text-soft" /></span> },
-                    ...(viaSafe ? [{ label: "Which calls", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-[14px] text-soft" /></span> }] : []),
+                    ...(viaSafe ? [{ label: "Then calls", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-[14px] text-soft" /></span> }] : []),
                     { label: "Writes", value: <span className="mono break-all">setNameForAddr</span> },
                     { label: "Contract", value: <Addr value={contract} chars={4} /> },
                     { label: "Name", value: trimmed || "…" },
@@ -241,7 +241,7 @@ export default function ContractNamesApp() {
                 <ConnectButton />
               ) : tx.phase === "mining" ? null : (
                 <Btn block size="lg" tone={alreadyNamed && tx.phase === "idle" ? "white" : "primary"} disabled={!ready || tx.phase === "sign"} onClick={sign}>
-                  {tx.phase === "sign" ? "Check your wallet…" : <><Art e={viaSafe ? "🔐" : "✍️"} size={24} /> {tx.phase === "failed" ? "Try again" : alreadyNamed ? "Write it again" : viaSafe ? "Name it through the Safe" : "Name it on Ethereum"}</>}
+                  {tx.phase === "sign" ? "Check your wallet…" : <><Art e={viaSafe ? "🔐" : "✍️"} size={24} /> {tx.phase === "failed" ? "Try again" : alreadyNamed ? "Set it again" : viaSafe ? "Name it through the Safe" : "Name it on Ethereum"}</>}
                 </Btn>
               )}
               <p className="t-small mt-3 text-center">
@@ -249,27 +249,23 @@ export default function ContractNamesApp() {
                   ? "You can leave this screen. It keeps going."
                   : !ready && tx.phase === "idle"
                     ? !contract
-                      ? "Start with the contract."
+                      ? "Add the contract first."
                       : reading
                         ? "Checking…"
-                        : !s1
-                          ? "It needs an owner() to be named here."
-                          : !address
-                            ? safe ? (safe.threshold === 1n ? "Connect one of its Safe's signers." : "It needs the Safe app: its Safe wants more than one signature.") : "Connect its owner's wallet."
-                          : !(isOwner || viaSafe)
-                            ? "Only its owner, or a signer of a 1-of-N Safe that owns it, can name it."
-                            : !trimmed
-                              ? "Now pick its name."
-                              : !s2
-                                ? "The name must point to the contract first."
-                                : "Checking…"
+                        : !s1 || !address || !(isOwner || viaSafe)
+                          ? null // the owner check above says why
+                          : !trimmed
+                            ? "Now type its name."
+                            : !s2
+                              ? null // the name check above says why
+                              : "Checking…"
                     : viaSafe
                       ? "One transaction from your wallet, through the Safe, on Ethereum."
                       : "One transaction on Ethereum."}
               </p>
             </div>
           )}
-          <p className="t-small mt-3 px-2 text-center">Ethereum only. To name it on every chain, the contract has to send that transaction itself.</p>
+          <p className="t-small mt-3 px-2 text-center">This names it on Ethereum only. For other chains, the contract must send the transaction itself.</p>
         </Step>
       </div>
     </Screen>
@@ -288,10 +284,10 @@ function OwnerCheck(p: {
   viaSafe: boolean
   isSigner: boolean
 }) {
-  if (!p.contract) return <Check state="idle" title="Who owns it?" sub="Type the contract's address above." />
-  if (p.reading) return <Check state="wait" title="Reading the contract…" />
-  if (p.error) return <Check state="err" title="Couldn't read the contract" action={<Btn size="sm" tone="white" onClick={p.onRetry}>Try again</Btn>} />
-  if (!p.owner) return <Check state="err" title="Not an Ownable contract" sub="It has no owner(), so it can't be named here." />
+  if (!p.contract) return <Check state="idle" title="Who owns it?" />
+  if (p.reading) return <Check state="wait" title="Checking the contract…" />
+  if (p.error) return <Check state="err" title="Couldn't check the contract" action={<Btn size="sm" tone="white" onClick={p.onRetry}>Try again</Btn>} />
+  if (!p.owner) return <Check state="err" title="It has no owner" sub="Only contracts with an owner can be named here." />
   const safe = p.safe
   const owner = <Addr value={p.owner} chars={4} />
   const safeLine = safe ? `a ${safe.threshold.toString()}-of-${safe.signers.length} Safe` : null
@@ -300,12 +296,12 @@ function OwnerCheck(p: {
       <Check
         state="warn"
         title={<>Owned by {owner}</>}
-        sub={safe ? (safe.threshold === 1n ? `It's ${safeLine}. Connect one of its signers to name it.` : `It's ${safeLine}, so name it from the Safe app.`) : "Connect that wallet to name it."}
+        sub={safe ? (safe.threshold === 1n ? `It's ${safeLine}. Connect one of its signers.` : `It's ${safeLine}. Use the Safe app to name it.`) : "Connect that wallet to name it."}
       />
     )
   }
   if (p.isOwner) return <Check state="ok" title="You own it" sub={<>Owner {owner}{safeLine ? ` (${safeLine})` : ""}</>} />
   if (p.viaSafe) return <Check state="ok" title="You sign for its Safe" sub={<>Owner {owner} is {safeLine}. Your signature is enough.</>} />
-  if (p.isSigner) return <Check state="err" title={`Its Safe needs ${safe!.threshold.toString()} signatures`} sub={<>You sign for {owner} ({safeLine}), so use the Safe app.</>} />
+  if (p.isSigner) return <Check state="err" title={`Its Safe needs ${safe!.threshold.toString()} signatures`} sub={<>You sign for {owner} ({safeLine}). Use the Safe app to name it.</>} />
   return <Check state="err" title="You don't own it" sub={<>Owner {owner}{safeLine ? ` (${safeLine})` : ""}. You're connected as {shortAddr(p.address)}.</>} />
 }

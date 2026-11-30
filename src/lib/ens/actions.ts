@@ -27,11 +27,11 @@ export type HistoryAction = {
 type Bucket = { key: string; name: string | null; resolver?: string; recordId?: string; rows: HistoryRow[] }
 
 const REGISTRY_POWER: Record<string, string> = {
-  set_resolver: "the resolver",
+  set_resolver: "the records contract",
   set_subregistry: "subnames",
   can_transfer: "ownership",
   can_transfer_admin: "ownership",
-  renew: "renewal",
+  renew: "extending",
   burn: "burning",
   set_token_observer: "the token observer",
   registrar: "registrations",
@@ -95,14 +95,14 @@ function describe(b: Bucket, namesForRecord: (resolver: string, recordId: string
     pieces.push(exp ? `extended until ${expiryText(exp)}` : "extended")
   }
   if (has("registration_released")) pieces.push("released")
-  if (has("name_wrapped")) pieces.push("wrapped (v1)")
+  if (has("name_wrapped")) pieces.push("wrapped")
 
   if (!migrated && !reserved && !has("registration_granted")) {
     const transfer = rows.find((r) => r.meta.action === "token_transferred" || r.meta.action === "token_control_transferred" || r.meta.action === "authority_changed")
     if (transfer) {
       const to = transfer.meta.to ?? transfer.meta.owner
       if (to) {
-        pieces.push(`owner now ${shortAddr(to, 4)}`)
+        pieces.push(`new owner ${shortAddr(to, 4)}`)
         address = to
       }
     }
@@ -131,7 +131,7 @@ function describe(b: Bucket, namesForRecord: (resolver: string, recordId: string
       address = address ?? removed[0].address
     }
   } else if (walletRowsOnly.length && !migrated) {
-    pieces.push("updated wallets on the record")
+    pieces.push("updated proven wallets")
   }
 
   if (profileRows.length && !migrated) {
@@ -165,8 +165,8 @@ function describe(b: Bucket, namesForRecord: (resolver: string, recordId: string
       const removed = uniq(e.removed)
       const name = who === "?" ? "a wallet" : shortAddr(who, 4)
       if (added.length && !removed.length && !e.cleared) pieces.push(`allowed ${name} to edit ${list(added)}`)
-      else if ((removed.length || e.cleared) && !added.length) pieces.push(removed.length ? `revoked ${name}: ${list(removed)}` : `removed ${name}'s access`)
-      else if (added.length || removed.length) pieces.push(`changed what ${name} may edit`)
+      else if ((removed.length || e.cleared) && !added.length) pieces.push(removed.length ? `took back ${name}'s key to ${list(removed)}` : `removed ${name}'s access`)
+      else if (added.length || removed.length) pieces.push(`changed what ${name} can edit`)
       else pieces.push(`updated ${name}'s access`)
       address = address ?? (who === "?" ? undefined : who)
       accessDescribed = true
@@ -175,7 +175,8 @@ function describe(b: Bucket, namesForRecord: (resolver: string, recordId: string
 
   for (const r of rows.filter((r) => r.meta.action === "operator_approval_changed")) {
     if (migrated || has("registration_granted")) break
-    pieces.push(r.address ? `${r.meta.approved === false ? "removed" : "approved"} operator ${shortAddr(r.address, 4)}` : r.meta.approved === false ? "removed an operator" : "approved an operator")
+    const who = r.address ? shortAddr(r.address, 4) : "a wallet"
+    pieces.push(r.meta.approved === false ? `stopped ${who} managing the owner's names` : `let ${who} manage all the owner's names`)
     address = address ?? r.address
     accessDescribed = true
   }

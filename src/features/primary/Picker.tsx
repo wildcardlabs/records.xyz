@@ -14,7 +14,7 @@ function Picker({ open, onOpenChange, names, loading, current, picked, onPick }:
     onOpenChange(false)
   }
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} tall title="Choose the Name" art="🏷️" sub="One of your names, or any name that points to your wallet.">
+    <Sheet open={open} onOpenChange={onOpenChange} tall title="Pick a Name" art="🏷️" sub="One of yours, or any name that points to your wallet.">
       <form
         className="flex items-start gap-2"
         onSubmit={(e) => {

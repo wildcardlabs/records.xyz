@@ -119,12 +119,12 @@ function useNameModel(name: string) {
 
   const renewInfo = useRenewInfo(isEthSecondLevel(name) ? name : null)
   const expired = renewInfo.data && (renewInfo.data.status === "grace" || renewInfo.data.status === "expired") ? renewInfo.data : null
-  const whoCanEdit = `Only the owner${data?.capabilities?.roles ? ", or a wallet it allowed," : owner.data?.manager ? " or manager" : ""} can edit.`
+  const whoCanEdit = `Only the owner${data?.capabilities?.roles ? " or a wallet with a key" : owner.data?.manager ? " or manager" : ""} can edit.`
   const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: ownerAddr ? `Owned by ${shortAddr(ownerAddr)}` : "Owned by another wallet", body: whoCanEdit, owner: ownerAddr }
   const editBlock: EditBlock | null = expired
     ? expired.status === "grace"
-      ? { kind: "expired", art: "⌛", tone: "err", title: `Expired · extend by ${fmtDate(expired.graceEnds!).replace(/ /g, "\u00a0")}`, body: `${name} expired on ${fmtDate(expired.expiry!).replace(/ /g, "\u00a0")}.` }
-      : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: "It is past its grace period." }
+      ? { kind: "expired", art: "⌛", tone: "err", title: `Expired · extend by ${fmtDate(expired.graceEnds!).replace(/ /g, "\u00a0")}`, body: `It expired on ${fmtDate(expired.expiry!).replace(/ /g, "\u00a0")}.` }
+      : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: "It's too late to extend it." }
     : !isConnected
       ? { kind: "connect", art: "👛", tone: "info", title: `Is ${name} yours?`, body: "Connect the wallet that owns it to edit." }
       : notYours
@@ -184,7 +184,7 @@ function useNameModel(name: string) {
           account: a.account,
           kind: draft?.kind ?? a.kind,
           status: removing ? "removing" : draft ? "draft" : a.check.status,
-          reason: removing ? "Removed on publish" : draft ? "Signed · publish to write" : a.check.reason,
+          reason: removing ? "Removed when published" : draft ? "Signed, not published" : a.check.reason,
           expiresAt: draft ? BigInt(draft.expiresAt) : a.check.expiresAt,
           pending: removing ? "remove" : draft ? "add" : undefined,
         })
@@ -192,7 +192,7 @@ function useNameModel(name: string) {
     }
     for (const d of drafts.adds) {
       if (out.some((r) => r.chainId === d.chainId && sameAddr(r.account, d.account))) continue
-      out.push({ chainId: d.chainId, account: d.account, kind: d.kind, status: "draft", reason: "Signed · publish to write", expiresAt: BigInt(d.expiresAt), pending: "add" })
+      out.push({ chainId: d.chainId, account: d.account, kind: d.kind, status: "draft", reason: "Signed, not published", expiresAt: BigInt(d.expiresAt), pending: "add" })
     }
     return out.sort((x, y) => x.chainId - y.chainId || x.account.localeCompare(y.account))
   }, [data, drafts.adds, drafts.removals])

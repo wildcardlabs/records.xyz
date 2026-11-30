@@ -79,16 +79,16 @@ function RecordField({ def, w, m, focus }: { def: RecordDef; w: Wardrobe; m: Nam
       : PLACEHOLDER[id] ?? (def.kind === "text" && def.placeholder ? sentence(def.placeholder) : def.placeholder)
   const nft = id === "text:avatar" && /^eip155:/i.test(value.trim())
   const hint =
-    id === "text:avatar" ? (nft ? "NFT pictures show up once published" : "An image link, or an NFT like eip155:1/erc721:0x…/1")
-    : id === "text:header" ? "A wide picture for the top of your card"
-    : def.kind === "address" && def.arg === COIN_TYPE_DEFAULT ? "Every EVM chain without its own address uses this one"
+    id === "text:avatar" ? (nft ? "NFT pictures show after you publish" : "An image link, or an NFT like eip155:1/erc721:0x…/1")
+    : id === "text:header" ? "A wide picture for the top of your profile"
+    : def.kind === "address" && def.arg === COIN_TYPE_DEFAULT ? "Used on chains with no address of their own"
     : def.kind === "address" ? (def.longName && def.longName.toLowerCase() !== title.toLowerCase() ? def.longName : undefined)
-    : def.kind === "contenthash" ? (siteFor(m.name, value.trim()) ? `Opens at ${m.name}.limo` : "Opens in ENS-aware browsers and gateways")
+    : def.kind === "contenthash" ? (siteFor(m.name, value.trim()) ? `Opens at ${m.name}.limo` : "Opens in browsers that support ENS")
     : def.kind === "abi" ? "Hex bytes starting with 0x"
     : def.kind === "interface" ? "The contract that implements it"
     : key && ["com.twitter", "com.github", "xyz.farcaster", "org.telegram", "com.discord", "com.linkedin", "com.reddit"].includes(key) ? "Just the username, no @"
     : key && canon && canon !== key ? `Apps look for “${canon}”, not “${key}”`
-    : key && def.label === key && !canon ? "A custom key. Most apps won't read it."
+    : key && def.label === key && !canon ? "Most apps don't read custom keys"
     : undefined
   const mono = def.kind !== "text" || (key !== null && !canon && def.label === key)
   const wraps = def.kind === "address" || def.kind === "contenthash" || def.kind === "interface"
@@ -228,7 +228,7 @@ function RecordSearch({ m, w, only, placeholder, onPick }: { m: NameModel; w: Wa
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[16px] font-semibold">{title}</span>
                       <span className="t-small block truncate">
-                        {d.kind === "address" ? `${d.longName ?? ""} · coin ${d.arg}` : d.kind === "text" ? (d.label === d.arg && !canonicalKey(d.arg as string) ? "New text key" : `Text · ${d.arg}`) : d.longName ?? d.kind}
+                        {d.kind === "address" ? d.longName ?? "" : d.kind === "text" ? (d.label === d.arg && !canonicalKey(d.arg as string) ? "New text key" : `Text · ${d.arg}`) : d.longName ?? d.kind}
                       </span>
                     </span>
                     <span className="grid size-9 place-items-center rounded-full bg-lilac text-primary"><Plus className="size-5" strokeWidth={3} /></span>

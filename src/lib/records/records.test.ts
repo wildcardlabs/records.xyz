@@ -73,7 +73,7 @@ describe("content hash", () => {
     expect(validateContenthash("ton://not-an-address")).toMatch(/adnl needs/)
   })
   it("explains bad input", () => {
-    expect(validateContenthash("example.com")).toMatch(/scheme/)
+    expect(validateContenthash("example.com")).toMatch(/ipfs:\/\//)
     expect(validateContenthash("ftp://x")).toMatch(/unsupported/)
     expect(validateContenthash("ipns://vitalik.eth")).toMatch(/key id/)
     expect(validateContenthash("")).toBeNull()

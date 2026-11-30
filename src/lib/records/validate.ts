@@ -15,8 +15,8 @@ export function validateHandle(v: string): string | null {
   const t = v.trim()
   if (!t) return null
   if (t.startsWith("@")) return "leave out the @"
-  if (/\s/.test(t)) return "no spaces in a handle"
-  if (/^https?:\/\//i.test(t)) return "just the handle, not the link"
+  if (/\s/.test(t)) return "no spaces in a username"
+  if (/^https?:\/\//i.test(t)) return "just the username, not the link"
   return null
 }
 
@@ -33,7 +33,7 @@ export function validateTimezone(v: string): string | null {
     Intl.DateTimeFormat(undefined, { timeZone: t })
     return null
   } catch {
-    return "use an IANA zone, e.g. Europe/London"
+    return "use a time zone like Europe/London"
   }
 }
 
@@ -42,7 +42,7 @@ export function validateImageUrl(v: string): string | null {
   if (!t) return null
   if (/^(https?:\/\/|ipfs:\/\/|ar:\/\/|data:image\/)/i.test(t)) return null
   if (/^eip155:\d+\/(erc721|erc1155):0x[0-9a-fA-F]{40}\/\d+$/.test(t)) return null
-  return "use https://…, ipfs://…, ar://… or an NFT reference eip155:1/erc721:0x…/id"
+  return "use an image link (https://, ipfs:// or ar://) or an NFT"
 }
 
 export function validateText(v: string): string | null {

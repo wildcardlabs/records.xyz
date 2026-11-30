@@ -95,7 +95,7 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
         <Overview address={address} rows={rows} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name ? setOpenKey(key) : setPicker(true))} />
       </div>
 
-      <Step n={1} done={!!name} title="Choose the Name" art="🏷️">
+      <Step n={1} done={!!name} title="Pick a Name" art="🏷️">
         {name ? (
           <div className="card p-4 animate-popin">
             <div className="flex items-center gap-4">
@@ -136,7 +136,7 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
         {!name ? (
           <div className="flex flex-col items-center rounded-[28px] border-[3px] border-dashed border-sand px-6 py-8 text-center">
             <Art e="🏷️" size={56} className="opacity-50 grayscale" />
-            <p className="t-h3 mt-3 text-soft">Choose a name first</p>
+            <p className="t-h3 mt-3 text-soft">Pick a name first</p>
           </div>
         ) : (
           <div className="grid gap-3">
@@ -174,7 +174,7 @@ function PointsChip({ loading, error, back }: { loading: boolean; error: boolean
   if (loading) return <Chip><Art e="🧭" size={15} /> Checking where it points…</Chip>
   if (error) return <Chip tone="err">Couldn't check where it points</Chip>
   const ok = TARGETS.filter((t) => back(t))
-  if (ok.length === TARGETS.length) return <Chip tone="ok"><Art e="✅" size={15} /> Points to you everywhere</Chip>
+  if (ok.length === TARGETS.length) return <Chip tone="ok"><Art e="✅" size={15} /> Points to your wallet everywhere</Chip>
   // pointing nowhere is said once, by the note under step 2 (with its fix)
   if (ok.length === 0) return null
   // where it does point back is good news; the note under step 2 covers where it doesn't
@@ -195,7 +195,7 @@ function WhyWarn({ rows, shownOn, mine, wallet }: { rows?: PrimaryRow[]; shownOn
   const fix = names.length === 1 && mine.includes(name) ? <PointBackButton name={name} wallet={wallet} failing={mine1.map((r) => r.target)} /> : undefined
   return (
     <Note tone="wait" art="⚠️" className="mt-3" title="Why apps don't show it" action={fix}>
-      Apps check both ways, like a name tag: your wallet says it's {names.length === 1 ? name : "a name"}, and that name has to say your wallet back. On {names.length === 1 ? where : "the ⚠️ chains"} it doesn't yet.
+      {names.length === 1 ? `${name} must point to your wallet. On ${where} it doesn't yet.` : "Each name must point to your wallet. On the ⚠️ chains it doesn't yet."}
     </Note>
   )
 }
@@ -211,14 +211,14 @@ function PointsNote({ name, mine, error, onRetry, back, wallet }: { name: string
   if (back(home) === false) {
     return (
       <Note tone="err" title={`${name} doesn't point to your wallet`} action={fix}>
-        Apps only show a primary name that points back. {mine ? "Add your wallet to it first." : "Its owner can add your wallet to it."}
+        Apps show it only when it does.{mine ? "" : " Its owner can change that."}
       </Note>
     )
   }
   const where = listJoin([...fails.filter((t) => t.kind !== "default").map((t) => look(t).title), ...(fails.some((t) => t.kind === "default") ? ["other chains"] : [])])
   return (
     <Note tone="wait" art="⚠️" title={`Apps on ${where} won't show it yet`} action={fix}>
-      {name} doesn't point to your wallet there.{mine ? "" : " Its owner can add your wallet there."}
+      {name} doesn't point to your wallet there.{mine ? "" : " Its owner can change that."}
     </Note>
   )
 }
@@ -230,7 +230,7 @@ function Disconnected({ name }: { name: string | null }) {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, var(--butter), transparent)" }} />
         <Art e="⭐" size={112} className="relative animate-floaty drop-shadow-[0_10px_10px_rgba(42,37,80,.15)]" />
         <h2 className="t-title relative mt-3">Set Your Primary Name</h2>
-        <p className="t-body relative mt-2 max-w-[34ch] text-balance">{name ? `Connect the wallet ${name} points to, and set it as the name apps show.` : "Apps show your primary name instead of 0x…"}</p>
+        <p className="t-body relative mt-2 max-w-[34ch] text-balance">{name ? `Connect the wallet ${name} points to. Then set it as your primary name.` : "Apps show your primary name instead of 0x…"}</p>
         <div className="relative mt-5 flex flex-wrap items-center justify-center gap-2">
           {/* the arrow stays with the address, so a narrow screen breaks before the name */}
           <span className="flex items-center gap-2">
@@ -242,7 +242,7 @@ function Disconnected({ name }: { name: string | null }) {
         <ConnectButton className="relative mt-7" />
       </section>
       <Note tone="info" art="🌐" className="mt-4" title="One name, many chains">
-        Set it once for every chain, or chain by chain. The name must point back to your wallet.
+        Set it once for all chains, or one chain at a time. The name must point to your wallet.
       </Note>
     </>
   )

@@ -27,7 +27,6 @@ export function useShown(address: Address, rows?: PrimaryRow[]) {
 function Overview({ address, rows, loading, error, onRetry, onTap }: { address: Address; rows?: PrimaryRow[]; loading: boolean; error: boolean; onRetry: () => void; /** tap a chain to set the chosen name there */ onTap?: (key: string) => void }) {
   const { pointsFor } = useShown(address, rows)
   const order = [...PLANETS, DEFAULT_TARGET]
-  const shown = rows ? order.filter((t) => { const r = rows.find((x) => targetKey(x.target) === targetKey(t)); return r?.name && pointsFor(r.name, targetKey(t)) }).length : 0
 
   return (
     <section className="card overflow-hidden">
@@ -35,7 +34,7 @@ function Overview({ address, rows, loading, error, onRetry, onTap }: { address: 
         <div className="grid gap-3 p-4">{[0, 1, 2, 3, 4].map((i) => <Skel key={i} className="h-11" />)}</div>
       ) : error ? (
         <div className="flex items-center justify-between gap-3 p-4">
-          <span className="t-body">Couldn't read your primary names.</span>
+          <span className="t-body">Couldn't load your primary names</span>
           <Btn size="sm" tone="white" onClick={onRetry}>Try again</Btn>
         </div>
       ) : (
@@ -50,14 +49,14 @@ function Overview({ address, rows, loading, error, onRetry, onTap }: { address: 
                 <ChainMark target={t} size={40} />
                 <div className="min-w-0 flex-1">
                   <div className="t-h3 whitespace-nowrap">{isDefault ? "Other chains" : look(t).title}</div>
-                  <div className="t-small [overflow-wrap:normal]">{isDefault ? "Your default" : !r?.name ? "Not set" : r.viaDefault ? "Uses your default" : "Its own setting"}</div>
+                  <div className="t-small [overflow-wrap:normal]">{isDefault ? "Your default" : !r?.name ? "Not set" : r.viaDefault ? "Uses your default" : "Set here"}</div>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1 text-right">
                   <span className={cn("max-w-[9.5rem] truncate font-semibold", !r?.name && "text-faint")}>{r?.name ?? "No name"}</span>
                   {r?.name ? (
                     ok === undefined ? <Chip className="!text-[12px]">Checking…</Chip>
                     : ok ? <Chip tone="ok" className="!text-[12px]"><Art e="✅" size={13} /> Shown</Chip>
-                    : <Chip tone="wait" className="!text-[12px]" title={`${r.name} doesn't point to this wallet on ${isDefault ? "other chains" : look(t).title}`}><Art e="⚠️" size={13} /> Not shown</Chip>
+                    : <Chip tone="wait" className="!text-[12px]" title={`${r.name} doesn't point to your wallet on ${isDefault ? "other chains" : look(t).title}`}><Art e="⚠️" size={13} /> Not shown</Chip>
                   ) : null}
                 </div>
                 {onTap ? <ChevronRight className="size-5 shrink-0 text-faint" strokeWidth={2.6} /> : null}
@@ -69,7 +68,7 @@ function Overview({ address, rows, loading, error, onRetry, onTap }: { address: 
       )}
       {!loading && !error ? (
         <p className="t-small border-t border-line bg-paper/60 px-4 py-3 sm:px-5">
-          {shown === order.length ? "Every chain shows a name for you. Tap one to change it." : "Tap a chain to set it there."}
+          Tap a chain to set your name there.
         </p>
       ) : null}
     </section>

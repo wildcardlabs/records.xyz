@@ -43,7 +43,7 @@ export function useExtend({ onApproved, onDone }: { onApproved?: () => void; onD
         hash = await sendTransactionAsync({ to: call.to, data: call.data, chainId: asChainId(MAINNET) })
         setStep({ kind, stage: "mining", hash, index: i, total: calls.length })
         const receipt = await publicClient(MAINNET).waitForTransactionReceipt({ hash })
-        if (receipt.status !== "success") throw new Error(`Transaction ${shortAddr(hash, 6)} reverted`)
+        if (receipt.status !== "success") throw new Error(`Transaction ${shortAddr(hash, 6)} failed`)
         if (isApproval) onApproved?.()
       }
       qc.invalidateQueries({ queryKey: renewInfoKey(name) })

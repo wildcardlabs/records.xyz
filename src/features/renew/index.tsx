@@ -132,7 +132,7 @@ export default function RenewApp() {
   const { all: myNames } = useEthNames()
   const yours = !!name && myNames.some((n) => n.name === name)
   const showDone = done && done.name === name ? done : null
-  const dateError = mode === "duration" && durKind === "date" && untilDate && wantedSeconds === 0n && info.data?.expiry ? `Pick a day after ${niceDate(info.data.expiry)}` : null
+  const dateError = mode === "duration" && durKind === "date" && untilDate && wantedSeconds === 0n && info.data?.expiry ? `Pick a date after ${niceDate(info.data.expiry)}` : null
   const pickYears = (y: number) => {
     sfx.pop()
     if (mode === "duration") {
@@ -173,7 +173,7 @@ export default function RenewApp() {
             <NameStatus typed={typed} name={name} info={info} canPick={isConnected && myNames.length > 0} yours={yours} />
             {name && renewable && isConnected && !yours ? (
               <div className="mt-2 flex items-center gap-2 text-[14px] font-medium text-soft">
-                <Art e="🤝" size={20} /> Not yours. Anyone can extend it; it stays theirs.
+                <Art e="🤝" size={20} /> Not yours. You can extend it, but it stays theirs.
               </div>
             ) : null}
           </div>
@@ -211,7 +211,7 @@ export default function RenewApp() {
               className="mt-5"
               options={[
                 { value: "budget", label: "By budget", art: "🐷" },
-                { value: "duration", label: "By duration", art: "🗓️" },
+                { value: "duration", label: "By years", art: "🗓️" },
               ]}
               value={mode}
               onChange={(m) => {
@@ -273,7 +273,7 @@ export default function RenewApp() {
             <section className="card mt-6 p-5">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[15px] font-semibold text-soft">{mode === "budget" ? "Your budget buys" : "That costs"}</div>
+                  <div className="text-[15px] font-semibold text-soft">{mode === "budget" ? "You get" : "That costs"}</div>
                   <div className={cn("mt-1 tabular", mode === "budget" && fmtDuration(seconds).length > 14 ? "t-h2" : "t-title")}>
                     {mode === "budget" ? (seconds > 0n ? fmtDuration(seconds) : "—") : amount !== undefined ? `${fmtToken(amount, token.decimals)} ${token.symbol}` : quote.isError ? "—" : <Skel className="h-8 w-40" />}
                   </div>
@@ -293,8 +293,8 @@ export default function RenewApp() {
                 className="mt-5"
                 items={[
                   { label: "New expiry", value: info.data?.expiry && seconds > 0n ? niceDate(info.data.expiry + seconds) : "—" },
-                  mode === "budget" ? { label: "Price", value: amount !== undefined ? `${fmtToken(amount, token.decimals)} ${token.symbol}` : "—" } : { label: "Term", value: seconds > 0n ? fmtDuration(seconds) : "—" },
-                  { label: "Rate", value: tier ? (tier.off ? `${tier.off}% off · ${tier.years}+ years` : "Standard") : "—" },
+                  mode === "budget" ? { label: "Price", value: amount !== undefined ? `${fmtToken(amount, token.decimals)} ${token.symbol}` : "—" } : { label: "Adds", value: seconds > 0n ? fmtDuration(seconds) : "—" },
+                  { label: "Discount", value: tier ? (tier.off ? `${tier.off}% off` : "None") : "—" },
                   { label: "Per year", value: perYear !== null ? `${fmtToken(perYear, token.decimals)} ${token.symbol}` : "—" },
                   ...(mode === "budget" && budgetAmount !== null && amount !== undefined && budgetAmount - amount >= 10n ** BigInt(token.decimals) / 100n ? [{ label: "Left over", value: <span className="text-soft">{fmtToken(budgetAmount - amount, token.decimals)} {token.symbol}</span> }] : []),
                 ]}
@@ -343,11 +343,11 @@ export default function RenewApp() {
                   ) : amount !== undefined && allowance.data !== undefined ? (
                     approved ? (
                       <>
-                        <Dots total={1} at={0} /> 1 step
+                        <Dots total={1} at={0} /> 1 transaction
                       </>
                     ) : (
                       <>
-                        <Dots total={2} at={0} /> 2 steps: approve {token.symbol}, then extend
+                        <Dots total={2} at={0} /> 2 transactions: approve {token.symbol}, then extend
                       </>
                     )
                   ) : null}
@@ -394,13 +394,13 @@ function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name
   )
   if (!typed.trim()) return line("👆", canPick ? "Type a .eth name, or pick one of yours" : "Type a .eth name")
   if (!name) return line("✏️", "Add the ending, like alice.eth")
-  if (!isEthSecondLevel(name)) return line("🙅", "Only .eth names can be extended. Subnames follow their parent.")
+  if (!isEthSecondLevel(name)) return line("🙅", "Only names like alice.eth can be extended.")
   if (info.isLoading) return <Skel className="h-7 w-56 !rounded-full" />
   if (info.isError || !info.data)
     return line(
       "⚠️",
       <>
-        Couldn't read {name}.{" "}
+        Couldn't load {name}.{" "}
         <button type="button" className="font-semibold text-primary underline" onClick={() => info.refetch()}>Try again</button>
       </>,
       "err"
@@ -435,7 +435,6 @@ function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name
     return (
       <div className="flex flex-wrap items-center gap-2">
         <Chip tone="err"><Art e="⌛" size={16} /> Expired {niceDate(d.expiry!)}</Chip>
-        <span className="text-[14px] font-medium text-soft">Past its grace period</span>
       </div>
     )
   return line("🌱", `${name} is not registered`)
@@ -443,20 +442,20 @@ function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name
 
 /** No name to extend yet (or one that can't be): the pig naps. */
 function Sleeping({ name, status }: { name: string | null; status?: string }) {
-  const why = !name
-    ? { title: "Feed the piggy bank", body: "Pick a name, choose a budget or a term, and watch it grow." }
+  const why: { title: string; body?: string } = !name
+    ? { title: "Then set a budget or pick the years" }
     : status === "expired"
-      ? { title: "Too late to extend", body: "Its grace period is over. Once released, anyone can register it again." }
+      ? { title: "Too late to extend", body: "Once it's released, anyone can register it." }
       : status === "unregistered"
-        ? { title: "Not registered", body: "Only registered names can be extended." }
-        : { title: "Nothing to extend", body: "Pick a .eth name like alice.eth." }
+        ? { title: "Can't extend it", body: "Only registered names can be extended." }
+        : { title: "Nothing to extend" }
   return (
     <section className="card relative mt-5 flex flex-col items-center overflow-hidden px-6 pt-6 pb-7 text-center">
       <div aria-hidden className="absolute -top-16 -left-10 size-44 rounded-full bg-butter/70" />
       <div aria-hidden className="absolute -right-12 -bottom-16 size-48 rounded-full bg-lilac/70" />
       <Piggy fill={0} sleepy className="relative w-[min(56vw,220px)]" />
       <h2 className="t-h2 relative mt-3">{why.title}</h2>
-      <p className="t-body relative mt-1 max-w-[32ch]">{why.body}</p>
+      {why.body ? <p className="t-body relative mt-1 max-w-[32ch]">{why.body}</p> : null}
     </section>
   )
 }
@@ -502,7 +501,7 @@ function ExtendSheet({ open, onOpenChange, name, step, error, amount, token, sec
             <Btn className="flex-1" onClick={onRetry}>Try again</Btn>
           </div>
         ) : (
-          <p className="t-small text-center">Gas is set by your wallet.{step?.stage === "mining" ? " You can close this; we'll keep going." : ""}</p>
+          <p className="t-small text-center">Your wallet sets the gas fee.{step?.stage === "mining" ? " You can close this. It keeps going." : ""}</p>
         )}
       </div>
     </Sheet>
@@ -530,12 +529,12 @@ function Receipt({ done, onAgain }: { done: Done; onAgain: () => void }) {
         <Piggy fill={1} happy className="mx-auto w-[min(50vw,200px)]" />
         <div className="mt-3 text-[18px] font-semibold text-purple">Yay! Extended!</div>
         <h2 className="t-title mt-1 break-words">{done.name}</h2>
-        {until ? <p className="t-body mt-1 !text-[17px]">now expires <b className="font-semibold text-ink">{niceDate(until)}</b></p> : null}
+        {until ? <p className="t-body mt-1 !text-[17px]">Now expires <b className="font-semibold text-ink">{niceDate(until)}</b></p> : null}
         <Facts
           className="mt-5 bg-white/85 text-left"
           items={[
             { label: "Added", value: fmtDuration(done.seconds) },
-            { label: "Expiry", value: done.from ? <span className="tabular">{niceDate(done.from)} <span className="text-faint">→</span> {niceDate(done.from + done.seconds)}</span> : "—" },
+            { label: "Old expiry", value: done.from ? <span className="tabular">{niceDate(done.from)}</span> : "—" },
             { label: "Paid", value: `${fmtToken(done.amount, done.token.decimals)} ${done.token.symbol}` },
             { label: "Transaction", value: <Addr value={done.hash} kind="tx" chars={5} /> },
           ]}
@@ -560,21 +559,21 @@ function RenewFaq({ tiers }: { tiers: Tier[] }) {
           q: "How do the discounts work?",
           a: (
             <p>
-              The whole term gets the rate of the highest tier it reaches{tiers.length ? `: ${tiers.map((t) => `${t.years}+ years ${t.off}% off`).join(", ")}` : ""}. Just under a tier costs more than just over it.{" "}
+              {tiers.length ? `${tiers.map((t) => `${t.years}+ years: ${t.off}% off`).join(". ")}. ` : "Longer terms cost less per year. "}The discount applies to all the time you add. So a little less than {tiers[0]?.years ?? 2} years can cost more than {tiers[0]?.years ?? 2} years.{" "}
               <a className="font-semibold text-primary" href="https://docs.ens.domains/ensv2/eth-registrar/#multi-year-discounts" target="_blank" rel="noreferrer">ENS pricing</a>
             </p>
           ),
         },
-        { art: "🙋", q: "Who can extend a name?", a: "Anyone. It only moves the expiry." },
-        { art: "⌛", q: "What if it has expired?", a: "It can still be extended in its grace period: 28 days on ENSv2, 90 days for names still on ENSv1. Then it is released." },
+        { art: "🙋", q: "Who can extend a name?", a: "Anyone. Only the expiry date changes. The owner stays the same." },
+        { art: "⌛", q: "What if it has expired?", a: "You can still extend it for 28 days on ENSv2, or 90 days on ENSv1. Then it's released." },
         {
           art: "🏛️",
           q: "Which contract is paid?",
           a: (
             <p>
-              The ENS registrar, read live from Ethereum:{" "}
-              <a className="font-semibold text-primary" href={`https://etherscan.io/address/${RENEW.registrar}`} target="_blank" rel="noreferrer">ETHRegistrar</a> for ENSv2 names,{" "}
-              <a className="font-semibold text-primary" href={`https://etherscan.io/address/${RENEW.renewerV1}`} target="_blank" rel="noreferrer">ETHRenewerV1</a> for names still on ENSv1 (it moves the v1 expiry too).
+              An ENS contract on Ethereum.{" "}
+              <a className="font-semibold text-primary" href={`https://etherscan.io/address/${RENEW.registrar}`} target="_blank" rel="noreferrer">ETHRegistrar</a> for ENSv2 names.{" "}
+              <a className="font-semibold text-primary" href={`https://etherscan.io/address/${RENEW.renewerV1}`} target="_blank" rel="noreferrer">ETHRenewerV1</a> for names still on ENSv1. It also updates the ENSv1 expiry.
             </p>
           ),
         },

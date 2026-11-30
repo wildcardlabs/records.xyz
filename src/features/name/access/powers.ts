@@ -20,7 +20,7 @@ export const POWERS: { p: Power; art: string; name: string }[] = [
 export const powerInfo = (p: Power) => POWERS.find((x) => x.p === p)!
 
 /** The ENS App smart account's warning when its key is taken back. */
-export const HCA_WARNING = "The ENS App won't be able to edit these names anymore."
+export const HCA_WARNING = "The ENS App can no longer edit these names."
 
 export type Scope = { root: boolean; label: string; short: string }
 

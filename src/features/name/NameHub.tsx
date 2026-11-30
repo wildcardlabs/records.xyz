@@ -36,7 +36,9 @@ export default function NameHub() {
 
   // the one thing to do next, most urgent first
   const hero = m.expired
-    ? { tone: "sun" as const, art: "⌛", title: `Extend ${m.name}`, sub: m.expired.status === "grace" ? `Expired · extend by ${fmtDate(m.expired.graceEnds!).replace(/ /g, "\u00a0")}` : "It expired and is past its grace period", to: `/renew/${m.name}` }
+    ? m.expired.status === "grace"
+      ? { tone: "sun" as const, art: "⌛", title: `Extend ${m.name}`, sub: `Expired · extend by ${fmtDate(m.expired.graceEnds!).replace(/ /g, "\u00a0")}`, to: `/renew/${m.name}` }
+      : { tone: "sun" as const, art: "⌛", title: `${m.name} Has Expired`, sub: "It's too late to extend it", to: `/renew/${m.name}` }
     : staged > 0
       ? { tone: "sun" as const, art: "📝", title: `${staged} ${staged === 1 ? "Change" : "Changes"} to Publish`, sub: "Review and publish them", to: `/${m.name}/${counts.records ? "profile" : counts.accounts ? "wallets" : counts.access ? "access" : "shared"}` }
       : nextQuest && ready
@@ -55,7 +57,7 @@ export default function NameHub() {
           <Empty
             mood="wave"
             title={`Nobody owns ${m.name} yet`}
-            body={eth2ld ? "It's up for grabs. Register it in the ENS App, then come back to dress it up." : "Its parent name hasn't created it."}
+            body={eth2ld ? "Anyone can register it." : "Its parent name hasn't created it."}
             action={eth2ld ? <Btn href={`https://app.ens.domains/${m.name}/register`}>Register in the ENS App</Btn> : <Btn tone="white" to={`/${m.name.split(".").slice(1).join(".")}`}>Open {m.name.split(".").slice(1).join(".")}</Btn>}
           />
         </div>

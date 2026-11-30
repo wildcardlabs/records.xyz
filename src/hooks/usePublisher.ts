@@ -29,7 +29,7 @@ export function usePublisher(name: string | undefined, recordsChainId: number, r
     if (!tx || !receipt.isSuccess || handled.current === tx.hash) return
     handled.current = tx.hash
     tx.onMined()
-    toast.success("published", { description: `${shortAddr(tx.hash, 8)} · mined` })
+    toast.success("Published!", { description: shortAddr(tx.hash, 8) })
   }, [tx, receipt.isSuccess])
 
   async function publish(group: PublishGroup, plan: PublishPlan, onMined: () => void) {
@@ -41,9 +41,9 @@ export function usePublisher(name: string | undefined, recordsChainId: number, r
       if (walletChainId !== recordsChainId) await switchChainAsync({ chainId: asChainId(recordsChainId) })
       const hash = await writeContractAsync({ address: resolver, abi: dataResolverAbi, functionName: "multicall", args: [calls], chainId: asChainId(recordsChainId) })
       setTx({ hash, group, onMined })
-      toast("transaction sent", { description: shortAddr(hash, 8) })
+      toast("Sent. Waiting for it to confirm.", { description: shortAddr(hash, 8) })
     } catch (e) {
-      toast.error("publish failed", { description: (e as Error).message?.split("\n")[0] })
+      toast.error("Publish failed", { description: (e as Error).message?.split("\n")[0] })
     } finally {
       setSigning(null)
     }

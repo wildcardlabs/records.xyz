@@ -36,7 +36,7 @@ export function useTx(onDone?: (hash: Hex) => void) {
   if (job?.phase === "mining") {
     if (receipt.data) {
       phase = receipt.data.status === "success" ? "done" : "failed"
-      if (phase === "failed") error = "The transaction was reverted. Nothing changed."
+      if (phase === "failed") error = "The transaction failed. Nothing changed."
     } else if (receipt.isError) {
       phase = "failed"
       error = "Couldn't confirm it. Check the transaction link."

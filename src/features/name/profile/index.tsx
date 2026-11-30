@@ -157,7 +157,7 @@ export default function ProfileApp() {
             className="mt-5"
             art="🪄"
             title={mine ? "Dress Up Your Name" : `Dress Up ${m.name}`}
-            sub={m.pending.records.length ? `${m.pending.records.length} ${m.pending.records.length === 1 ? "change" : "changes"} ready to publish` : empty ? "It's a blank canvas. Let's play!" : nextProfileQuest ? `Next: ${nextProfileQuest.title.toLowerCase()}` : "Picture, bio, links and more"}
+            sub={m.pending.records.length ? `${m.pending.records.length} ${m.pending.records.length === 1 ? "change" : "changes"} ready to publish` : empty ? "It's empty. Let's start!" : nextProfileQuest ? `Next: ${nextProfileQuest.title.toLowerCase()}` : "Picture, bio, links and more"}
             to={editAt(nextProfileQuest ? QUEST_STEP[nextProfileQuest.id]! : "picture")}
           />
         ) : m.checkingEdit && m.isConnected && !loading ? (
@@ -169,7 +169,7 @@ export default function ProfileApp() {
             <Art e="⭐" size={44} />
             <span className="min-w-0 flex-1">
               <span className="t-h3 block">{primaryOn ? "It's your primary name" : "Set it as your primary name"}</span>
-              <span className="t-small block">{primaryOn ? "See where it's set" : `Apps will show ${m.name} for your wallet`}</span>
+              <span className="t-small block">{primaryOn ? "See where it's set" : `Apps then show ${m.name} for your wallet`}</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-soft" strokeWidth={2.6} />
           </Link>
@@ -180,7 +180,7 @@ export default function ProfileApp() {
         ) : p ? (
           empty ? (
             canEdit ? null : mine ? (
-              <Empty mood="wave" title="A blank canvas" className="!pb-2" />
+              <Empty mood="wave" title="Nothing here yet" className="!pb-2" />
             ) : (
               <Empty mood="think" title="Nothing here yet" body={m.data?.noResolver ? `${m.name} isn't set up to hold a profile yet.` : `${m.name} hasn't set up a profile.`} />
             )

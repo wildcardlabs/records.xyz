@@ -11,9 +11,9 @@ import { isEthSecondLevel } from "@/lib/ens/renew"
 import { bySoonest } from "@/features/account/sort"
 
 const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; body: string[] }[] = [
-  { art: "⭐", title: "Primary Name", tint: "butter", body: ["Your primary name is what apps show instead of 0x…", "Set it once per wallet. The name must point back at that wallet."] },
-  { art: "🤝", title: "Proven Wallets", tint: "mint", body: ["A wallet signs to say it belongs to a name.", "Anyone can check it. Nothing moves, and it never makes the wallet a payment address."] },
-  { art: "🐷", title: "Longer Is Cheaper", tint: "lilac", body: ["Extending for 2, 3 or 6 years costs less per year.", "Pick a budget and see how long it buys."] },
+  { art: "⭐", title: "Primary Name", tint: "butter", body: ["Apps show your primary name instead of 0x…", "Each wallet sets its own. The name must point to that wallet."] },
+  { art: "🤝", title: "Proven Wallets", tint: "mint", body: ["A wallet signs to show it belongs to a name.", "Anyone can check it. No money moves.", "It doesn't change where payments to the name go."] },
+  { art: "🐷", title: "Longer Is Cheaper", tint: "lilac", body: ["Extending for 2, 3 or 6 years costs less per year.", "Pick an amount to see how many years it pays for."] },
 ]
 
 /** Home: hello, the one big thing to do, your names, every tool as a tile, and three tiny lessons. */
@@ -50,7 +50,7 @@ export default function Home() {
               <span className="t-hello block truncate">Hi, {primary.data ? shortName(primary.data, 18) : "friend"}!</span>
               {/* signed out, the greeting is the way in */}
               {isConnected ? (
-                <span className="t-body block">What shall we do?</span>
+                <span className="t-body block">What do you want to do?</span>
               ) : (
                 <span className="flex items-center gap-1 text-[17px] font-semibold text-primary">
                   <Icon name="wallet" className="text-[20px]" /> Connect wallet
@@ -70,7 +70,7 @@ export default function Home() {
           {heroIs === "name" ? (
             <Hero visual={<Avatar src={avatar.data ?? undefined} name={primary.data} size={84} ring className="!size-[clamp(64px,21vw,84px)] animate-floaty" />} title={<NameText name={primary.data ?? ""} />} sub="Your primary name" to={`/${primary.data}`} />
           ) : heroIs === "primary" ? (
-            <Hero title="Set Your Primary Name" sub="So apps show a name instead of 0x…" to="/primary" />
+            <Hero title="Set Your Primary Name" sub="Apps show it instead of 0x…" to="/primary" />
           ) : (
             <Hero title="Look Up a Name" sub="See its profile, wallets and history" onClick={openSearch} />
           )}
@@ -123,7 +123,6 @@ export default function Home() {
         <footer className="mt-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[13px] font-medium text-faint">
           <span>records.xyz</span>
           <a className="hover:text-primary" href="https://docs.ens.domains" target="_blank" rel="noreferrer">ENS Docs</a>
-          <a className="hover:text-primary" href="https://docs.ens.domains/ensip/28" target="_blank" rel="noreferrer">ENSIP-28</a>
           <span>© NamePass LLC</span>
         </footer>
       </div>

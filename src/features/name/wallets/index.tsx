@@ -68,12 +68,10 @@ export default function WalletsApp() {
         <Scoreboard />
 
         {m.record.isError ? (
-          <Note tone="err" art="📡" className="mt-4" title={`Couldn't reach ${chainLook(m.recordsChainId).title}`} action={<Btn size="sm" tone="white" onClick={() => m.record.refetch()}>Try again</Btn>}>
-            The wallets on {m.name} can't be read right now.
-          </Note>
+          <Note tone="err" art="📡" className="mt-4" title={`Couldn't reach ${chainLook(m.recordsChainId).title}`} action={<Btn size="sm" tone="white" onClick={() => m.record.refetch()}>Try again</Btn>} />
         ) : null}
         {m.data?.chains.some((c) => c.malformed) ? (
-          <Note tone="wait" art="🧩" className="mt-4" title="Some wallets couldn't be read">The owner can fix this by publishing the list again.</Note>
+          <Note tone="wait" art="🧩" className="mt-4" title="Some wallets couldn't be read">The owner can fix this by publishing again.</Note>
         ) : null}
         {expiredBlock ? <EditNote className="mt-4" /> : null}
 
@@ -81,8 +79,8 @@ export default function WalletsApp() {
         {loading || m.record.isError || !m.canAddAccount ? null : !m.isConnected ? (
           <EditNote className="mt-5" />
         ) : deciding && !related ? null : !related ? (
-          <Note tone="info" art="👀" className="mt-5" title="You're visiting">
-            {m.name} isn't yours, so there's nothing for you to sign here.
+          <Note tone="info" art="👀" className="mt-5" title="Nothing for you to sign">
+            {m.name} isn't yours and doesn't point to your wallet.
           </Note>
         ) : (
           <MyWallet rows={myRows} onProve={() => openProve()} onRenew={(r) => openProve(r.chainId, r.account)} />
@@ -164,11 +162,11 @@ function Scoreboard() {
         className="!pt-4 !pb-2"
         mood={cant ? "think" : "wave"}
         title={cant ? `${m.name} can't hold proven wallets` : "No proven wallets yet"}
-        body={cant ? (m.data?.noResolver ? "It needs setting up in the ENS App first." : "It isn't set up for this.") : undefined}
+        body={cant ? (m.data?.noResolver ? "It isn't set up in the ENS App yet." : "It isn't set up for this.") : undefined}
       />
     )
   }
-  const title = proven > 0 ? `${proven} ${proven === 1 ? "Wallet" : "Wallets"} Proven` : live.length > 0 ? "Proofs Need Signing Again" : "Waiting to Publish"
+  const title = proven > 0 ? `${proven} ${proven === 1 ? "Wallet" : "Wallets"} Proven` : live.length > 0 ? "Wallets Must Sign Again" : "Ready to Publish"
 
   return (
     <section className="card relative mt-1 overflow-hidden">
@@ -201,15 +199,12 @@ function Scoreboard() {
         ) : (
           <>
             <h2 className="t-title">{title}</h2>
-            <p className="t-body mt-1">
-              {live.length > 0 ? `Wallets that signed to say they belong to ${m.name}` : "They show here for everyone once the owner publishes."}
-            </p>
             {live.length > 0 ? (
               <>
                 <div className="mt-4 text-left">
                   <div className="mb-1.5 flex items-baseline justify-between px-1 text-[13px] font-semibold">
-                    <span>{proven} of {live.length} still valid</span>
-                    {live.length > proven ? <span className="text-soft">{live.length - proven} need{live.length - proven === 1 ? "s" : ""} signing again</span> : <span className="text-ok">All good</span>}
+                    <span>{proven} of {live.length} valid</span>
+                    {live.length > proven ? <span className="text-soft">{live.length - proven} must sign again</span> : <span className="text-ok">All valid</span>}
                   </div>
                   <div className="h-3 overflow-hidden rounded-full bg-sand">
                     <div className="h-full rounded-full bg-grass transition-[width] duration-700" style={{ width: `${(proven / live.length) * 100}%` }} />
@@ -217,7 +212,7 @@ function Scoreboard() {
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2.5">
                   <Stat tint="bg-ice" n={m.chainCount} label={m.chainCount === 1 ? "chain" : "chains"} />
-                  <Stat tint={days !== null && days <= 30 ? "bg-wait-bg" : "bg-butter"} n={days !== null ? Math.max(days, 0) : "—"} label={days !== null ? `${days === 1 ? "day" : "days"} until a proof ends` : "no live proofs"} hint={m.nextExpiry ? niceDate(m.nextExpiry) : undefined} />
+                  <Stat tint={days !== null && days <= 30 ? "bg-wait-bg" : "bg-butter"} n={days !== null ? Math.max(days, 0) : "—"} label={days !== null ? `${days === 1 ? "day" : "days"} until one ends` : "none valid"} hint={m.nextExpiry ? niceDate(m.nextExpiry) : undefined} />
                 </div>
               </>
             ) : null}
@@ -247,7 +242,7 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
   if (ending && !ending.pending) {
     const s = STATUS[ending.status]
     return (
-      <Note tone={ending.status === "expiring" ? "wait" : "err"} art={s.art} className="mt-5" title={ending.status === "expiring" ? "Your proof ends soon" : ending.status === "expired" ? "Your proof ran out" : ending.status === "other-name" ? `Your proof is for ${ending.reason.replace(/^signed for /, "")}` : "Your proof isn't valid"} action={<Btn size="sm" tone="green" onClick={() => onRenew(ending)}><Art e="✍️" size={18} /> {ending.status === "other-name" ? "Sign for this one" : "Sign again"}</Btn>}>
+      <Note tone={ending.status === "expiring" ? "wait" : "err"} art={s.art} className="mt-5" title={ending.status === "expiring" ? "Your proof ends soon" : ending.status === "expired" ? "Your proof ended" : ending.status === "other-name" ? `Your proof is for ${ending.reason.replace(/^signed for /, "")}` : "Your proof isn't valid"} action={<Btn size="sm" tone="green" onClick={() => onRenew(ending)}><Art e="✍️" size={18} /> {ending.status === "other-name" ? "Sign for this name" : "Sign again"}</Btn>}>
         {chainLook(ending.chainId).title}{ending.expiresAt ? ` · ${ending.status === "expired" ? "ended" : "until"} ${niceDate(ending.expiresAt)}` : ""}
       </Note>
     )
@@ -258,13 +253,13 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
       <div className="mt-5 flex items-center gap-3 rounded-[24px] bg-ok-bg p-4">
         <Art e={proven.length > 0 ? "🏅" : "✍️"} size={44} className="shrink-0 animate-floaty" />
         <div className="min-w-0 flex-1">
-          <div className="t-h3">{proven.length > 0 ? "Your wallet is proven here" : "Your wallet signed"}</div>
+          <div className="t-h3">{proven.length > 0 ? "Your wallet is proven" : "Your wallet signed"}</div>
           <div className="t-small mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 !text-ink/70">
             {list.map((r) => (
               <span key={r.chainId} className="inline-flex items-center gap-1"><Art e={chainLook(r.chainId).art} size={14} />{chainLook(r.chainId).title}</span>
             ))}
           </div>
-          {proven.length === 0 ? <div className="t-small mt-0.5 !text-ink/70">Waiting for the owner to publish</div> : null}
+          {proven.length === 0 ? <div className="t-small mt-0.5 !text-ink/70">{m.can.accounts.allowed ? "Not published yet" : "Waiting for the owner to publish"}</div> : null}
         </div>
         {rows.length < ACCOUNT_CHAINS.length ? <Btn size="sm" tone="white" onClick={onProve}>Add a chain</Btn> : null}
       </div>
@@ -273,9 +268,11 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
   return (
     <>
       <Hero className="mt-5" art="🤝" title="Prove Your Wallet" sub={`Sign to show it belongs to ${m.name}`} onClick={onProve} />
-      <p className="t-small mt-2.5 flex items-center justify-center gap-1.5 text-center">
-        <Art e="🚀" size={16} /> {m.can.accounts.allowed ? "Sign with your wallet, then publish." : "Sign with your wallet. The owner then adds it."}
-      </p>
+      {m.can.accounts.allowed ? null : (
+        <p className="t-small mt-2.5 flex items-center justify-center gap-1.5 text-center">
+          <Art e="🚀" size={16} /> Then the owner of {m.name} publishes it.
+        </p>
+      )}
     </>
   )
 }
@@ -288,30 +285,33 @@ function WalletsFaq() {
       items={[
         {
           art: "💸",
-          q: "Can I send money to these wallets?",
+          q: "Where do I send money?",
           a: (
             <div className="grid gap-3">
-              <p>No. Use the payment addresses on the profile. A wallet here only says it belongs to {m.name}.</p>
+              <p>To the addresses on the profile. These wallets only prove they belong to {m.name}.</p>
               <div><Btn size="sm" tone="white" to={`/${m.name}/profile`}>See the profile</Btn></div>
             </div>
           ),
         },
-        {
-          art: "🎨",
-          q: "What do the colours mean?",
-          a: (
-            <ul className="grid gap-2.5">
-              {LEGEND.map((s) => (
-                <li key={s} className="flex items-start gap-2.5">
-                  <Chip tone={STATUS[s].tone} className="mt-px shrink-0"><Art e={STATUS[s].art} size={14} /> {STATUS[s].chip}</Chip>
-                  <span>{STATUS[s].line}</span>
-                </li>
-              ))}
-            </ul>
-          ),
-        },
-        { art: "✍️", q: "Who can add a wallet?", a: <p>Any wallet can sign to say it belongs to {m.name}. Only the owner can add it to the list.</p> },
-        { art: "⏳", q: "Can I take a signature back?", a: <p>Not until it runs out. The owner can take a wallet off the list any time.</p> },
+        // the colour key only matters once there is a list to read
+        ...(m.walletRows.length
+          ? [{
+              art: "🎨",
+              q: "What do the colours mean?",
+              a: (
+                <ul className="grid gap-2.5">
+                  {LEGEND.map((s) => (
+                    <li key={s} className="flex items-start gap-2.5">
+                      <Chip tone={STATUS[s].tone} className="mt-px shrink-0"><Art e={STATUS[s].art} size={14} /> {STATUS[s].chip}</Chip>
+                      <span>{STATUS[s].line}</span>
+                    </li>
+                  ))}
+                </ul>
+              ),
+            }]
+          : []),
+        { art: "✍️", q: "Who can add a wallet?", a: <p>Any wallet can sign for {m.name}. Only the owner can add it to the list.</p> },
+        { art: "⏳", q: "Can I take a signature back?", a: <p>No. It stays valid until it ends. The owner can remove the wallet at any time.</p> },
         ...(m.data?.resolver && m.data.supportsData
           ? [{ art: "🗄️", q: "Where is this kept?", a: <p>In the contract that holds {m.name}'s records, <Addr value={m.data.resolver} explorer={m.explorer} />.</p> }]
           : []),

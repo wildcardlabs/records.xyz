@@ -11,7 +11,7 @@ export type RawAddrs = { eth: Address | null; dflt: Address | null; l2: Record<n
 /** One address record to write so the name points back to the wallet. */
 export type PointFix = {
   coinType: number
-  /** where the record applies: "Ethereum", "Base", or "Any EVM chain" for the default */
+  /** where the record applies: "Ethereum", "Base", or "Default" for the default */
   where: string
   /** the chains this one record makes show the name (the default covers several) */
   covers: string[]
@@ -31,7 +31,7 @@ export function planPointBack(raw: RawAddrs, wallet: Address, failing: PrimaryTa
   const fixes: PointFix[] = []
   let dflt: PointFix | null = null
   const viaDefault = (label: string) => {
-    dflt ??= { coinType: COIN_TYPE_DEFAULT, where: "Any EVM chain", covers: [], replaces: other(raw.dflt, wallet) }
+    dflt ??= { coinType: COIN_TYPE_DEFAULT, where: "Default", covers: [], replaces: other(raw.dflt, wallet) }
     if (!dflt.covers.includes(label)) dflt.covers.push(label)
   }
   for (const t of failing) {

@@ -69,7 +69,7 @@ function Danger({ title, children, action, className }: { title: React.ReactNode
 /** Progress through a few steps. */
 function Dots({ total, at, done = at }: { total: number; at: number; done?: number }) {
   return (
-    <span className="dots" aria-label={`step ${at + 1} of ${total}`}>
+    <span className="dots" aria-label={`Step ${at + 1} of ${total}`}>
       {Array.from({ length: total }, (_, i) => (
         <i key={i} className={cn(i < done && "on", i === at && "now")} />
       ))}

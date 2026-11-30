@@ -29,14 +29,14 @@ export const adminOf = (bits: bigint) => bits << 128n
 export const POWER_LABEL: Record<Power, string> = {
   address: "payment addresses",
   text: "text records",
-  data: "wallets on the record",
-  contenthash: "content hash",
-  abi: "abi",
+  data: "proven wallets",
+  contenthash: "site",
+  abi: "ABI",
   interface: "interfaces",
   name: "primary name",
-  link: "record links",
+  link: "shared profile",
   canName: "contract naming",
-  upgrade: "resolver upgrades",
+  upgrade: "settings upgrades",
 }
 
 /** BigName's power names for the same bits. */

@@ -19,7 +19,7 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <Art e={muted ? "🔇" : "🔊"} size={36} />
           <div className="min-w-0 flex-1">
             <div className="t-h3">Sounds</div>
-            <div className="t-small">Pops when you tap, cheers when things land</div>
+            <div className="t-small">For taps and finished changes</div>
           </div>
           <Switch label="Sounds" on={!muted} onChange={(on) => { setMuted(!on); if (on) sfx.yay() }} />
         </div>
@@ -27,10 +27,10 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <Art e="📒" size={36} />
           <div className="min-w-0 flex-1">
             <div className="t-h3">Sticker Book</div>
-            <div className="t-small">{got} of {STICKERS.length} · kept in this browser only</div>
+            <div className="t-small">{got} of {STICKERS.length} · this browser only</div>
           </div>
           {confirm ? (
-            <Btn size="sm" tone="danger" onClick={() => { resetStickers(); setConfirm(false); toast("Sticker book emptied") }}>Empty it</Btn>
+            <Btn size="sm" tone="danger" onClick={() => { resetStickers(); setConfirm(false); toast("Sticker Book reset") }}>Yes, reset</Btn>
           ) : (
             <Btn size="sm" tone="white" disabled={got === 0} onClick={() => setConfirm(true)}>Reset</Btn>
           )}
@@ -39,7 +39,7 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <Art e="📜" size={36} />
           <div className="min-w-0 flex-1">
             <div className="t-h3">Recent</div>
-            <div className="t-small">Shown in search · kept in this browser only</div>
+            <div className="t-small">Names you opened · this browser only</div>
           </div>
           <Btn size="sm" tone="white" onClick={() => { forgetRecent(); toast("Recent names cleared") }}>Clear</Btn>
         </div>

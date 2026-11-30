@@ -141,7 +141,7 @@ function Splash() {
                 <span className="text-[clamp(17px,4.6vw,22px)] leading-tight font-semibold">
                   <span className="block sm:inline">Look Up</span> a Name
                 </span>
-                <span className="t-small whitespace-nowrap">Explore any name</span>
+                <span className="t-small whitespace-nowrap">See any name</span>
               </button>
             </div>
           </div>

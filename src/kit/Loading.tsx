@@ -8,7 +8,7 @@ function Loading() {
       <div className="col grid min-h-[60dvh] place-items-center">
         <div className="flex flex-col items-center gap-3 animate-in fade-in-0 delay-150 duration-300 fill-mode-backwards">
           <Mascot size={96} mood="think" />
-          <span className="t-small font-semibold">Getting it ready…</span>
+          <span className="t-small font-semibold">Loading…</span>
         </div>
       </div>
     </Screen>

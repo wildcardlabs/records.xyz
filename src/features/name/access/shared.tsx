@@ -52,7 +52,7 @@ export default function SharedProfile() {
       <Screen>
         <TopBar title="Shared Profile" art="🧩" sub={m.name} back={`/${m.name}`} />
         <div className="col">
-          <Empty mood="think" title="Can't share here" body={`${m.name}'s settings give each name its own profile, so it can't share one.`} action={<Btn to={`/${m.name}`}>Open {m.name}</Btn>} />
+          <Empty mood="think" title="Can't share here" body={`${m.name} can't share a profile with other names.`} action={<Btn to={`/${m.name}`}>Open {m.name}</Btn>} />
         </div>
       </Screen>
     )
@@ -77,13 +77,15 @@ export default function SharedProfile() {
             <div className="relative flex flex-col items-center">
               <TeamCard names={team.map((t) => t.name)} me={m.name} avatar={m.profile.data?.avatarUrl} empty={myId === "0"} />
               <h2 className="t-title mt-8 break-words">{headline}</h2>
-              <p className="t-body mt-1.5 max-w-[40ch] !text-ink/75">
-                {myId === "0"
-                  ? "Write a profile first, or show another name's profile."
-                  : others === 0
-                    ? "Link another name to show the same profile."
-                    : "Edit it from any of them. They all update."}
-              </p>
+              {others > 0 || canLink ? (
+                <p className="t-body mt-1.5 max-w-[40ch] !text-ink/75">
+                  {myId === "0"
+                    ? "Write a profile first, or show another name's profile."
+                    : others === 0
+                      ? "Link another name to show the same profile."
+                      : "Edit it from any of them."}
+                </p>
+              ) : null}
               <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                 {myId !== "0" ? <Chip tone="white">Profile #{myId}</Chip> : null}
                 {isDefault ? <Chip tone="white"><Art e="🏠" size={16} /> Default profile</Chip> : null}
@@ -153,7 +155,7 @@ export default function SharedProfile() {
                   <div className="t-h3">
                     {defaultId === "0" ? "No default profile" : isDefault ? `${m.name}'s profile is the default` : defaultOwners.length ? `${defaultOwners[0]}'s profile is the default` : `Profile #${defaultId} is the default`}
                   </div>
-                  <div className="t-small mt-0.5">Names here without a profile of their own show it.</div>
+                  <div className="t-small mt-0.5">Names without their own profile show it.</div>
                 </div>
               </div>
               {stagedFor(ROOT_NAME) ? (
@@ -177,7 +179,7 @@ export default function SharedProfile() {
 
         {/* the neighbours */}
         {!loading && outside.length > 0 ? (
-          <Shelf title="Other Names Here" art="🏘️">
+          <Shelf title="Other Names" art="🏘️">
             <div className="flex flex-wrap gap-2">
               {outside.map((r) => {
                 const own = r.recordId !== "0"
@@ -200,24 +202,24 @@ export default function SharedProfile() {
                 )
               })}
             </div>
-            <p className="t-small mt-2.5 px-1">{canLink ? "Tap one to link it." : "They share these settings, with a different profile."}</p>
+            <p className="t-small mt-2.5 px-1">{canLink ? "They share these settings. Tap one to link it." : "They share these settings, not this profile."}</p>
           </Shelf>
         ) : null}
 
-        {!loading && m.links.data && !m.links.data.indexed ? <Note className="mt-4" art="🔭" title="Can't list other names here">Linking still works.</Note> : null}
+        {!loading && m.links.data && !m.links.data.indexed ? <Note className="mt-4" art="🔭" title="Can't list the other names">Linking still works.</Note> : null}
 
         {/* wallet proofs are per name */}
         {!loading && foreign.length > 0 ? (
-          <Shelf title="Proven Wallets Stay Put" art="✍️">
+          <Shelf title="Signed for Another Name" art="✍️">
             <div className="card p-4">
-              <p className="text-[15px] leading-snug">Each wallet proof is signed for one name. It shows on every name sharing the profile, but only counts for its own name.</p>
+              <p className="text-[15px] leading-snug">These wallets show here, but only count for the name they signed for.</p>
               {foreign.length > 0 ? (
                 <ul className="mt-3 grid gap-2">
                   {foreign.map((a) => (
                     <li key={`${a.chainId}:${a.account}`} className="flex flex-wrap items-center gap-2 rounded-[18px] bg-wait-bg px-3 py-2 text-[14px]">
                       <Art e="🤝" size={22} />
                       <Addr value={a.account} explorer={m.explorer} />
-                      <span className="font-semibold text-wait">{a.check.reason ?? "signed for another name"}</span>
+                      <span className="font-semibold text-wait">{a.check.reason ? `${a.check.reason[0].toUpperCase()}${a.check.reason.slice(1)}` : "Signed for another name"}</span>
                     </li>
                   ))}
                 </ul>
@@ -230,9 +232,9 @@ export default function SharedProfile() {
 
         <Faq
           items={[
-            { art: "👋", q: "What happens to the profile a name leaves?", a: "It stays saved. The name shows the default profile, or nothing, until you edit it again." },
+            { art: "👋", q: "What happens to the profile a name leaves?", a: "It stays saved. The name then shows the default profile, or nothing." },
             SHARED_WALLETS_FAQ,
-            { art: "🔑", q: "Who can link names?", a: <>A wallet holding the shared profile key for these names.{m.hasRoles ? <> See <Link className="font-semibold text-primary" to={`/${m.name}/access`}>Who Can Edit</Link>.</> : null}</> },
+            { art: "🔑", q: "Who can link names?", a: <>A wallet with the shared profile key.{m.hasRoles ? <> See <Link className="font-semibold text-primary" to={`/${m.name}/access`}>Who Can Edit</Link>.</> : null}</> },
           ]}
         />
       </div>
@@ -283,7 +285,7 @@ function Member({ r, isMe, pending, canLink, othersCount, onLeave, onDetach, onD
           {isMe ? <span className="t-h3 break-all">{r.name}</span> : <Link to={`/${r.name}`} className="t-h3 break-all hover:text-primary">{r.name}</Link>}
           {isMe ? <Chip tone="info">This name</Chip> : null}
         </span>
-        <span className="t-small mt-0.5 block">{pending ? `${pending.recordId === "0" ? "Leaves" : "Switches profiles"} when you publish` : viaDefault ? "No profile of its own, shows the default" : "Linked to this profile"}</span>
+        {pending || viaDefault ? <span className="t-small mt-0.5 block">{pending ? `${pending.recordId === "0" ? "Leaves" : "Switches profiles"} when you publish` : "Shows the default profile"}</span> : null}
       </span>
       {pending ? (
         <Btn size="sm" tone="white" onClick={() => onDiscard(pending)}>Undo</Btn>

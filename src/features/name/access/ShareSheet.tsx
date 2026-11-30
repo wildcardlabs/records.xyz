@@ -51,7 +51,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
     try {
       target = normalize(other.trim())
     } catch {
-      return setError("That's not a valid ENS name.")
+      return setError("That isn't a valid ENS name.")
     }
     if (!target || target === m.name) return setError("Pick a different name.")
     setBusy(true)
@@ -101,7 +101,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
         </div>
 
         <div role="radiogroup" aria-label="whose profile to keep" className="grid gap-2">
-          <div className="px-1 text-[15px] font-semibold">Whose profile do they keep?</div>
+          <div className="px-1 text-[15px] font-semibold">Which profile do both show?</div>
           <Choice
             art={<Avatar name={m.name} size={40} />}
             title={`${m.name}'s profile`}
@@ -119,7 +119,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
           />
         </div>
 
-        <Note tone="wait" art="✍️" title="Wallet proofs don't move">Each one stays signed for its own name, and only counts there.</Note>
+        <Note tone="wait" art="✍️" title="Proven wallets only count for the name they signed for" />
 
         <Btn block size="lg" disabled={busy || !other.trim()} onClick={() => void stage()}>
           {busy ? "Checking…" : <><Art e="🧩" size={24} /> Link them</>}

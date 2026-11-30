@@ -40,7 +40,7 @@ function AppShell() {
     return onIndexerFallback(() => {
       if (told) return
       told = true
-      toast("Using backup data", { description: "Our name service isn't answering, so some names or history may be missing for now.", duration: 7000 })
+      toast("Some names or history may be missing", { description: "Our name service isn't answering right now.", duration: 7000 })
     })
   }, [])
 

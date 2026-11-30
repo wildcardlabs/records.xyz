@@ -25,7 +25,7 @@ export function encodeContenthash(url: string): Hex {
   const t = url.trim()
   if (!t) return "0x"
   const m = /^([a-z0-9]+):\/\/(.+)$/i.exec(t)
-  if (!m) throw new Error("use a scheme, e.g. ipfs://… or ar://…")
+  if (!m) throw new Error("start with ipfs://, ar:// or a similar prefix")
   const codec = SCHEMES[m[1].toLowerCase()]
   if (!codec) throw new Error(`unsupported scheme ${m[1]}:// (ipfs, ipns, bzz, onion, onion3, sia, ar, ton)`)
   if (codec === "ipns" && m[2].includes(".")) throw new Error("ipns needs a key id (k51… or Qm…), not a domain name")

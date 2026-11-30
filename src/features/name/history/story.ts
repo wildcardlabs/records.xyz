@@ -53,13 +53,13 @@ const RULES: [(first: string) => boolean, MomentKind][] = [
   [(f) => f.startsWith("released"), "released"],
   [(f) => f.startsWith("wrapped"), "wrapped"],
   [(f) => f.includes("primary name"), "primary"],
-  [(f) => f.startsWith("owner now"), "owner"],
+  [(f) => f.startsWith("new owner"), "owner"],
   [(f) => f.startsWith("resolver set"), "resolver"],
   [(f) => /(started|stopped) using/.test(f), "shared"],
   [(f) => /^added (wallet |\d+ wallets)/.test(f), "wallet-added"],
   [(f) => /^removed (wallet |\d+ wallets)/.test(f), "wallet-removed"],
-  [(f) => f.startsWith("updated wallets"), "wallets"],
-  [(f) => /^(allowed|revoked|changed what|approved (an )?operator|removed (an )?operator)/.test(f) || f.endsWith("'s access"), "access"],
+  [(f) => f.startsWith("updated proven wallets"), "wallets"],
+  [(f) => /^(allowed|took back|changed what|let .* manage|stopped .* managing)/.test(f) || f.endsWith("'s access"), "access"],
   [(f) => /^updated .*(avatar|banner|header)/.test(f), "picture"],
   [(f) => f === "updated content hash" || f === "updated website", "website"],
   [(f) => f.startsWith("updated"), "profile"],
@@ -96,7 +96,7 @@ const NAMES: Record<string, string> = {
  * profile, "site" for a content hash, plain words for the resolver (never inside a name like base.eth).
  */
 const proper = (s: string) =>
-  s.replace(/\bcontent hash\b/g, "site").replace(/\bresolver set to\b/g, "records contract set to").replace(/\bwallets on the record\b/g, "the wallet list").replace(/(?<![\w.-])(ethereum|base|optimism|arbitrum|polygon|linea|scroll|celo|pgp|abi|x|github|farcaster|telegram|discord|linkedin|reddit|avatar|description)(?![\w.-])/g, (w) => NAMES[w])
+  s.replace(/\bcontent hash\b/g, "site").replace(/\bresolver set to\b/g, "records contract set to").replace(/(?<![\w.-])(ethereum|base|optimism|arbitrum|polygon|linea|scroll|celo|pgp|abi|x|github|farcaster|telegram|discord|linkedin|reddit|avatar|description)(?![\w.-])/g, (w) => NAMES[w])
 
 /** One line of the story, ready to read. */
 export const line = (s: string) => capital(proper(prettyDates(s)))
@@ -136,7 +136,7 @@ export type Tab = HistoryRow["group"] | "all"
 
 /** The filters, as the old history figure had them. */
 export const TABS: { value: Tab; label: string; art: string; none: string }[] = [
-  { value: "all", label: "Everything", art: "📖", none: "Nothing has happened yet" },
+  { value: "all", label: "Everything", art: "📖", none: "Nothing here yet" },
   { value: "records", label: "Profile", art: "✏️", none: "No profile changes yet" },
   { value: "accounts", label: "Proven Wallets", art: "🤝", none: "No proven wallet changes yet" },
   { value: "links", label: "Shared Profile", art: "🧩", none: "No shared profile changes yet" },

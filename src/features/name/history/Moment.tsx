@@ -153,7 +153,7 @@ function Details({ a, ctx, hcaOwner, big }: { a: HistoryAction; ctx: MomentConte
         ))}
       </dl>
       <div>
-        <div className="t-small mb-1.5 px-1 font-semibold">Behind the scenes</div>
+        <div className="t-small mb-1.5 px-1 font-semibold">Onchain events</div>
         <EventList events={a.events} big={big} />
       </div>
     </div>
