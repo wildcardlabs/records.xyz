@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useLocation } from "react-router-dom"
 import { useConnection, useEnsName } from "wagmi"
 import { cn } from "cn"
-import { Art, Btn, Icon, Mascot } from "@/kit"
+import { Art, Btn, Icon, Mascot, MascotCircle } from "@/kit"
 import { sfx } from "@/game"
 import { useShell } from "./context"
 import { shortName } from "@/lib/format"
@@ -42,10 +42,7 @@ function Welcome({ hello, still }: { hello: string; still?: boolean }) {
   return (
     <>
       <p className="text-[clamp(16px,4.4vw,22px)] font-semibold tracking-[.02em] text-primary">records.xyz</p>
-      <div className="grid aspect-square w-[min(58vmin,300px)] place-items-center rounded-full bg-white shadow-[var(--shadow)]">
-        {/* centred in the circle, counting its ground shadow */}
-        <Mascot size="min(40vmin, 210px)" mood={still ? "idle" : "wave"} still={still} className="-translate-y-[2px]" />
-      </div>
+      <MascotCircle size="min(58vmin, 300px)" mood={still ? "idle" : "wave"} still={still} />
       <h1 className="text-[clamp(34px,9.5vmin,64px)] leading-[1.05] font-semibold">{hello}</h1>
       <p className="max-w-[20em] text-[clamp(16px,4.2vw,20px)] leading-snug text-soft">Your ENS names, made fun.</p>
     </>

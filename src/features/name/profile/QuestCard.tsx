@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { ChevronRight } from "lucide-react"
 import { cn } from "cn"
-import { Art } from "@/kit"
+import { Art, Mascot } from "@/kit"
 import type { Quest } from "../quests"
 
 /**
@@ -15,7 +15,8 @@ function QuestCard({ quests, stars, linkFor, skip, className }: { quests: Quest[
     <section className={cn("card relative overflow-hidden p-4 sm:p-5", className)}>
       <div className="pointer-events-none absolute -top-16 -right-14 size-44 rounded-full bg-butter/60" />
       <div className="relative flex items-center gap-3">
-        <Art e={all ? "🏆" : "🌟"} size={48} className="animate-floaty" />
+        {/* the mascot points at the quests still to do, and cheers once they are all done */}
+        <Mascot size={58} mood={all ? "happy" : "point"} className="-my-2 shrink-0" />
         <div className="min-w-0 flex-1">
           <h2 className="t-h3">{all ? "All Quests Done!" : "Name Quests"}</h2>
           <div className="t-small">

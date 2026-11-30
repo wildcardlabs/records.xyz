@@ -75,7 +75,7 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
   }
 
   if (!enabled) {
-    return <Empty art="🕰️" title="No history here yet" body="This network has no indexer to read the story from." />
+    return <Empty mood="think" title="No history here yet" body="This network has no indexer to read the story from." />
   }
 
   const first = actions[actions.length - 1]
@@ -115,12 +115,12 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
       {q.isLoading ? (
         <Loading />
       ) : isError && !actions.length ? (
-        <Empty art="🙈" title="Couldn't open the story" body="The history service didn't answer." action={<Btn tone="white" onClick={() => q.refetch()}>Try again</Btn>} />
+        <Empty mood="sad" title="Couldn't open the story" body="The history service didn't answer." action={<Btn tone="white" onClick={() => q.refetch()}>Try again</Btn>} />
       ) : filtered.length === 0 ? (
         streaming ? (
           <Loading short />
         ) : (
-          <Empty art={TABS.find((t) => t.value === tab)!.art} title={TABS.find((t) => t.value === (actions.length ? tab : "all"))!.none} />
+          <Empty mood="think" title={TABS.find((t) => t.value === (actions.length ? tab : "all"))!.none} />
         )
       ) : (
         <div className="relative mt-5">

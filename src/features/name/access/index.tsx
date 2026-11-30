@@ -75,7 +75,7 @@ export default function WhoCanEdit() {
       <Screen>
         <TopBar title="Who Can Edit" art="🔑" sub={m.name} back={`/${m.name}`} />
         <div className="col">
-          <Empty art="🔒" title="No keys to share here" body={`${m.name}'s resolver doesn't hand out keys. Only the owner${m.owner.data?.manager ? " or manager" : ""} can edit.`} action={<Btn to={`/${m.name}`}>Back to {m.name}</Btn>} />
+          <Empty mood="think" title="No keys to share here" body={`${m.name}'s resolver doesn't hand out keys. Only the owner${m.owner.data?.manager ? " or manager" : ""} can edit.`} action={<Btn to={`/${m.name}`}>Back to {m.name}</Btn>} />
         </div>
       </Screen>
     )
@@ -181,7 +181,7 @@ export default function WhoCanEdit() {
               ))}
               {sorted.length === 0 && newKeys.length === 0 ? (
                 <div className="card">
-                  <Empty art="🔑" title="No one holds a key yet" body={m.canAdmin ? "Give one to a wallet you trust." : undefined} />
+                  <Empty mood="think" title="No one holds a key yet" body={m.canAdmin ? "Give one to a wallet you trust." : undefined} />
                 </div>
               ) : null}
             </div>

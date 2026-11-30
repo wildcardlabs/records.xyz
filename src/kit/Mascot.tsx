@@ -1,12 +1,12 @@
 import { useId } from "react"
 import { cn } from "cn"
 
-export type MascotMood = "idle" | "wave" | "happy" | "sleep" | "think"
+export type MascotMood = "idle" | "wave" | "happy" | "sleep" | "think" | "sad" | "point"
 
 /**
  * The records.xyz mascot: a little name tag with a key ring, drawn as layered vector art with soft
  * 3D shading so it sits beside the Fluent 3D pictures. It breathes and blinks on its own; `mood`
- * makes it wave, hop for joy, doze or wonder. `label` writes on its belly (a name, "hi!"). Sizes
+ * makes it wave, hop for joy, doze, wonder, look sorry (errors) or point to the right (what's next). `label` writes on its belly (a name, "hi!"). Sizes
  * like an image: set `size` or a width.
  */
 function Mascot({ size = 160, mood = "idle", label, className, still }: { size?: number | string; mood?: MascotMood; label?: string; className?: string; still?: boolean }) {
@@ -77,8 +77,17 @@ function Mascot({ size = 160, mood = "idle", label, className, still }: { size?:
           <ellipse cx="36" cy="131" rx="3.5" ry="6" transform="rotate(28 36 131)" fill="#fff" opacity=".45" />
         </g>
         <g className="m-arm-r">
-          <ellipse cx="160" cy="138" rx="10" ry="17" transform="rotate(-28 160 138)" fill={u("limb")} />
-          <ellipse cx="163" cy="131" rx="3.5" ry="6" transform="rotate(-28 163 131)" fill="#fff" opacity=".45" />
+          {mood === "point" ? (
+            <>
+              <ellipse cx="164" cy="125" rx="10" ry="19" transform="rotate(-72 164 125)" fill={u("limb")} />
+              <ellipse cx="168" cy="120" rx="3.5" ry="7" transform="rotate(-72 168 120)" fill="#fff" opacity=".45" />
+            </>
+          ) : (
+            <>
+              <ellipse cx="160" cy="138" rx="10" ry="17" transform="rotate(-28 160 138)" fill={u("limb")} />
+              <ellipse cx="163" cy="131" rx="3.5" ry="6" transform="rotate(-28 163 131)" fill="#fff" opacity=".45" />
+            </>
+          )}
         </g>
 
         {/* the tag */}
@@ -110,7 +119,13 @@ function Mascot({ size = 160, mood = "idle", label, className, still }: { size?:
             <>
               <ellipse cx="82" cy="110" rx="9.5" ry="11.5" fill={u("eye")} />
               <ellipse cx="118" cy="110" rx="9.5" ry="11.5" fill={u("eye")} />
-              <g className="m-pupils">
+              {mood === "sad" ? (
+                <>
+                  <path d="M71 98q8-2 16-7" fill="none" stroke="#c97a00" strokeWidth="3.5" strokeLinecap="round" />
+                  <path d="M129 98q-8-2-16-7" fill="none" stroke="#c97a00" strokeWidth="3.5" strokeLinecap="round" />
+                </>
+              ) : null}
+              <g className="m-pupils" transform={mood === "point" ? "translate(3 0)" : undefined}>
                 <circle cx="85.5" cy="105" r="3.8" fill="#fff" />
                 <circle cx="121.5" cy="105" r="3.8" fill="#fff" />
                 <circle cx="79" cy="115" r="1.7" fill="#fff" opacity=".8" />
@@ -121,7 +136,9 @@ function Mascot({ size = 160, mood = "idle", label, className, still }: { size?:
         </g>
         <ellipse cx="67" cy="128" rx="9" ry="6" fill="#ff8fa3" opacity=".7" filter={u("softer")} />
         <ellipse cx="133" cy="128" rx="9" ry="6" fill="#ff8fa3" opacity=".7" filter={u("softer")} />
-        {mood === "think" ? (
+        {mood === "sad" ? (
+          <path d="M91 134q9-8 18 0" fill="none" stroke="#7a2b3a" strokeWidth="4" strokeLinecap="round" />
+        ) : mood === "think" ? (
           <path d="M93 132q4-4 8-1t8-2" fill="none" stroke="#7a2b3a" strokeWidth="4" strokeLinecap="round" />
         ) : mood === "sleep" ? (
           <ellipse cx="100" cy="131" rx="4" ry="3" fill="#7a2b3a" />

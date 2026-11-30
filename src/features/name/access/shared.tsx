@@ -51,7 +51,7 @@ export default function SharedProfile() {
       <Screen>
         <TopBar title="Shared Profile" art="🔗" sub={m.name} back={`/${m.name}`} />
         <div className="col">
-          <Empty art="🧩" title="Can't share here" body={`${m.name}'s resolver gives each name its own profile. Shared profiles need an ENSv2 resolver.`} action={<Btn to={`/${m.name}`}>Back to {m.name}</Btn>} />
+          <Empty mood="think" title="Can't share here" body={`${m.name}'s resolver gives each name its own profile. Shared profiles need an ENSv2 resolver.`} action={<Btn to={`/${m.name}`}>Back to {m.name}</Btn>} />
         </div>
       </Screen>
     )

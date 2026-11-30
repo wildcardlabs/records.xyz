@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect } from "react"
 import { getAddress, isAddress } from "viem"
 import { award } from "@/game"
 import NameLayout from "./name/NameLayout"
+import { Loading } from "@/kit"
 
 const AccountApp = lazy(() => import("./account"))
 
@@ -15,7 +16,7 @@ export default function NameRoute() {
   }, [isWallet])
   if (isWallet)
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<Loading />}>
         <AccountApp address={getAddress(name)} />
       </Suspense>
     )

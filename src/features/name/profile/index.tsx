@@ -114,7 +114,7 @@ export default function ProfileApp() {
             </div>
           ) : block ? (
             <>
-              <Empty art="🪄" title={BLOCK_TITLE[block.kind] ?? "Only the Owner Can Dress It Up"} className="!pb-6" />
+              <Empty mood="think" title={BLOCK_TITLE[block.kind] ?? "Only the Owner Can Dress It Up"} className="!pb-6" />
               <EditNote />
               <div className="mt-5 flex justify-center">
                 <Btn tone="white" to={`/${m.name}/profile`}>See the profile</Btn>
@@ -188,9 +188,9 @@ export default function ProfileApp() {
         ) : p ? (
           empty ? (
             canEdit ? null : mine ? (
-              <Empty art="🎨" title="A Blank Canvas" className="!pb-2" />
+              <Empty mood="wave" title="A Blank Canvas" className="!pb-2" />
             ) : (
-              <Empty art="🌱" title="Nothing Here Yet" body={m.data?.noResolver ? `${m.name} has no resolver, so it can't hold a profile yet.` : `${m.name} hasn't set up a profile.`} />
+              <Empty mood="think" title="Nothing Here Yet" body={m.data?.noResolver ? `${m.name} has no resolver, so it can't hold a profile yet.` : `${m.name} hasn't set up a profile.`} />
             )
           ) : (
             <>

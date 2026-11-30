@@ -1,5 +1,7 @@
 export { Art } from "./Art"
 export { Mascot } from "./Mascot"
+export { MascotCircle } from "./MascotCircle"
+export { Loading } from "./Loading"
 export { NameText } from "./NameText"
 export type { MascotMood } from "./Mascot"
 export { Icon, GLYPH } from "./Icon"

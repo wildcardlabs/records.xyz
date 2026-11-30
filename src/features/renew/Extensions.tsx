@@ -72,11 +72,11 @@ export function Extensions({ name, fresh }: { name: string; fresh: FreshExtensio
         </div>
       ) : q.isError && !rows.length ? (
         <div className="card">
-          <Empty art="🙈" title="Couldn't load the history" action={<button type="button" className="font-semibold text-primary" onClick={() => refetch()}>Try again</button>} className="!py-6" />
+          <Empty mood="sad" title="Couldn't load the history" action={<button type="button" className="font-semibold text-primary" onClick={() => refetch()}>Try again</button>} className="!py-6" />
         </div>
       ) : rows.length === 0 ? (
         <div className="card">
-          <Empty art="🌱" title="No extensions yet" className="!py-6" />
+          <Empty mood="think" title="No extensions yet" className="!py-6" />
         </div>
       ) : (
         <ol className="card relative overflow-hidden px-4 py-2">

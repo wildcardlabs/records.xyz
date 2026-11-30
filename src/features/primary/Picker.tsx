@@ -36,7 +36,7 @@ function Picker({ open, onOpenChange, names, loading, current, picked, onPick }:
           {[0, 1, 2].map((i) => <Skel key={i} className="h-16 !rounded-[20px]" />)}
         </div>
       ) : list.length === 0 ? (
-        <Empty art="🧐" title={q ? "None of your names match" : "No names in this wallet"} body={typed ? `Tap "Use it" to pick ${typed}.` : undefined} className="!py-6" />
+        <Empty mood="think" title={q ? "None of your names match" : "No names in this wallet"} body={typed ? `Tap "Use it" to pick ${typed}.` : undefined} className="!py-6" />
       ) : (
         <Rows className="mb-4 !shadow-none ring-2 ring-sand">
           {list.map((n) => (

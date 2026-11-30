@@ -1,7 +1,7 @@
 import { Suspense, lazy } from "react"
 import { BrowserRouter, Route, Routes } from "react-router-dom"
 import { AppShell } from "@/shell/AppShell"
-import { Screen, Skel } from "@/kit"
+import { Loading } from "@/kit"
 import Home from "@/features/home"
 import NameRoute from "@/features/NameRoute"
 import NameHub from "@/features/name/NameHub"
@@ -19,21 +19,6 @@ const HistoryApp = lazy(() => import("@/features/name/history"))
 const AccessApp = lazy(() => import("@/features/name/access"))
 const SharedApp = lazy(() => import("@/features/name/access/shared"))
 
-/** While a mini app's code arrives: the shape of a screen, shimmering. */
-function Loading() {
-  return (
-    <Screen enter="none">
-      <div className="col pt-4">
-        <div className="flex items-center gap-3">
-          <Skel className="!rounded-full" style={{ width: 52, height: 52 }} />
-          <Skel className="h-6 w-40" />
-        </div>
-        <Skel className="mt-6 h-40 !rounded-[28px]" />
-        <Skel className="mt-4 h-24 !rounded-[28px]" />
-      </div>
-    </Screen>
-  )
-}
 
 const L = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 

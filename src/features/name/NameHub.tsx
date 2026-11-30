@@ -1,6 +1,6 @@
 import { toast } from "sonner"
 import { useConnection } from "wagmi"
-import { Art, Avatar, Btn, Chip, Empty, Hero, Icon, NameText, Rail, Round, Screen, Shelf, Skel, Tile, TopBar } from "@/kit"
+import { Art, Avatar, Btn, Chip, Empty, Hero, Icon, Mascot, NameText, Rail, Round, Screen, Shelf, Skel, Tile, TopBar } from "@/kit"
 import { daysUntil, fmtDate, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
@@ -41,7 +41,7 @@ export default function NameHub() {
     : staged > 0
       ? { tone: "sun" as const, art: "📝", title: `${staged} ${staged === 1 ? "Change" : "Changes"} to Publish`, sub: "Review and publish them", to: `/${m.name}/${counts.records ? "profile" : counts.accounts ? "wallets" : counts.access ? "access" : "shared"}` }
       : nextQuest && ready
-        ? { tone: "primary" as const, art: nextQuest.art, title: nextQuest.title, sub: `Next quest · ${stars} of ${quests.length} stars`, to: nextQuest.to }
+        ? { tone: "primary" as const, art: nextQuest.art, title: nextQuest.title, sub: `Next quest · ${stars} of ${quests.length} stars`, to: nextQuest.to, quest: true }
         : address && (mine || isMyAddress) && m.canAddAccount && !walletOnRecord && !m.record.isLoading
           ? { tone: "mint" as const, art: "🤝", title: "Prove Your Wallet", sub: `Sign to show it belongs to ${m.name}`, to: `/${m.name}/wallets` }
           : null
@@ -54,7 +54,7 @@ export default function NameHub() {
         <TopBar title={m.name} back="/" />
         <div className="col">
           <Empty
-            art="🎁"
+            mood="wave"
             title={`Nobody owns ${m.name} yet`}
             body={eth2ld ? "It's up for grabs. Register it in the ENS app, then come back to dress it up." : "Its parent name hasn't created it."}
             action={eth2ld ? <Btn href={`https://app.ens.domains/${m.name}/register`}>Register in the ENS app</Btn> : <Btn tone="white" to={`/${m.name.split(".").slice(1).join(".")}`}>Open {m.name.split(".").slice(1).join(".")}</Btn>}
@@ -122,7 +122,18 @@ export default function NameHub() {
           </div>
         ) : null}
 
-        {hero ? <Hero className="mt-5" tone={hero.tone} art={hero.art} title={hero.title} sub={hero.sub} to={hero.to} /> : null}
+        {hero ? (
+          <Hero
+            className="mt-5"
+            tone={hero.tone}
+            art={hero.art}
+            // the next quest: the mascot points at it
+            visual={"quest" in hero ? <Mascot size="clamp(64px, 18vw, 92px)" mood="point" className="shrink-0" /> : undefined}
+            title={hero.title}
+            sub={hero.sub}
+            to={hero.to}
+          />
+        ) : null}
 
         {ready ? (
           <Shelf title={mine ? "Your Quests" : "Name Power"} art="🏆" action={<span className="flex items-center gap-0.5">{/* a score, so the earned stars fill from the left */}

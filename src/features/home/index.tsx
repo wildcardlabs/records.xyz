@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
-import { Art, Avatar, Btn, Hero, Icon, Mascot, NameText, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
+import { Art, Avatar, Btn, Hero, Icon, MascotCircle, NameText, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
 import { STICKERS, sfx, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
@@ -35,9 +35,13 @@ export default function Home() {
       <div className="topbar">
         <div className="col topbar-in">
           <button type="button" onClick={openWallet} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label="wallet">
-            <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-white shadow-[var(--shadow)]">
-              {isConnected && address ? <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={52} /> : <Mascot size={46} mood="wave" className="translate-y-[3px]" />}
-            </span>
+            {isConnected && address ? (
+              <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-white shadow-[var(--shadow)]">
+                <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={52} />
+              </span>
+            ) : (
+              <MascotCircle size={60} mood="wave" />
+            )}
             <span className="min-w-0">
               <span className="t-hello block truncate">Hi, {primary.data ? shortName(primary.data, 18) : "friend"}!</span>
               <span className="t-body block">What shall we do?</span>

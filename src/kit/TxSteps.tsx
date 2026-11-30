@@ -2,13 +2,14 @@ import * as React from "react"
 import { cn } from "cn"
 import { Art } from "./Art"
 import { Addr } from "./Addr"
+import { Mascot, type MascotMood } from "./Mascot"
 
 export type TxPhase = "idle" | "approve" | "sign" | "mining" | "done" | "failed"
 
 const STEPS: { key: TxPhase; art: string; label: string }[] = [
-  { key: "sign", art: "✍️", label: "sign in your wallet" },
-  { key: "mining", art: "⏳", label: "writing onchain" },
-  { key: "done", art: "🎉", label: "done" },
+  { key: "sign", art: "✍️", label: "Sign in your wallet" },
+  { key: "mining", art: "⏳", label: "Writing onchain" },
+  { key: "done", art: "🎉", label: "Done" },
 ]
 const order = (p: TxPhase) => (p === "approve" ? 0 : STEPS.findIndex((s) => s.key === p))
 
@@ -18,8 +19,13 @@ const order = (p: TxPhase) => (p === "approve" ? 0 : STEPS.findIndex((s) => s.ke
  */
 function TxSteps({ phase, hash, explorer, error, approveLabel, className }: { phase: TxPhase; hash?: string; explorer?: string; error?: React.ReactNode; approveLabel?: string; className?: string }) {
   const at = order(phase)
+  // the mascot keeps you company: wondering while you sign, waiting while it's written, cheering when it lands
+  const mood: MascotMood = phase === "done" ? "happy" : phase === "failed" ? "sad" : phase === "mining" ? "idle" : phase === "idle" ? "idle" : "think"
   return (
     <div className={cn("rounded-[24px] bg-paper p-4", className)}>
+      <div className="mb-2 flex justify-center">
+        <Mascot size={72} mood={mood} />
+      </div>
       <ol className="grid grid-cols-3 gap-2">
         {STEPS.map((s, i) => {
           const on = phase !== "failed" && phase !== "idle" && i <= at
@@ -30,7 +36,7 @@ function TxSteps({ phase, hash, explorer, error, approveLabel, className }: { ph
                 <Art e={s.art} size={30} className={cn("transition-[filter] duration-300", !on && "grayscale opacity-40")} />
               </span>
               <span className={cn("text-[13px] font-semibold leading-tight", on ? "text-ink" : "text-faint")}>
-                {i === 0 && phase === "approve" ? approveLabel ?? "approve in your wallet" : s.label}
+                {i === 0 && phase === "approve" ? approveLabel ?? "Approve in your wallet" : s.label}
               </span>
             </li>
           )
@@ -38,7 +44,7 @@ function TxSteps({ phase, hash, explorer, error, approveLabel, className }: { ph
       </ol>
       {hash ? (
         <div className="mt-3 flex items-center justify-center gap-1 text-[14px] text-soft">
-          transaction <Addr value={hash} kind="tx" explorer={explorer} chars={6} />
+          Transaction <Addr value={hash} kind="tx" explorer={explorer} chars={6} />
         </div>
       ) : null}
       {phase === "failed" && error ? <div className="mt-3 text-center text-[14px] font-medium text-err">{error}</div> : null}

@@ -50,7 +50,7 @@ export function YourNames({ open, onOpenChange, current, onPick }: { open: boole
           {[0, 1, 2].map((i) => <Skel key={i} className="h-16 !rounded-[20px]" />)}
         </div>
       ) : shown.length === 0 ? (
-        <Empty art={all.length ? "🧐" : "🗂️"} title={all.length ? "Nothing matches" : "No .eth names here yet"} className="!py-6" />
+        <Empty mood="think" title={all.length ? "Nothing matches" : "No .eth names here yet"} className="!py-6" />
       ) : (
         <ul className="grid gap-2 pb-4">
           {shown.slice(0, shownCount).map((n) => {

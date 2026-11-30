@@ -73,14 +73,14 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
     )
   }
   if (error) {
-    return <Empty art="🙈" title="Couldn't find the names" body="The name service didn't answer." action={<Btn tone="white" onClick={onRetry}>Try again</Btn>} />
+    return <Empty mood="sad" title="Couldn't find the names" body="The name service didn't answer." action={<Btn tone="white" onClick={onRetry}>Try again</Btn>} />
   }
   if (names.length === 0) {
     return (
       <>
         {!indexed ? <NoIndex className="mt-4" /> : null}
         <Empty
-          art="🌱"
+          mood="think"
           title={yours ? "No names yet" : "No names here"}
           body={yours ? "Names you own or manage will grow here." : "This wallet doesn't own or manage any names."}
           action={yours ? <Btn onClick={openSearch}>Look up a name</Btn> : undefined}
@@ -117,7 +117,7 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
       ) : null}
 
       {found.length === 0 ? (
-        <Empty art="🔍" title={`No "${q.trim()}" here`} action={<Btn tone="white" onClick={() => find("")}>Show all</Btn>} />
+        <Empty mood="think" title={`No "${q.trim()}" here`} action={<Btn tone="white" onClick={() => find("")}>Show all</Btn>} />
       ) : (
         <>
           <ul className="rows stagger mt-4">

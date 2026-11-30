@@ -424,6 +424,8 @@
 .mascot.m-sleep .m-eyes, .mascot.m-happy .m-eyes { animation: none; }
 .mascot.m-sleep .m-z { animation: m-z 2.4s ease-in-out infinite; }
 .mascot.m-think .m-pupils { animation: m-look 3s ease-in-out infinite; }
+.mascot.m-point .m-arm-r { animation: m-poke 1.2s ease-in-out infinite; }
+.mascot.m-sad .m-body { animation-duration: 4.2s; }
 .mascot.m-still * { animation: none !important; }
 @keyframes m-breathe { 50% { transform: scale(1.025, 0.975); } }
 @keyframes m-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
@@ -433,4 +435,5 @@
 @keyframes m-flap-l { to { transform: rotate(24deg); } }
 @keyframes m-flap-r { to { transform: rotate(-24deg); } }
 @keyframes m-z { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(10px, -22px); opacity: 0; } }
+@keyframes m-poke { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
 @keyframes m-look { 0%, 100% { transform: translateX(0); } 30%, 45% { transform: translateX(-2.5px); } 65%, 80% { transform: translateX(2.5px); } }
