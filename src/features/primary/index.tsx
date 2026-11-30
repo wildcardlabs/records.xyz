@@ -1,13 +1,220 @@
-import { Empty, Screen, TopBar } from "@/kit"
+import { useMemo, useState } from "react"
+import { useSearchParams } from "react-router-dom"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import type { Address } from "viem"
+import { useConnection } from "wagmi"
+import { cn } from "cn"
+import { Art, Avatar, Btn, Chip, Note, Rail, Rows, Screen, Skel, Tile, TopBar } from "@/kit"
+import { award } from "@/game"
+import { useShell } from "@/shell/context"
+import { primaryQueryKey, usePrimaryNames } from "@/hooks/usePrimaryNames"
+import { useMyNames } from "@/hooks/useMyNames"
+import { sameAddr } from "@/lib/format"
+import type { PrimaryTarget } from "@/lib/ens/primary"
+import { Step } from "./bits"
+import { Mission } from "./Mission"
+import { Picker } from "./Picker"
+import { Sky } from "./Sky"
+import { DEFAULT_TARGET, PLANETS, TARGETS, cleanName, fetchPointsTo, listJoin, look, targetKey, withLanded } from "./sky"
 
-/** Placeholder: this mini app is being built. */
-export default function Placeholder() {
+/**
+ * Primary Name: what every chain calls the connected wallet, then a quest to pick a star name
+ * (from ?name= or the wallet's names) and light up the chains with it, one signature each, or
+ * everywhere at once through the default reverse registrar.
+ */
+export default function PrimaryApp() {
+  const { address, isConnected } = useConnection()
+  const [params, setParams] = useSearchParams()
+  const raw = params.get("name")
+  const name = cleanName(raw)
+  const setName = (n: string) => setParams({ name: n }, { replace: true })
   return (
     <Screen>
-      <TopBar title="Primary name" art="⭐" />
-      <div className="col">
-        <Empty art="⭐" title="Coming soon" />
-      </div>
+      <TopBar title="Primary Name" art="⭐" sub="The name apps show for your wallet" />
+      <div className="col">{isConnected && address ? <Connected key={address} address={address} name={name} raw={raw} setName={setName} /> : <Disconnected name={name} />}</div>
     </Screen>
+  )
+}
+
+function Connected({ address, name, raw, setName }: { address: Address; name: string | null; raw: string | null; setName: (n: string) => void }) {
+  const qc = useQueryClient()
+  const primary = usePrimaryNames(address, 1)
+  const mine = useMyNames(address)
+  const [landed, setLanded] = useState<Record<string, string>>({})
+  const rows = useMemo(() => (primary.data ? withLanded(primary.data, landed) : undefined), [primary.data, landed])
+  const fwd = useQuery({ queryKey: ["primary-points-to", name], queryFn: () => fetchPointsTo(name!), enabled: !!name, staleTime: 60_000, retry: 1 })
+  const [picker, setPicker] = useState(false)
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const [signing, setSigning] = useState<string | null>(null)
+
+  const homeName = primary.data?.find((r) => r.target.kind === "home")?.name ?? null
+  const myNames = useMemo(() => {
+    const list = [...new Set((mine.data?.names ?? []).filter((n) => n.chainId === 1).map((n) => n.name))]
+    return homeName && list.includes(homeName) ? [homeName, ...list.filter((n) => n !== homeName)] : list
+  }, [mine.data, homeName])
+
+  const back = (t: PrimaryTarget): boolean | undefined => (fwd.data ? sameAddr(fwd.data[targetKey(t)], address) : undefined)
+  const rowFor = (t: PrimaryTarget) => rows?.find((r) => targetKey(r.target) === targetKey(t))
+  const allSet = !!name && !!rows && rows.every((r) => r.name === name && back(r.target) !== false)
+
+  const landedOn = (key: string) => (n: string) => {
+    setLanded((p) => ({ ...p, [key]: n }))
+    award("primary")
+    void qc.invalidateQueries({ queryKey: primaryQueryKey(1, address) })
+    void qc.invalidateQueries({ queryKey: ["ensName"] })
+    void qc.invalidateQueries({ queryKey: ["my-names", address.toLowerCase()] })
+  }
+  const missionProps = (t: PrimaryTarget) => {
+    const key = targetKey(t)
+    return {
+      target: t,
+      row: rowFor(t),
+      rows,
+      name: name!,
+      address,
+      pointsBack: back(t),
+      pointsTo: fwd.data?.[key],
+      open: openKey === key,
+      onOpen: () => setOpenKey(key),
+      onClose: () => setOpenKey(null),
+      blocked: signing !== null && signing !== key,
+      onSigning: (on: boolean) => setSigning(on ? key : null),
+      onLanded: landedOn(key),
+    }
+  }
+
+  return (
+    <>
+      <Sky address={address} rows={rows} name={name} back={back} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name ? setOpenKey(key) : setPicker(true))} />
+
+      <Step n={1} done={!!name} title="Pick Your Star Name" art="⭐">
+        {name ? (
+          <div className="card flex items-center gap-4 p-4 animate-popin">
+            <span className="relative shrink-0">
+              <Avatar name={name} size={64} ring />
+              <Art e="⭐" size={30} className="absolute -top-2 -right-2 animate-popin drop-shadow-[0_3px_3px_rgba(42,37,80,.2)]" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="t-h2 break-all">{name}</div>
+              <div className="mt-1.5 flex flex-wrap gap-1.5 [&_.chip]:whitespace-normal">
+                <PointsChip loading={fwd.isLoading} error={fwd.isError} back={back} />
+              </div>
+            </div>
+            <Btn size="sm" tone="white" className="self-start" onClick={() => setPicker(true)}>Change</Btn>
+          </div>
+        ) : (
+          <>
+            {raw ? (
+              <Note tone="err" className="mb-3" title={`“${raw}” isn't a name`}>Pick one of yours, or type a full name like alice.eth.</Note>
+            ) : null}
+            {mine.isLoading ? (
+              <Rail>
+                {[0, 1, 2].map((i) => <Skel key={i} className="aspect-[1/1.12] !rounded-[24px]" />)}
+              </Rail>
+            ) : (
+              <Rail>
+                {/* two full rows: 5 names + the picker on phones (3 across), 7 + the picker on wider screens (4 across) */}
+                {myNames.slice(0, 7).map((n, i) => (
+                  <NameTile key={n} name={n} now={n === homeName} tint={TINT_CYCLE[i % TINT_CYCLE.length]} onClick={() => setName(n)} className={i >= 5 ? "max-sm:hidden" : undefined} />
+                ))}
+                <Tile art={myNames.length > 5 ? "🗂️" : "✏️"} title={myNames.length > 5 ? `All ${myNames.length}` : "Type a Name"} sub={myNames.length > 5 ? "or type one" : undefined} tint="sand" onClick={() => setPicker(true)} />
+              </Rail>
+            )}
+          </>
+        )}
+      </Step>
+
+      <Step n={2} done={allSet} title="Light Up Your Planets" art="🚀">
+        {!name ? (
+          <div className="flex flex-col items-center rounded-[28px] border-[3px] border-dashed border-sand px-6 py-8 text-center">
+            <Art e="🪐" size={64} className="opacity-50 grayscale" />
+            <p className="t-h3 mt-3 text-soft">Pick a name first</p>
+          </div>
+        ) : (
+          <div className="grid gap-3">
+            <PointsNote name={name} mine={myNames.includes(name)} error={fwd.isError} onRetry={() => fwd.refetch()} back={back} />
+            <Mission {...missionProps(DEFAULT_TARGET)} />
+            <Rows className="stagger">
+              {PLANETS.map((t) => (
+                <Mission key={targetKey(t)} {...missionProps(t)} />
+              ))}
+            </Rows>
+            <p className="t-small px-2 text-center">Each one is its own transaction on that chain. Chains with their own name keep it.</p>
+          </div>
+        )}
+      </Step>
+
+      <Picker open={picker} onOpenChange={setPicker} names={myNames} loading={mine.isLoading} current={homeName} picked={name} onPick={setName} />
+    </>
+  )
+}
+
+const TINT_CYCLE = ["butter", "mint", "rose", "ice", "peach"] as const
+
+function NameTile({ name, now, tint, onClick, className }: { name: string; now: boolean; tint: (typeof TINT_CYCLE)[number]; onClick: () => void; className?: string }) {
+  return (
+    <button type="button" onClick={onClick} className={cn("tile", className)} style={{ "--c": `var(--${tint})` } as React.CSSProperties}>
+      {now ? <span className="tile-badge !bg-white"><Art e="⭐" size="70%" /></span> : null}
+      <Avatar name={name} size={64} ring className="!size-[46cqw]" />
+      {/* long names break after a dot, not mid-label */}
+      <span className="tile-title">{name.split(".").map((part, i, all) => (i < all.length - 1 ? <span key={i}>{part}.<wbr /></span> : part))}</span>
+      {now ? <span className="tile-sub">Primary now</span> : null}
+    </button>
+  )
+}
+
+/** Where the picked name points, in one chip. */
+function PointsChip({ loading, error, back }: { loading: boolean; error: boolean; back: (t: PrimaryTarget) => boolean | undefined }) {
+  if (loading) return <Chip><Art e="🧭" size={15} /> Checking where it points…</Chip>
+  if (error) return <Chip tone="err">Couldn't check where it points</Chip>
+  const ok = TARGETS.filter((t) => back(t))
+  if (ok.length === TARGETS.length) return <Chip tone="ok"><Art e="✅" size={15} /> Points to you everywhere</Chip>
+  if (ok.length === 0) return <Chip tone="err"><Art e="⚠️" size={15} /> Doesn't point to you</Chip>
+  return <Chip tone="wait"><Art e="🧭" size={15} /> Points to you on {listJoin(ok.map((t) => (t.kind === "default" ? "other chains" : look(t).title)))}</Chip>
+}
+
+/** The warning when the name doesn't point back everywhere: apps only show a name that does. */
+function PointsNote({ name, mine, error, onRetry, back }: { name: string; mine: boolean; error: boolean; onRetry: () => void; back: (t: PrimaryTarget) => boolean | undefined }) {
+  if (error) return <Note tone="info" art="🔭" title={`Couldn't check where ${name} points`} action={<Btn size="sm" tone="white" onClick={onRetry}>Try again</Btn>} />
+  const home = TARGETS.find((t) => t.kind === "home")!
+  const fails = TARGETS.filter((t) => back(t) === false)
+  if (!fails.length) return null
+  // only someone who manages the name can change where it points: send them to its profile, tell everyone else who can
+  const fix = mine ? <Btn size="sm" tone="white" to={`/${name}/profile`}>Edit its addresses</Btn> : undefined
+  if (back(home) === false) {
+    return (
+      <Note tone="err" title={`${name} doesn't point to your wallet`} action={fix}>
+        Apps only show a primary name that points back. {mine ? "Add your wallet to it first." : "Its owner can add your wallet to it."}
+      </Note>
+    )
+  }
+  const where = listJoin([...fails.filter((t) => t.kind !== "default").map((t) => look(t).title), ...(fails.some((t) => t.kind === "default") ? ["other chains"] : [])])
+  return (
+    <Note tone="wait" art="🧭" title="It points to you on Ethereum only" action={fix}>
+      On {where} it doesn't yet, so apps there won't show it.{mine ? "" : " Its owner can add your wallet there."}
+    </Note>
+  )
+}
+
+function Disconnected({ name }: { name: string | null }) {
+  const { openWallet } = useShell()
+  return (
+    <>
+      <section className="card relative mt-1 flex flex-col items-center overflow-hidden px-6 pt-8 pb-7 text-center">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, var(--butter), transparent)" }} />
+        <Art e="⭐" size={112} className="relative animate-floaty drop-shadow-[0_10px_10px_rgba(42,37,80,.15)]" />
+        <h2 className="t-title relative mt-3">Pick Your Star Name</h2>
+        <p className="t-body relative mt-2 max-w-[34ch]">{name ? `Connect the wallet ${name} points to, and make it the name apps show.` : "Apps show your primary name instead of 0x…"}</p>
+        <div className="relative mt-5 flex flex-wrap items-center justify-center gap-2">
+          <span className="pill mono text-soft">0x8f3c…21ab</span>
+          <span className="text-[22px] font-bold text-primary">→</span>
+          <span className={cn("pill animate-popin [animation-delay:.3s]")}><Art e="⭐" size={18} /> {name ?? "you.eth"}</span>
+        </div>
+        <Btn size="lg" className="relative mt-7" onClick={openWallet}>Connect a wallet</Btn>
+      </section>
+      <Note tone="info" art="🪐" className="mt-4" title="One name, many chains">
+        Set it once for every chain, or chain by chain. The name must point back to your wallet.
+      </Note>
+    </>
   )
 }
