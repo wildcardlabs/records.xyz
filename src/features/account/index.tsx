@@ -2,7 +2,7 @@ import { Link, useSearchParams } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
 import type { Address } from "viem"
 import { ChevronRight } from "lucide-react"
-import { Addr, Art, Avatar, Btn, Chip, Icon, Screen, Segmented, Skel, TopBar } from "@/kit"
+import { Addr, Art, Avatar, Btn, Chip, Icon, Screen, Segmented, Skel, TopBar, Mascot } from "@/kit"
 import { STICKERS, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
@@ -149,8 +149,8 @@ function ConnectFirst({ onConnect }: { onConnect: () => void }) {
           <span aria-hidden className="absolute -top-16 -left-14 -z-10 size-48 rounded-full bg-butter" />
           <span aria-hidden className="absolute -right-12 top-16 -z-10 size-32 rounded-full bg-lilac" />
           <span aria-hidden className="absolute -right-10 -bottom-20 -z-10 size-40 rounded-full bg-mint" />
-          <Art e="👛" size="clamp(96px, 28vw, 128px)" className="animate-floaty" />
-          <h1 className="t-title mt-4">Connect Your Wallet</h1>
+          <Mascot size="clamp(110px, 32vw, 150px)" mood="wave" />
+          <h1 className="t-title mt-3">Connect Your Wallet</h1>
           <p className="t-body mt-2 max-w-[30ch] !text-[17px]">See your names, your story and your stickers.</p>
           <Btn size="lg" className="mt-6" onClick={onConnect}>
             <Icon name="wallet" className="text-[26px]" /> Connect

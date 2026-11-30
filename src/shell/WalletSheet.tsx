@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom"
 import { useConnect, useConnection, useDisconnect, useEnsAvatar, useEnsName } from "wagmi"
 import { toast } from "sonner"
-import { Addr, Art, Avatar, Btn, Row, Rows, Sheet } from "@/kit"
+import { Addr, Art, Avatar, Btn, Mascot, Row, Rows, Sheet } from "@/kit"
 
 /** Connect a wallet (big rows, one per wallet found) or, when connected, who you are and the way out. */
 function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -41,7 +41,7 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
     <Sheet open={open} onOpenChange={onOpenChange} title="Connect a Wallet" art="👛" sub="To edit your names, prove wallets and extend them">
       {visible.length === 0 ? (
         <div className="rounded-[22px] bg-paper p-5 text-center">
-          <Art e="🧐" size={56} />
+          <Mascot size={96} mood="think" className="mx-auto" />
           <p className="t-h3 mt-2">No wallet found in this browser</p>
           <p className="t-small mt-1">Install a wallet extension, or open this page in your wallet app's browser.</p>
         </div>
@@ -69,7 +69,7 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
           ))}
         </Rows>
       )}
-      <p className="t-small mt-4 px-1 pb-2">records.xyz never moves funds. It only asks your wallet to sign or send what you see.</p>
+      <p className="t-small mt-4 px-1 pb-2">records.xyz can't move anything on its own. Your wallet asks you first, every time.</p>
     </Sheet>
   )
 }
