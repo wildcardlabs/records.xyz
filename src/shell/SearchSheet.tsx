@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useConnection } from "wagmi"
 import { Search, X } from "lucide-react"
-import { Art, Avatar, Btn, Row, Rows, Sheet } from "@/kit"
+import { Art, Avatar, Btn, Row, Rows, Sheet, EnsMark } from "@/kit"
 import { useMyNames } from "@/hooks/useMyNames"
 import { matchNames } from "@/lib/ens/names"
 import { recentNames } from "@/lib/recent"
@@ -34,7 +34,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} tall title="Look Up a Name" art="🔍" sub="Any ENS name, or a wallet address">
+    <Sheet open={open} onOpenChange={onOpenChange} tall title={<>Look Up an <EnsMark className="mx-[0.06em]" /> ENS Name</>} art="🔍" sub="Any ENS name, or a wallet address">
       <form
         onSubmit={(e) => {
           e.preventDefault()
