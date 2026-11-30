@@ -2,7 +2,7 @@ import { useState } from "react"
 import { Avatar, Btn, Chip, Empty, Row, Rows, Sheet, Skel } from "@/kit"
 import { cleanName } from "./sky"
 
-/** Choose the star name: type any name, or tap one of the wallet's own. */
+/** Choose the name: type any name, or tap one of the wallet's own. */
 function Picker({ open, onOpenChange, names, loading, current, picked, onPick }: { open: boolean; onOpenChange: (o: boolean) => void; names: string[]; loading: boolean; current: string | null; picked: string | null; onPick: (name: string) => void }) {
   const [text, setText] = useState("")
   const q = text.trim().toLowerCase()
@@ -14,7 +14,7 @@ function Picker({ open, onOpenChange, names, loading, current, picked, onPick }:
     onOpenChange(false)
   }
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} tall title="Pick Your Star Name" art="⭐" sub="One of your names, or any name that points to your wallet.">
+    <Sheet open={open} onOpenChange={onOpenChange} tall title="Choose the Name" art="🏷️" sub="One of your names, or any name that points to your wallet.">
       <form
         className="flex items-start gap-2"
         onSubmit={(e) => {

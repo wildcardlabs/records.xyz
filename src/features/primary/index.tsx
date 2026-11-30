@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import type { Address } from "viem"
 import { useConnection } from "wagmi"
 import { cn } from "cn"
-import { Art, Avatar, Btn, Chip, Note, Rail, Rows, Screen, Skel, Tile, TopBar } from "@/kit"
+import { Art, Avatar, Btn, Chip, Note, Rail, Screen, Skel, Tile, TopBar } from "@/kit"
 import { award } from "@/game"
 import { useShell } from "@/shell/context"
 import { primaryQueryKey, usePrimaryNames } from "@/hooks/usePrimaryNames"
@@ -14,13 +14,12 @@ import type { PrimaryTarget } from "@/lib/ens/primary"
 import { Step } from "./bits"
 import { Mission } from "./Mission"
 import { Picker } from "./Picker"
-import { Sky } from "./Sky"
+import { Overview } from "./Overview"
 import { DEFAULT_TARGET, PLANETS, TARGETS, cleanName, fetchPointsTo, listJoin, look, targetKey, withLanded } from "./sky"
 
 /**
- * Primary Name: what every chain calls the connected wallet, then a quest to pick a star name
- * (from ?name= or the wallet's names) and light up the chains with it, one signature each, or
- * everywhere at once through the default reverse registrar.
+ * Primary Name: what each chain's apps call the connected wallet, then choose a name (from ?name=,
+ * else the current primary) and set it chain by chain, or as the default for every other chain.
  */
 export default function PrimaryApp() {
   const { address, isConnected } = useConnection()
@@ -36,9 +35,12 @@ export default function PrimaryApp() {
   )
 }
 
-function Connected({ address, name, raw, setName }: { address: Address; name: string | null; raw: string | null; setName: (n: string) => void }) {
+function Connected({ address, name: asked, raw, setName }: { address: Address; name: string | null; raw: string | null; setName: (n: string) => void }) {
   const qc = useQueryClient()
   const primary = usePrimaryNames(address, 1)
+  const homeName = primary.data?.find((r) => r.target.kind === "home")?.name ?? null
+  // nothing asked for: start from the name Ethereum shows now, so the steps below are ready
+  const name = asked ?? (raw ? null : homeName)
   const mine = useMyNames(address)
   const [landed, setLanded] = useState<Record<string, string>>({})
   const rows = useMemo(() => (primary.data ? withLanded(primary.data, landed) : undefined), [primary.data, landed])
@@ -47,7 +49,6 @@ function Connected({ address, name, raw, setName }: { address: Address; name: st
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [signing, setSigning] = useState<string | null>(null)
 
-  const homeName = primary.data?.find((r) => r.target.kind === "home")?.name ?? null
   const myNames = useMemo(() => {
     const list = [...new Set((mine.data?.names ?? []).filter((n) => n.chainId === 1).map((n) => n.name))]
     return homeName && list.includes(homeName) ? [homeName, ...list.filter((n) => n !== homeName)] : list
@@ -85,9 +86,9 @@ function Connected({ address, name, raw, setName }: { address: Address; name: st
 
   return (
     <>
-      <Sky address={address} rows={rows} name={name} back={back} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name ? setOpenKey(key) : setPicker(true))} />
+      <Overview address={address} rows={rows} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} avatarName={homeName} onTap={(key) => (name ? setOpenKey(key) : setPicker(true))} />
 
-      <Step n={1} done={!!name} title="Pick Your Star Name" art="⭐">
+      <Step n={1} done={!!name} title="Choose the Name" art="🏷️">
         {name ? (
           <div className="card flex items-center gap-4 p-4 animate-popin">
             <span className="relative shrink-0">
@@ -124,22 +125,21 @@ function Connected({ address, name, raw, setName }: { address: Address; name: st
         )}
       </Step>
 
-      <Step n={2} done={allSet} title="Light Up Your Planets" art="🚀">
+      <Step n={2} done={allSet} title="Set It" art="✍️">
         {!name ? (
           <div className="flex flex-col items-center rounded-[28px] border-[3px] border-dashed border-sand px-6 py-8 text-center">
-            <Art e="🪐" size={64} className="opacity-50 grayscale" />
-            <p className="t-h3 mt-3 text-soft">Pick a name first</p>
+            <Art e="🏷️" size={56} className="opacity-50 grayscale" />
+            <p className="t-h3 mt-3 text-soft">Choose a name first</p>
           </div>
         ) : (
           <div className="grid gap-3">
             <PointsNote name={name} mine={myNames.includes(name)} error={fwd.isError} onRetry={() => fwd.refetch()} back={back} />
             <Mission {...missionProps(DEFAULT_TARGET)} />
-            <Rows className="stagger">
-              {PLANETS.map((t) => (
-                <Mission key={targetKey(t)} {...missionProps(t)} />
-              ))}
-            </Rows>
-            <p className="t-small px-2 text-center">Each one is its own transaction on that chain. Chains with their own name keep it.</p>
+            {/* each chain's own setting: tap its row in the list at the top (their sheets live here) */}
+            {PLANETS.map((t) => (
+              <Mission key={targetKey(t)} {...missionProps(t)} sheetOnly />
+            ))}
+            <p className="t-small px-2 text-center">To set it on one chain only, tap that chain in the list at the top. A chain with its own setting ignores the default.</p>
           </div>
         )}
       </Step>
@@ -203,7 +203,7 @@ function Disconnected({ name }: { name: string | null }) {
       <section className="card relative mt-1 flex flex-col items-center overflow-hidden px-6 pt-8 pb-7 text-center">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, var(--butter), transparent)" }} />
         <Art e="⭐" size={112} className="relative animate-floaty drop-shadow-[0_10px_10px_rgba(42,37,80,.15)]" />
-        <h2 className="t-title relative mt-3">Pick Your Star Name</h2>
+        <h2 className="t-title relative mt-3">Choose Your Primary Name</h2>
         <p className="t-body relative mt-2 max-w-[34ch]">{name ? `Connect the wallet ${name} points to, and make it the name apps show.` : "Apps show your primary name instead of 0x…"}</p>
         <div className="relative mt-5 flex flex-wrap items-center justify-center gap-2">
           <span className="pill mono text-soft">0x8f3c…21ab</span>
@@ -212,7 +212,7 @@ function Disconnected({ name }: { name: string | null }) {
         </div>
         <Btn size="lg" className="relative mt-7" onClick={openWallet}>Connect a wallet</Btn>
       </section>
-      <Note tone="info" art="🪐" className="mt-4" title="One name, many chains">
+      <Note tone="info" art="🌐" className="mt-4" title="One name, many chains">
         Set it once for every chain, or chain by chain. The name must point back to your wallet.
       </Note>
     </>

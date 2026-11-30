@@ -7,7 +7,7 @@ import { cheer } from "@/game"
 import { type PrimaryRow, type PrimaryTarget, reverseRegistrarAbi } from "@/lib/ens/primary"
 import { asChainId } from "@/lib/wagmi"
 import { shortAddr } from "@/lib/format"
-import { Planet, Sun } from "./bits"
+import { ChainMark } from "./ChainMark"
 import { listJoin, look } from "./sky"
 import { useTx } from "./tx"
 
@@ -28,13 +28,15 @@ type Props = {
   blocked: boolean
   onSigning: (on: boolean) => void
   onLanded: (name: string) => void
+  /** render only the sheet: the chain's row is drawn elsewhere (the overview) */
+  sheetOnly?: boolean
 }
 
 /**
- * Setting the name on one target: its trigger on the screen (the big "everywhere" card for the sun,
- * a row for each planet) and the sheet that shows exactly what gets written, signs and celebrates.
+ * Setting the name on one target: its trigger on the screen (the big card for the default, a row for
+ * each chain) and the sheet that shows exactly what gets written, signs and celebrates.
  */
-function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open, onOpen, onClose, blocked, onSigning, onLanded }: Props) {
+function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open, onOpen, onClose, blocked, onSigning, onLanded, sheetOnly }: Props) {
   const l = look(target)
   const sun = target.kind === "default"
   const { chainId: walletChainId } = useConnection()
@@ -67,7 +69,7 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
     // set but not pointing back: apps there won't show it, so it isn't a success
     : (isSet || done || borrowed) && pointsBack === false ? <Chip tone="wait"><Art e="⚠️" size={15} /> Not shown</Chip>
     : isSet || done ? <Chip tone="ok"><Art e="✅" size={15} /> Set</Chip>
-    : borrowed ? <Chip tone="ok"><Art e="☀️" size={15} /> Set</Chip>
+    : borrowed ? <Chip tone="ok"><Art e="✅" size={15} /> Via default</Chip>
     : null
 
   const shining = (isSet || done) && pointsBack !== false
@@ -75,20 +77,19 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
   const trigger = sun ? (
     <Hero
       tone={shining ? "mint" : "sun"}
-      visual={<Sun lit star={shining} warn={waiting} size={76} className="mx-1" />}
-      title={shining ? "Shining Everywhere" : waiting ? "Waiting to Shine" : "Set Everywhere"}
-      sub={shining ? `Chains without their own name call you ${name}` : waiting ? `Set, but ${name} doesn't point to you on other chains yet` : "One signature. Every chain without its own name uses it."}
+      visual={<ChainMark target={target} size={72} className="mx-1" />}
+      title={shining ? "Your Default" : waiting ? "Default Set, Not Shown" : "Make It Your Default"}
+      sub={shining ? `Every chain without its own setting shows ${name}` : waiting ? `${name} doesn't point to your wallet on other chains yet` : "One signature covers every chain without its own setting"}
       onClick={onOpen}
       go={tx.phase === "mining" ? <Art e="⏳" size={30} className="animate-pulse-soft" /> : shining ? <Art e="✅" size={30} /> : waiting ? <Art e="⚠️" size={30} /> : undefined}
     />
   ) : (
     <button type="button" onClick={onOpen} className="row press">
-      <Planet hue={l.hue} ring={l.ring} lit={!!row?.name} star={(isSet || done || borrowed) && pointsBack !== false} warn={(isSet || borrowed) && !done && pointsBack === false} size={46} />
+      <ChainMark target={target} size={44} />
       <span className="min-w-0 flex-1">
         <span className="t-h3 block">{l.title}</span>
         <span className="t-small mt-0.5 flex items-center gap-1">
-          {row?.viaDefault ? <Art e="☀️" size={14} className="shrink-0" /> : null}
-          <span className="truncate">{row?.name ? `Now ${row.name}` : "No name yet"}</span>
+          <span className="truncate">{row?.name ? `Now ${row.name}${row.viaDefault ? " (from default)" : ""}` : "No name yet"}</span>
         </span>
         {pointsBack === false ? <span className="mt-0.5 block text-[13px] font-semibold text-wait">Doesn't point to you here</span> : null}
       </span>
@@ -98,12 +99,12 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
 
   return (
     <>
-      {trigger}
-      <Sheet open={open} onOpenChange={(o) => (o ? onOpen() : onClose())} title={sun ? "Set Everywhere" : `Set on ${l.title}`} art={sun ? "☀️" : undefined}>
+      {sheetOnly ? null : trigger}
+      <Sheet open={open} onOpenChange={(o) => (o ? onOpen() : onClose())} title={sun ? "Set Your Default" : `Set on ${l.title}`}>
         <div className="pb-2">
           <div ref={art} className="flex flex-col items-center pt-1 pb-4 text-center">
-            {sun ? <Sun lit star size={104} /> : <Planet hue={l.hue} ring={l.ring} lit star size={104} />}
-            <div className="t-small mt-3 font-semibold">{done ? "Yay! " : ""}{sun ? (done ? "Chains without their own name call you" : "Chains without their own name will call you") : `${l.title} ${done ? "calls" : "will call"} you`}</div>
+            <ChainMark target={target} size={88} />
+            <div className="t-small mt-3 font-semibold">{done ? "Yay! " : ""}{sun ? (done ? "Chains without their own setting show" : "Chains without their own setting will show") : `${l.title} ${done ? "shows" : "will show"}`}</div>
             <div className="t-title mt-0.5 break-all">{name}</div>
           </div>
 
@@ -124,7 +125,7 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
             </Note>
           ) : null}
           {keepOwn.length ? (
-            <Note tone="info" art="🪐" className="mt-3">
+            <Note tone="info" art="ℹ️" className="mt-3">
               {listJoin(keepOwn.map((r) => look(r.target).title))} {keepOwn.length === 1 ? "keeps its own name" : "keep their own names"} ({listJoin([...new Set(keepOwn.map((r) => r.name!))])}).
             </Note>
           ) : null}

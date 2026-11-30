@@ -5,8 +5,8 @@ import { type PrimaryRow, type PrimaryTarget, primaryTargets } from "@/lib/ens/p
 import { COIN_TYPE_DEFAULT, COIN_TYPE_ETH, coinTypeForChain } from "@/lib/records"
 
 /**
- * The primary-name sky: the default reverse registrar is the sun (its name shines on every chain
- * without one of its own) and each chain with its own registrar is a planet.
+ * Where a primary name lives: Ethereum, Base, Optimism and Arbitrum each have their own setting, and
+ * the default covers every other chain (and these four, when they have none of their own).
  */
 export const TARGETS: PrimaryTarget[] = primaryTargets(1)
 export const DEFAULT_TARGET = TARGETS.find((t) => t.kind === "default")!
@@ -16,7 +16,7 @@ export const targetKey = (t: PrimaryTarget) => `${t.kind}:${t.chain.id}`
 
 export type Look = { title: string; hue: string; ring: boolean; registrar: string }
 const LOOKS: Record<string, Look> = {
-  "default:1": { title: "Every Chain", hue: "var(--sun)", ring: false, registrar: "Default reverse registrar" },
+  "default:1": { title: "Default", hue: "var(--sun)", ring: false, registrar: "Default reverse registrar" },
   "home:1": { title: "Ethereum", hue: "var(--purple)", ring: true, registrar: "Reverse registrar" },
   "l2:8453": { title: "Base", hue: "var(--sky)", ring: false, registrar: "L2 reverse registrar" },
   "l2:10": { title: "Optimism", hue: "var(--red)", ring: true, registrar: "L2 reverse registrar" },
