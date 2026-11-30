@@ -64,6 +64,8 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
   const borrowed = !sun && !!row?.viaDefault && row.name === name
   const status =
     tx.phase === "mining" ? <Chip tone="wait"><Art e="⏳" size={15} /> Writing…</Chip>
+    // set but not pointing back: apps there won't show it, so it isn't a success
+    : (isSet || done || borrowed) && pointsBack === false ? <Chip tone="wait"><Art e="⚠️" size={15} /> Not shown</Chip>
     : isSet || done ? <Chip tone="ok"><Art e="✅" size={15} /> Set</Chip>
     : borrowed ? <Chip tone="ok"><Art e="☀️" size={15} /> Set</Chip>
     : null
