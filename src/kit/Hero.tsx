@@ -3,6 +3,7 @@ import { Link } from "react-router-dom"
 import { Play } from "lucide-react"
 import { cn } from "cn"
 import { Art } from "./Art"
+import { sfx } from "@/game/sfx"
 
 type HeroProps = {
   title: React.ReactNode
@@ -33,8 +34,8 @@ function Hero({ title, sub, art, visual, tone = "primary", to, onClick, go, clas
     </>
   )
   const cls = cn("hero", tone !== "primary" && tone, className)
-  if (to) return <Link to={to} className={cls}>{body}</Link>
-  if (onClick) return <button type="button" onClick={onClick} className={cn(cls, "w-full")}>{body}</button>
+  if (to) return <Link to={to} className={cls} onClick={() => sfx.yay()}>{body}</Link>
+  if (onClick) return <button type="button" onClick={() => { sfx.yay(); onClick() }} className={cn(cls, "w-full")}>{body}</button>
   return <div className={cls}>{body}</div>
 }
 

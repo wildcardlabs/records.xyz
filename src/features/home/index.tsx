@@ -91,7 +91,7 @@ export default function Home() {
 
         {/* every tool */}
         <Shelf title="Things to Do" art="🧰">
-          <Rail>
+          <Rail three>
             <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} />
             <Tile art="🗓️" title="Extend a Name" tint="peach" to="/renew" />
             <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" />

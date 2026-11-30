@@ -2,6 +2,7 @@ import * as React from "react"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
 import { Art } from "./Art"
+import { sfx } from "@/game/sfx"
 
 /** Pastel backgrounds for tiles, by name. Cycle through them so neighbours differ. */
 export const TINTS = { lilac: "var(--lilac)", butter: "var(--butter)", mint: "var(--mint)", rose: "var(--rose)", peach: "var(--peach)", ice: "var(--ice)", aqua: "var(--aqua)", sand: "var(--sand)" } as const
@@ -33,17 +34,17 @@ function Tile({ art, title, sub, tint = "lilac", badge, hot, to, onClick, disabl
     </>
   )
   const cls = cn("tile", className)
-  if (to && !disabled) return <Link to={to} className={cls} style={style}>{body}</Link>
+  if (to && !disabled) return <Link to={to} className={cls} style={style} onClick={() => sfx.pop()}>{body}</Link>
   return (
-    <button type="button" className={cls} style={style} onClick={disabled ? undefined : onClick} aria-disabled={disabled || undefined}>
+    <button type="button" className={cls} style={style} onClick={disabled ? undefined : () => { sfx.pop(); onClick?.() }} aria-disabled={disabled || undefined}>
       {body}
     </button>
   )
 }
 
-/** The grid tiles sit in: 3 across on phones, 4 on wider screens. */
-function Rail({ two, className, children }: { two?: boolean; className?: string; children: React.ReactNode }) {
-  return <div className={cn("rail stagger", two && "two", className)}>{children}</div>
+/** The grid tiles sit in: 3 across on phones, 4 on wider screens (`three` keeps 3, `two` makes 2→3). */
+function Rail({ two, three, className, children }: { two?: boolean; three?: boolean; className?: string; children: React.ReactNode }) {
+  return <div className={cn("rail stagger", two && "two", three && "three", className)}>{children}</div>
 }
 
 export { Tile, Rail }
