@@ -1,9 +1,10 @@
 import { useParams } from "react-router-dom"
-import { useEffect } from "react"
+import { Suspense, lazy, useEffect } from "react"
 import { getAddress, isAddress } from "viem"
 import { award } from "@/game"
-import AccountApp from "./account"
 import NameLayout from "./name/NameLayout"
+
+const AccountApp = lazy(() => import("./account"))
 
 /** `/alice.eth/...` is a name and its mini apps; `/0x…` is that wallet's names. */
 export default function NameRoute() {
@@ -12,6 +13,11 @@ export default function NameRoute() {
   useEffect(() => {
     if (isWallet) award("spotter")
   }, [isWallet])
-  if (isWallet) return <AccountApp address={getAddress(name)} />
+  if (isWallet)
+    return (
+      <Suspense fallback={null}>
+        <AccountApp address={getAddress(name)} />
+      </Suspense>
+    )
   return <NameLayout />
 }

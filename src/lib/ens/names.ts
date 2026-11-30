@@ -109,3 +109,16 @@ export async function fetchMyNames(address: Address): Promise<{ names: MyName[];
     .sort((a, b) => a.chainId - b.chainId || Number(b.isPrimary) - Number(a.isPrimary) || a.name.localeCompare(b.name))
   return { names, indexedChains }
 }
+
+/** Names matching a typed needle, best first: exact, then prefix, then anywhere. */
+export function matchNames(names: MyName[], needle: string, limit = 8): MyName[] {
+  const q = needle.trim().toLowerCase()
+  if (!q) return names.slice(0, limit)
+  const score = (n: string) => (n === q ? 3 : n.startsWith(q) ? 2 : n.includes(q) ? 1 : 0)
+  return names
+    .map((n) => ({ n, s: score(n.name) }))
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s || a.n.name.localeCompare(b.n.name))
+    .slice(0, limit)
+    .map((x) => x.n)
+}

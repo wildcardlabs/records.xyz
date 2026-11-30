@@ -2,7 +2,7 @@ import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useConnection } from "wagmi"
 import type { Address } from "viem"
-import { useRecord, recordQueryKey } from "@/hooks/useRecord"
+import { type AccountKind, useRecord, recordQueryKey } from "@/hooks/useRecord"
 import { useNameOwner } from "@/hooks/useNameOwner"
 import { useRenewInfo } from "@/hooks/useRenew"
 import { isEthSecondLevel } from "@/lib/ens/renew"
@@ -10,7 +10,7 @@ import { useProfile } from "@/hooks/useProfile"
 import { usePrimaryNamesFor } from "@/hooks/usePrimaryNames"
 import { targetForCoin } from "@/lib/ens/primary"
 import { useResolverLinks, linksQueryKey } from "@/hooks/useResolverLinks"
-import { siblingsOf } from "@/lib/ens/links"
+import { effectiveRecord, siblingsOf } from "@/lib/ens/links"
 import { useResolverRoles } from "@/hooks/useResolverRoles"
 import { adminBitsFor } from "@/lib/ens/roles"
 import { usePublishAuthority } from "@/hooks/usePublishAuthority"
@@ -18,15 +18,23 @@ import { useDrafts } from "@/hooks/useDrafts"
 import { chainById, DEFAULT_RECORDS_CHAIN } from "@/lib/ens/chains"
 import type { PublishPlan } from "@/lib/ens/write"
 import { type PublishGroup, usePublisher } from "@/hooks/usePublisher"
-import { isOwned } from "@/lib/ensip28"
+import { type ProofStatus, isOwned } from "@/lib/ensip28"
 import { addressLabel } from "@/lib/ens/profile"
-import { effectiveRecord } from "@/components/record/SharedFigure"
-import type { Row as WalletRow } from "@/components/record/AccountsTable"
 import { COIN_TYPE_DEFAULT, chainIdForCoinType, decodeValue, defFromId } from "@/lib/records"
 import { fmtDate, sameAddr, shortAddr } from "@/lib/format"
 
 export type { PublishGroup }
-export type { WalletRow }
+/** A wallet on the record as shown: onchain rows merged with local drafts and removals. */
+export type WalletRow = {
+  chainId: number
+  account: `0x${string}`
+  kind: AccountKind
+  status: ProofStatus | "draft" | "removing"
+  reason: string
+  expiresAt?: bigint
+  /** present when the row is a local draft or a pending removal */
+  pending?: "add" | "remove"
+}
 
 /** One change waiting to be published, discardable where it was staged. */
 export type PendingRow = {

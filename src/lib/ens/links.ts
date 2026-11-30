@@ -149,3 +149,9 @@ export function siblingsOf(rows: ResolverLink[] | undefined, name: string): stri
   if (mine === "0") return []
   return rows.filter((r) => !r.isDefault && r.name !== name && eff(r) === mine).map((r) => r.name)
 }
+
+/** What a name actually reads: its own record, else the default record, else nothing. */
+export function effectiveRecord(row: ResolverLink | undefined, defaultId: string): string {
+  if (!row) return defaultId
+  return row.recordId !== "0" ? row.recordId : defaultId
+}

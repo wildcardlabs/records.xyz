@@ -16,7 +16,7 @@ export const wagmiConfig = createConfig({
           walletConnect({
             projectId,
             showQrModal: true,
-            metadata: { name: "records.xyz", description: "put your accounts on the record", url: "https://records.xyz", icons: ["https://records.xyz/favicon.svg"] },
+            metadata: { name: "records.xyz", description: "Your ENS names, made fun", url: "https://records.xyz", icons: ["https://records.xyz/icons/icon-512.png"] },
           }),
         ]
       : []),

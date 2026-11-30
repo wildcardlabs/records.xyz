@@ -4,7 +4,7 @@ import { useConnection } from "wagmi"
 import { Search, X } from "lucide-react"
 import { Art, Avatar, Btn, Row, Rows, Sheet } from "@/kit"
 import { useMyNames } from "@/hooks/useMyNames"
-import { matchNames } from "@/components/wallet/MyNames"
+import { matchNames } from "@/lib/ens/names"
 import { recentNames } from "@/lib/recent"
 import { lookupPath } from "./lookup"
 
