@@ -152,12 +152,11 @@ function PayShelf({ p, m }: { p: Profile; m: NameModel }) {
 /** keys some people write that don't have a friendly name of their own */
 const OTHER_LABELS: Record<string, string> = { pgp: "PGP" }
 
-/** text records under keys apps don't read, so nothing is lost */
+/** text records under any other keys, so nothing is lost */
 function OtherShelf({ p }: { p: Profile }) {
   if (!p.other.length) return null
   return (
     <Shelf title="Extra Info" art="🗃️">
-      <p className="t-small -mt-1 mb-3 px-1">Most apps don't read these.</p>
       <Rows>
         {p.other.map((o) => {
           const link = /^https?:\/\//i.test(o.value)

@@ -88,7 +88,7 @@ function RecordField({ def, w, m, focus }: { def: RecordDef; w: Wardrobe; m: Nam
     : def.kind === "interface" ? "The contract that implements it"
     : key && ["com.twitter", "com.github", "xyz.farcaster", "org.telegram", "com.discord", "com.linkedin", "com.reddit"].includes(key) ? "Just the username, no @"
     : key && canon && canon !== key ? `Apps look for “${canon}”, not “${key}”`
-    : key && def.label === key && !canon ? "Most apps don't read custom keys"
+    : key && def.label === key && !canon ? "Shows under Extra Info on the profile"
     : undefined
   const mono = def.kind !== "text" || (key !== null && !canon && def.label === key)
   const wraps = def.kind === "address" || def.kind === "contenthash" || def.kind === "interface"
