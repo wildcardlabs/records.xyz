@@ -123,7 +123,8 @@ export default function NameHub() {
         {hero ? <Hero className="mt-5" tone={hero.tone} art={hero.art} title={hero.title} sub={hero.sub} to={hero.to} /> : null}
 
         {ready ? (
-          <Shelf title={mine ? "Your Quests" : "Name Power"} art="🏆" action={<span className="flex items-center gap-0.5">{quests.map((q) => <Art key={q.id} e="⭐" size={20} className={cn(!q.done && "grayscale opacity-30")} />)}</span>}>
+          <Shelf title={mine ? "Your Quests" : "Name Power"} art="🏆" action={<span className="flex items-center gap-0.5">{/* a score, so the earned stars fill from the left */}
+              {quests.map((q, i) => <Art key={q.id} e="⭐" size={20} className={cn(i >= stars && "grayscale opacity-30")} />)}</span>}>
             <div className="no-scrollbar -mx-[var(--gut)] flex gap-2.5 overflow-x-auto px-[var(--gut)] pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
               {/* the quest the big card already offers isn't repeated here */}
               {quests.filter((q) => !(hero && nextQuest && q.id === nextQuest.id && hero.title === nextQuest.title)).map((q) => (

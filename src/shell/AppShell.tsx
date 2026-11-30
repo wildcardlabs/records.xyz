@@ -9,6 +9,7 @@ import { TabBar } from "./TabBar"
 import { SearchSheet } from "./SearchSheet"
 import { WalletSheet } from "./WalletSheet"
 import { SettingsSheet } from "./SettingsSheet"
+import { Splash } from "./Splash"
 
 /** Every screen sits in here: the tab bar along the bottom and the search and wallet sheets on call. */
 function AppShell() {
@@ -56,6 +57,7 @@ function AppShell() {
       <WalletSheet open={wallet} onOpenChange={setWallet} />
       <SettingsSheet open={settings} onOpenChange={setSettings} />
       <StickerPop />
+      <Splash />
     </ShellProvider>
   )
 }

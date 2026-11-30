@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
-import { Art, Avatar, Btn, Hero, Icon, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
+import { Art, Avatar, Btn, Hero, Icon, Mascot, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
 import { STICKERS, sfx, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
-import { daysUntil } from "@/lib/format"
+import { daysUntil, fmtDate } from "@/lib/format"
 import type { MyName } from "@/lib/ens/names"
 
 const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; body: string[] }[] = [
@@ -36,7 +36,7 @@ export default function Home() {
         <div className="col topbar-in">
           <button type="button" onClick={openWallet} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label="wallet">
             <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-white shadow-[var(--shadow)]">
-              {isConnected && address ? <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={52} /> : <Art e="👋" size={36} className="origin-bottom-right animate-[wobble_1.2s_ease-in-out_1]" />}
+              {isConnected && address ? <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={52} /> : <Mascot size={46} mood="wave" className="translate-y-[3px]" />}
             </span>
             <span className="min-w-0">
               <span className="t-hello block truncate">Hi, {primary.data ?? "friend"}!</span>
@@ -72,8 +72,10 @@ export default function Home() {
         </div>
 
         {soon.length > 0 ? (
-          <Note tone="wait" art="⌛" className="mt-4" title={soon.length === 1 ? `${soon[0].name} ${daysUntil(soon[0].expiresAt!) < 0 ? "has expired" : "expires soon"}` : `${soon.length} of your names need extending`} action={<Btn size="sm" tone="sun" to={`/renew/${soon[0].name}`}>Extend {soon.length === 1 ? "it" : soon[0].name}</Btn>}>
-            {daysUntil(soon[0].expiresAt!) < 0 ? `Extend ${soon.length === 1 ? "it" : soon[0].name} before it's released.` : `${soon[0].name}: ${daysUntil(soon[0].expiresAt!)} days left.`}
+          <Note side tone="wait" art="⌛" className="mt-4" title={soon.length === 1 ? `${soon[0].name} ${daysUntil(soon[0].expiresAt!) < 0 ? "has expired" : "expires soon"}` : `${soon.length} of your names need extending`} action={<Btn size="sm" tone="sun" to={`/renew/${soon[0].name}`}>Extend {soon.length === 1 ? "it" : soon[0].name}</Btn>}>
+            {daysUntil(soon[0].expiresAt!) < 0
+              ? soon[0].renewBy ? `${soon.length === 1 ? "It" : soon[0].name} is released on ${fmtDate(soon[0].renewBy)}.` : `${soon.length === 1 ? "It" : soon[0].name} will be released soon.`
+              : `${soon.length === 1 ? "" : `${soon[0].name}: `}${daysUntil(soon[0].expiresAt!)} days left.`}
           </Note>
         ) : null}
 

@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Art } from "./Art"
+import { Mascot, type MascotMood } from "./Mascot"
 import { Btn } from "./Btn"
 
 /** Shimmering placeholder while something loads. */
@@ -8,11 +9,11 @@ function Skel({ className, style }: { className?: string; style?: React.CSSPrope
   return <div className={cn("skel", className)} style={style} />
 }
 
-/** A friendly empty or error state: a floating picture, a line, and maybe a button. */
-function Empty({ art = "🧐", title, body, action, className }: { art?: string; title: React.ReactNode; body?: React.ReactNode; action?: React.ReactNode; className?: string }) {
+/** A friendly empty or error state: the mascot (or a floating picture), a line, and maybe a button. */
+function Empty({ art, mood = "think", title, body, action, className }: { art?: string; mood?: MascotMood; title: React.ReactNode; body?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center gap-3 px-6 py-10 text-center", className)}>
-      <Art e={art} size={84} className="animate-floaty" />
+      {art ? <Art e={art} size={84} className="animate-floaty" /> : <Mascot size={120} mood={mood} />}
       <div className="t-h2">{title}</div>
       {body ? <p className="t-body max-w-[34ch]">{body}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
@@ -29,16 +30,21 @@ const NOTE: Record<NoteTone, { bg: string; fg: string; art: string }> = {
 }
 
 /** A tinted callout: why something is blocked, what will happen, a warning. */
-function Note({ tone = "info", art, title, children, action, className }: { tone?: NoteTone; art?: string; title?: React.ReactNode; children?: React.ReactNode; action?: React.ReactNode; className?: string }) {
+/**
+ * `side` puts a short action on the right of the text, one compact row; without it the action
+ * sits under the text (for long labels or several buttons).
+ */
+function Note({ tone = "info", art, title, children, action, side, className }: { tone?: NoteTone; art?: string; title?: React.ReactNode; children?: React.ReactNode; action?: React.ReactNode; side?: boolean; className?: string }) {
   const t = NOTE[tone]
   return (
-    <div className={cn("flex items-start gap-3 rounded-[22px] p-4", t.bg, t.fg, className)}>
-      <Art e={art ?? t.art} size={30} className="mt-0.5 shrink-0" />
+    <div className={cn("flex gap-3 rounded-[22px] p-4", side && action ? "items-center" : "items-start", t.bg, t.fg, className)}>
+      <Art e={art ?? t.art} size={30} className={cn("shrink-0", !(side && action) && "mt-0.5")} />
       <div className="min-w-0 flex-1 text-[15px] leading-snug">
         {title ? <div className="font-semibold">{title}</div> : null}
         {children ? <div className={cn(title && "mt-0.5 text-soft", tone === "err" && title && "text-ink/80")}>{children}</div> : null}
-        {action ? <div className="mt-3">{action}</div> : null}
+        {action && !side ? <div className="mt-3">{action}</div> : null}
       </div>
+      {action && side ? <div className="shrink-0">{action}</div> : null}
     </div>
   )
 }

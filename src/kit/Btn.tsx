@@ -7,7 +7,7 @@ type Common = { tone?: BtnTone; size?: "sm" | "md" | "lg"; block?: boolean; clas
 
 /** The chunky pressable button: a coloured face sitting on a darker ledge it sinks into when pressed. */
 function Btn({ tone = "primary", size = "md", block, className, to, href, ...props }: Common & { to?: string; href?: string } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "className">) {
-  const cls = cn("btn", tone !== "primary" && tone, size !== "md" && size, block && "block", className)
+  const cls = cn("btn", tone !== "primary" && tone, size !== "md" && size, block && "btn-wide", className)
   if (to) return <Link to={to} className={cls}>{props.children}</Link>
   if (href) return <a href={href} target="_blank" rel="noreferrer" className={cls}>{props.children}</a>
   return <button type="button" className={cls} {...props} />

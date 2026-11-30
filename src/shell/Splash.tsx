@@ -1,0 +1,147 @@
+import { useEffect, useState } from "react"
+import { useLocation } from "react-router-dom"
+import { useConnection, useEnsName } from "wagmi"
+import { cn } from "cn"
+import { Art, Btn, Icon, Mascot } from "@/kit"
+import { sfx } from "@/game"
+import { useShell } from "./context"
+
+const SEEN = "records.xyz:welcomed"
+const ONBOARDED = "records.xyz:onboarded"
+const read = (store: Storage | undefined, key: string) => {
+  try {
+    return store?.getItem(key) ?? null
+  } catch {
+    return null
+  }
+}
+const write = (store: Storage | undefined, key: string) => {
+  try {
+    store?.setItem(key, "1")
+  } catch {
+    /* private mode: show it again next time, that's fine */
+  }
+}
+const ls = () => (typeof window === "undefined" ? undefined : window.localStorage)
+
+/** The cream page with soft coloured blobs that both screens sit on. */
+function Blobs() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <i className="absolute -top-[18vmin] -left-[22vmin] size-[62vmin] rounded-full bg-butter" />
+      <i className="absolute top-[12vh] -right-[16vmin] size-[44vmin] rounded-full bg-lilac" />
+      <i className="absolute -bottom-[16vmin] -left-[20vmin] size-[52vmin] rounded-full bg-mint" />
+      <i className="absolute right-[-9vmin] bottom-[7vh] size-[30vmin] rounded-full bg-rose" />
+    </div>
+  )
+}
+
+/** The middle of the splash: wordmark, the big picture in a white circle, the greeting. */
+function Welcome({ hello, still }: { hello: string; still?: boolean }) {
+  return (
+    <>
+      <p className="text-[clamp(16px,4.4vw,22px)] font-semibold tracking-[.02em] text-primary">records.xyz</p>
+      <div className="grid aspect-square w-[min(58vmin,300px)] place-items-center rounded-full bg-white shadow-[var(--shadow)]">
+        <Mascot size="min(40vmin, 210px)" mood={still ? "idle" : "wave"} still={still} className="translate-y-[4%]" />
+      </div>
+      <h1 className="text-[clamp(34px,9.5vmin,64px)] leading-[1.05] font-semibold">{hello}</h1>
+      <p className="max-w-[20em] text-[clamp(16px,4.2vw,20px)] leading-snug text-soft">Your ENS names, made fun.</p>
+    </>
+  )
+}
+
+/**
+ * Bazoo's opening: the splash, then (first time only) how you want to start.
+ *
+ * Only on someone's very first visit to this browser, never on refreshes or later visits. It
+ * welcomes them, the tap on "Let's go" switches the app's sounds on (browsers only allow sound
+ * after a tap), and then it gets out of the way of whatever page they opened. `?launch-image`
+ * renders it still, without the button, for the phone launch images (scripts/launch-images.cjs).
+ */
+function Splash() {
+  const { search } = useLocation()
+  const still = search.includes("launch-image")
+  const [stage, setStage] = useState<"splash" | "pick" | "done">(() => (still || !read(ls(), SEEN) ? "splash" : "done"))
+  const [leaving, setLeaving] = useState(false)
+  const { address, isConnected } = useConnection()
+  const primary = useEnsName({ address, chainId: 1, query: { enabled: !!address, staleTime: 60_000 } })
+  const { openWallet } = useShell()
+
+  // the page keeps room for a scrollbar; while the splash covers it, give that strip back so the blobs reach the edge
+  useEffect(() => {
+    if (stage === "done") return
+    const html = document.documentElement
+    const was = html.style.scrollbarGutter
+    html.style.scrollbarGutter = "auto"
+    html.style.overflow = "hidden"
+    return () => {
+      html.style.scrollbarGutter = was
+      html.style.overflow = ""
+    }
+  }, [stage])
+
+  if (stage === "done") return null
+
+  const close = () => {
+    setLeaving(true)
+    setTimeout(() => setStage("done"), 280)
+  }
+  const start = () => {
+    sfx.fanfare()
+    write(ls(), SEEN)
+    if (!read(ls(), ONBOARDED) && !isConnected) setStage("pick")
+    else close()
+  }
+  const pick = (how: "wallet" | "look") => {
+    write(ls(), ONBOARDED)
+    sfx.pop()
+    close()
+    if (how === "wallet") setTimeout(openWallet, 320)
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={stage === "splash" ? "Welcome" : "How do you want to start?"}
+      onClick={stage === "splash" && !still ? start : undefined}
+      className={cn(
+        "fixed inset-0 z-[100] flex flex-col items-center justify-center gap-[clamp(10px,2.8vmin,22px)] overflow-hidden bg-paper px-[6vmin] text-center transition-opacity duration-300",
+        leaving && "opacity-0"
+      )}
+    >
+      <Blobs />
+      <div className="relative z-[1] flex w-full flex-col items-center gap-[clamp(10px,2.8vmin,22px)]">
+        {stage === "splash" ? (
+          <>
+            <Welcome hello={primary.data ? `Hi, ${primary.data}!` : "Hi, friend!"} still={still} />
+            {still ? null : (
+              <Btn size="lg" className="mt-[2vmin] min-w-[min(72vw,320px)] animate-pulse-soft" onClick={(e) => { e.stopPropagation(); start() }}>
+                Let's go <Icon name="arrow" className="text-[26px]" />
+              </Btn>
+            )}
+          </>
+        ) : (
+          <div className="flex w-full max-w-[560px] flex-col items-center gap-6 animate-rise">
+            <Mascot size="clamp(90px, 26vmin, 140px)" mood="think" />
+            <h1 className="-mt-2 text-[clamp(30px,8vmin,48px)] leading-tight font-semibold">How do you want to start?</h1>
+            <div className="grid w-full auto-rows-fr grid-cols-2 gap-[clamp(12px,3.4vmin,20px)]">
+              <button type="button" onClick={() => pick("wallet")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-[28px] bg-butter p-4">
+                <Art e="👛" size="clamp(64px, 20vmin, 110px)" />
+                <span className="text-[clamp(17px,4.6vw,22px)] leading-tight font-semibold">Connect my wallet</span>
+                <span className="t-small whitespace-nowrap">View &amp; edit names</span>
+              </button>
+              <button type="button" onClick={() => pick("look")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-[28px] bg-lilac p-4">
+                <Art e="🔭" size="clamp(64px, 20vmin, 110px)" />
+                <span className="text-[clamp(17px,4.6vw,22px)] leading-tight font-semibold">Just look around</span>
+                <span className="t-small whitespace-nowrap">Explore any name</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export { Splash }

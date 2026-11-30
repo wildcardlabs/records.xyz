@@ -17,6 +17,8 @@ function EditNote({ className }: { className?: string }) {
       art={b.art}
       title={b.title}
       className={className}
+      // the short actions (connect, extend) sit beside the text; the ENS app link goes under it
+      side={b.kind === "connect" || b.kind === "expired"}
       action={
         b.kind === "connect" ? (
           <Btn size="sm" onClick={openWallet}>Connect wallet</Btn>

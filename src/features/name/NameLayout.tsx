@@ -27,7 +27,7 @@ export default function NameLayout() {
       <Screen>
         <TopBar title="Hmm, That's Not a Name" art="🧐" back="/" />
         <div className="col">
-          <Empty art="🧐" title={`"${raw}" can't be an ENS name`} body="Check the spelling and the ending, like alice.eth." action={<Btn to="/">Go home</Btn>} />
+          <Empty title={`"${raw}" can't be an ENS name`} body="Check the spelling and the ending, like alice.eth." action={<Btn to="/">Go home</Btn>} />
         </div>
       </Screen>
     )

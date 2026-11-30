@@ -227,7 +227,8 @@
   .btn.sm { min-height: 40px; font-size: 15px; padding: 0.45em 1.1em; box-shadow: 0 4px 0 var(--ledge), 0 6px 14px var(--glow); }
   .btn.sm:active:not(:disabled) { transform: translateY(3px); }
   .btn.lg { min-height: 62px; font-size: 21px; padding: 0.6em 1.8em; }
-  .btn.block { display: flex; width: 100%; }
+  /* not "block": that is a Tailwind utility (display: block) and would win, un-centring the label */
+  .btn.btn-wide { display: flex; width: 100%; }
   .btn.green { --face: #a4ecab; --ledge: #5fc06b; --txt: var(--ink); --glow: rgba(98, 207, 92, 0.22); }
   .btn.blue { --face: #b5dcff; --ledge: #6aaee6; --txt: var(--ink); --glow: rgba(77, 171, 255, 0.2); }
   .btn.sun { --face: var(--sun); --ledge: #e0ad12; --txt: var(--ink); --glow: rgba(255, 210, 63, 0.3); }
@@ -405,3 +406,28 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- the mascot ---------- */
+.mascot .m-body { transform-origin: 100px 200px; animation: m-breathe 2.8s ease-in-out infinite; }
+.mascot .m-eyes { transform-origin: 100px 110px; animation: m-blink 4.6s infinite; }
+.mascot .m-arm-r { transform-origin: 152px 128px; }
+.mascot .m-arm-l { transform-origin: 48px 128px; }
+.mascot.m-wave .m-arm-r { animation: m-wave 1.4s ease-in-out infinite; }
+.mascot.m-happy .m-body { animation: m-hop 0.5s ease-in-out infinite; }
+.mascot.m-happy .m-arm-l { animation: m-flap-l 0.25s ease-in-out infinite alternate; }
+.mascot.m-happy .m-arm-r { animation: m-flap-r 0.25s ease-in-out infinite alternate; }
+.mascot.m-happy .m-shadow { animation: m-shadow 0.5s ease-in-out infinite; transform-origin: 100px 207px; }
+.mascot.m-sleep .m-body { animation-duration: 4s; }
+.mascot.m-sleep .m-eyes, .mascot.m-happy .m-eyes { animation: none; }
+.mascot.m-sleep .m-z { animation: m-z 2.4s ease-in-out infinite; }
+.mascot.m-think .m-pupils { animation: m-look 3s ease-in-out infinite; }
+.mascot.m-still * { animation: none !important; }
+@keyframes m-breathe { 50% { transform: scale(1.025, 0.975); } }
+@keyframes m-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes m-wave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-58deg); } 50% { transform: rotate(-38deg); } 75% { transform: rotate(-58deg); } }
+@keyframes m-hop { 0%, 100% { transform: translateY(0) scale(1.04, 0.96); } 50% { transform: translateY(-16px) scale(0.97, 1.04); } }
+@keyframes m-shadow { 50% { transform: scale(0.75); opacity: 0.6; } }
+@keyframes m-flap-l { to { transform: rotate(24deg); } }
+@keyframes m-flap-r { to { transform: rotate(-24deg); } }
+@keyframes m-z { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(10px, -22px); opacity: 0; } }
+@keyframes m-look { 0%, 100% { transform: translateX(0); } 30%, 45% { transform: translateX(-2.5px); } 65%, 80% { transform: translateX(2.5px); } }

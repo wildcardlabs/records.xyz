@@ -1,4 +1,6 @@
 export { Art } from "./Art"
+export { Mascot } from "./Mascot"
+export type { MascotMood } from "./Mascot"
 export { Icon, GLYPH } from "./Icon"
 export type { GlyphName } from "./Icon"
 export { Btn, Round } from "./Btn"
