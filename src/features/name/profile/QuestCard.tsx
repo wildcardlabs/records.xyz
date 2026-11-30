@@ -28,9 +28,9 @@ function QuestCard({ quests, stars, linkFor, skip, className }: { quests: Quest[
         <div className="h-full rounded-full bg-sun shadow-[inset_0_-3px_0_rgba(0,0,0,.08)] transition-[width] duration-700" style={{ width: `${(stars / quests.length) * 100}%` }} />
       </div>
       {todo.length > 0 ? (
-        <HScroll wrapWide className="relative mt-3 [--gap:8px] [--pad:1rem] sm:[--pad:1.25rem]">
+        <HScroll wrapWide track className="relative mt-3">
           {todo.map((q) => (
-            <Link key={q.id} to={linkFor(q)} className="press flex shrink-0 items-center gap-2 rounded-full bg-lilac py-1.5 pr-3 pl-2 text-[15px] font-semibold text-primary-d">
+            <Link key={q.id} to={linkFor(q)} className="press flex shrink-0 items-center gap-2 rounded-full bg-white py-1.5 pr-3 pl-2 text-[15px] font-semibold text-primary-d">
               <Art e={q.art} size={24} />
               {q.title}
               <ChevronRight className="size-4" strokeWidth={3} />

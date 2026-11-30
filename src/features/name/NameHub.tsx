@@ -134,12 +134,12 @@ export default function NameHub() {
         ) : null}
 
         {ready ? (
-          <Shelf title={mine ? "Quests" : "Name Stars"} art="🏆" action={<span className="flex items-center gap-0.5">{/* a score, so the earned stars fill from the left */}
+          <Shelf title="Quests" art="🏆" action={<span className="flex items-center gap-0.5">{/* a score, so the earned stars fill from the left */}
               {quests.map((q, i) => <Art key={q.id} e="⭐" size={20} className={cn(i >= stars && "grayscale opacity-30")} />)}</span>}>
-            <HScroll wrapWide>
+            <HScroll wrapWide track>
               {/* the quest the big card already offers isn't repeated here */}
               {quests.filter((q) => !(hero && "quest" in hero && q.id === nextQuest?.id)).map((q) => (
-                <Link key={q.id} to={q.to} className={cn("press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : mine ? "bg-white text-ink shadow-[var(--shadow)]" : "bg-sand text-faint")}>
+                <Link key={q.id} to={q.to} className={cn("press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : mine ? "bg-white text-ink" : "bg-white/50 text-faint")}>
                   <Art e={q.done ? "✅" : q.art} size={24} className={cn(!q.done && !mine && "grayscale opacity-50")} />
                   {q.done ? q.doneTitle : mine ? q.title : q.missingTitle}
                 </Link>
