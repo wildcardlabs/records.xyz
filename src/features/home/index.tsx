@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { cn } from "cn"
 import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
 import { Art, Avatar, Btn, Hero, Icon, MascotCircle, Meter, NameText, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
@@ -99,8 +100,9 @@ export default function Home() {
         {isConnected && names.length > 0 ? (
           <Shelf title="Your Names" art="🗂️" action={<Link to="/account" className="text-primary">See all</Link>}>
             <Rail>
-              {names.slice(0, 6).map((n, i) => (
-                <NameTile key={`${n.chainId}:${n.name}`} n={n} tint={NAME_TINTS[i % NAME_TINTS.length]} />
+              {/* two full rows: 6 names on phones (3 across), 8 on wider screens (4 across) */}
+              {names.slice(0, 8).map((n, i) => (
+                <NameTile key={`${n.chainId}:${n.name}`} n={n} tint={NAME_TINTS[i % NAME_TINTS.length]} className={i >= 6 ? "max-sm:hidden" : undefined} />
               ))}
             </Rail>
           </Shelf>
@@ -163,10 +165,10 @@ function lifeLine(n: MyName) {
 
 const NAME_TINTS: Tint[] = ["butter", "mint", "rose", "ice", "peach", "aqua"]
 
-function NameTile({ n, tint }: { n: MyName; tint: Tint }) {
+function NameTile({ n, tint, className }: { n: MyName; tint: Tint; className?: string }) {
   const days = n.expiresAt ? daysUntil(n.expiresAt) : null
   return (
-    <Link to={`/${n.name}`} className="tile" style={{ "--c": TINTS[tint] } as React.CSSProperties}>
+    <Link to={`/${n.name}`} className={cn("tile", className)} style={{ "--c": TINTS[tint] } as React.CSSProperties}>
       {days !== null && isSoon(days) ? <span className="tile-badge hot">!</span> : null}
       <Avatar name={n.name} size={64} ring className="!size-[46cqw]" />
       {/* two lines, wrapping after a dot; only really long names are shortened */}
