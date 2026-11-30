@@ -1,6 +1,7 @@
 import { type Address, type PublicClient, namehash, zeroAddress } from "viem"
 import { base } from "viem/chains"
 import { publicClientFor } from "./clients"
+import { type WriteFlavour, profileWrites } from "./capabilities"
 
 /**
  * Basenames (*.base.eth) keep their records on Base: the Base registry names each one's owner and
@@ -19,7 +20,18 @@ const registryAbi = [
   { type: "function", name: "isApprovedForAll", stateMutability: "view", inputs: [{ type: "address" }, { type: "address" }], outputs: [{ type: "bool" }] },
 ] as const
 
-export type BasenameTarget = { owner: Address | null; resolver: Address | null; /** the connected wallet may write (owner or approved operator) */ canWrite: boolean }
+export type BasenameTarget = {
+  owner: Address | null
+  /** this name's own resolver on Base, from the Base registry: names can use different ones */
+  resolver: Address | null
+  /** the connected wallet may write (owner or approved operator) */
+  canWrite: boolean
+  /** this resolver has profile setters and multicall, so the app can publish to it; and in which form */
+  writable: boolean
+  flavour: WriteFlavour | null
+  /** this resolver answers text() itself, so its records can be read straight from Base */
+  readable: boolean
+}
 
 export const baseClient = (): PublicClient => publicClientFor(base)
 
@@ -37,5 +49,14 @@ export async function fetchBasenameTarget(name: string, account: Address | undef
     canWrite = o.toLowerCase() === account.toLowerCase()
     if (!canWrite) canWrite = await client.readContract({ address: BASE_REGISTRY, abi: registryAbi, functionName: "isApprovedForAll", args: [o, account] }).catch(() => false)
   }
-  return { owner: o, resolver: r, canWrite }
+  // inspect this name's own resolver: what it can do decides whether it can be edited and read here
+  const caps = r ? await profileWrites(client, r).catch(() => null) : null
+  return {
+    owner: o,
+    resolver: r,
+    canWrite,
+    writable: !!caps && caps.profileWrite !== null && caps.multicall,
+    flavour: caps?.profileWrite ?? null,
+    readable: !!caps?.readsText,
+  }
 }

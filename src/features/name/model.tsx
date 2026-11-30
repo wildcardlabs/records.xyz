@@ -112,7 +112,7 @@ function useNameModel(name: string) {
   const checkingEdit = basename ? l2.isLoading : editTextAuthority.isLoading || editAddrAuthority.isLoading
   const canPublishAccounts = accountsAuthority.data?.canPublish ?? false
   // while Base is being asked, don't call the name uneditable: the permission check shows instead
-  const profileWritable = basename ? l2.isLoading || !!l2Target?.resolver : !!data?.capabilities?.profileWrite
+  const profileWritable = basename ? l2.isLoading || !!l2Target?.writable : !!data?.capabilities?.profileWrite
   const isOwnerOrManager = sameAddr(owner.data?.owner, address) || sameAddr(owner.data?.manager, address) || (basename && sameAddr(l2Target?.owner, address))
   const ownerAddr = (basename ? l2Target?.owner : null) ?? owner.data?.owner ?? null
   const notYours = !checkingEdit && !canEditProfile && !isOwnerOrManager && owner.data !== undefined
@@ -132,7 +132,7 @@ function useNameModel(name: string) {
         : data?.noResolver
           ? { kind: "no-resolver", art: "🧩", tone: "info", title: `${name} has no resolver yet`, body: "Set one in the ENS app, then add records here." }
           : !profileWritable
-            ? { kind: "unsupported", art: "🔒", tone: "info", title: "This name's resolver can't be edited here" }
+            ? { kind: "unsupported", art: "🔒", tone: "info", title: basename ? "This Basename's resolver can't be edited here" : "This name's resolver can't be edited here" }
             : checkingEdit
               ? { kind: "checking", art: "⏳", tone: "wait", title: "Checking permissions…" }
               : !canEditProfile
@@ -146,7 +146,7 @@ function useNameModel(name: string) {
     name,
     writeChain.chain.id,
     basename ? l2Target?.resolver : data?.resolver,
-    basename ? { data: "node", profile: "node" } : { data: data?.capabilities?.writeFlavour ?? "node", profile: data?.capabilities?.profileWrite ?? "node" }
+    basename ? { data: "node", profile: l2Target?.flavour ?? "node" } : { data: data?.capabilities?.writeFlavour ?? "node", profile: data?.capabilities?.profileWrite ?? "node" }
   )
   const stateFor = (group: PublishGroup): PublishState => ({
     sending: publisher.sending && publisher.active === group,
@@ -158,7 +158,7 @@ function useNameModel(name: string) {
   const links = useResolverLinks(name, recordsChainId, data?.resolver, hasLinks)
   const siblings = React.useMemo(() => siblingsOf(links.data?.rows, name), [links.data, name])
   // on ENSv2 the profile may be shared and the indexer may lag a link: read values from the chain
-  const profile = useProfile(name, recordsChainId, Object.keys(drafts.records), basename && l2Target?.resolver ? { l2: { client: baseClient(), resolver: l2Target.resolver } } : { chainFirst: hasLinks, keyNames: siblings })
+  const profile = useProfile(name, recordsChainId, Object.keys(drafts.records), basename && l2Target?.resolver && l2Target.readable ? { l2: { client: baseClient(), resolver: l2Target.resolver } } : { chainFirst: hasLinks, keyNames: siblings })
   const canLink = hasLinks && !!linkAuthority.data?.canPublish
   const defaultRecordId = links.data?.rows.find((r) => r.isDefault)?.recordId ?? "0"
   const myRecordId = effectiveRecord(links.data?.rows.find((r) => !r.isDefault && r.name === name), defaultRecordId)
@@ -278,7 +278,7 @@ function useNameModel(name: string) {
   /** may the connected wallet publish this group, and can the resolver take it at all */
   const can: Record<PublishGroup, { allowed: boolean; checking: boolean; capable: boolean; incapable?: string }> = {
     accounts: { allowed: canPublishAccounts, checking: accountsAuthority.isLoading, capable: !!data?.supportsData, incapable: "This name's resolver doesn't support wallets on the record." },
-    records: { allowed: basename ? canEditProfile : recordsAuthority.data?.canPublish ?? false, checking: basename ? l2.isLoading : recordsAuthority.isLoading, capable: profileWritable, incapable: data?.noResolver ? `${name} has no resolver.` : "This name's resolver can't be edited here." },
+    records: { allowed: basename ? canEditProfile : recordsAuthority.data?.canPublish ?? false, checking: basename ? l2.isLoading : recordsAuthority.isLoading, capable: profileWritable, incapable: basename ? (l2Target?.resolver ? "This Basename's resolver can't be edited here." : `${name} has no resolver on Base.`) : data?.noResolver ? `${name} has no resolver.` : "This name's resolver can't be edited here." },
     access: { allowed: accessAuthority.data?.canPublish ?? false, checking: accessAuthority.isLoading, capable: hasRoles },
     links: { allowed: canLink, checking: linkAuthority.isLoading, capable: hasLinks },
   }

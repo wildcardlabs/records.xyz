@@ -99,5 +99,29 @@ export async function resolverCapabilities(client: PublicClient, name: string, r
   }
 }
 
+export type ProfileWrites = {
+  /** text/address setters and the node-or-name form they take, or null when it has none */
+  profileWrite: WriteFlavour | null
+  multicall: boolean
+  /** answers text(node,key) itself, so it can be read directly (not only through ENS on L1) */
+  readsText: boolean
+  inspected: Address[]
+}
+
+const TEXT_READ = "59d1d43c" // text(bytes32,string)
+
+/**
+ * What one resolver, on any chain, can do for profile records, from its proxy-resolved bytecode.
+ * Used for resolvers off L1 (Basenames on Base), where the Universal Resolver can't be asked.
+ */
+export async function profileWrites(client: PublicClient, resolver: Address): Promise<ProfileWrites> {
+  const { codes, inspected } = await collectCode(client, resolver)
+  const blob = codes.join("").toLowerCase()
+  const has = (sel: string) => blob.includes(sel)
+  const profileWrite: WriteFlavour | null =
+    has(PROFILE_SELECTORS.setTextName) || has(PROFILE_SELECTORS.setAddressName) ? "name" : has(PROFILE_SELECTORS.setTextNode) || has(PROFILE_SELECTORS.setAddrNode) ? "node" : null
+  return { profileWrite, multicall: has(SELECTORS.multicall), readsText: has(TEXT_READ), inspected }
+}
+
 /** True when ENSIP-28 records can be both read and written on this resolver. */
 export const supportsOwnedAccounts = (c: ResolverCapabilities) => c.readsData && c.writeFlavour !== null
