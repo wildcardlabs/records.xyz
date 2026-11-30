@@ -69,8 +69,9 @@ export default function RenewApp() {
   const priceLabel = label && renewable ? label : SAMPLE_LABEL
   const tierList = useMemo(() => (pricing.data ? discountTiers(pricing.data) : []), [pricing.data])
   const costs = useMemo(() => (pricing.data ? tierCosts(pricing.data, priceLabel, token.decimals) : []), [pricing.data, priceLabel, token.decimals])
-  // the budget starts at the six-year entry price for this name, the point where a dollar buys the most time
-  const defaultUsd = costs.length && costs[costs.length - 1] > 0n ? fmtToken(costs[costs.length - 1], token.decimals) : ""
+  // the budget starts at one year for this name, the usual ask; the nudge under the slider offers the bigger tiers
+  const oneYear = pricing.data ? ceilToCent(priceFor(pricing.data, priceLabel, YEAR), token.decimals) : 0n
+  const defaultUsd = oneYear > 0n ? fmtToken(oneYear, token.decimals) : ""
   const usdText = usd ?? defaultUsd
   const budgetAmount = parseDollars(usdText, token.decimals)
   // ens-budget's solver, run locally on every change so the pig and the cards answer at once
