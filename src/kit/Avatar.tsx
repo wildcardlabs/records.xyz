@@ -19,10 +19,14 @@ export function avatarGradient(seed: string) {
  * Pass `name` for ENS names so the metadata service is tried when `src` is unknown.
  */
 function Avatar({ src, name, seed, size = 48, className, ring }: { src?: string | null; name?: string | null; seed?: string; size?: number; className?: string; ring?: boolean }) {
-  const url = src === undefined && name ? `https://metadata.ens.domains/mainnet/avatar/${name}` : src
-  const [broken, setBroken] = useState<string | null>(null)
+  // the name's own avatar url first; if it fails (or none was given) the ENS metadata service, which
+  // resolves avatar records (NFTs, ipfs, offchain names) itself
+  const meta = name && !/^0x/i.test(name) ? `https://metadata.ens.domains/mainnet/avatar/${name}` : null
+  const [broken, setBroken] = useState<string[]>([])
+  const candidates = [src === undefined ? null : src, src === null ? null : meta].filter((u): u is string => !!u && !broken.includes(u))
+  const url = src === undefined ? (meta && !broken.includes(meta) ? meta : null) : candidates[0] ?? null
   const key = seed ?? name ?? "?"
-  const showImg = !!url && broken !== url
+  const showImg = !!url
   const letter = name && !/^0x/i.test(name) ? [...name][0]?.toUpperCase() : ""
   return (
     <span
@@ -30,7 +34,7 @@ function Avatar({ src, name, seed, size = 48, className, ring }: { src?: string 
       style={{ width: size, height: size, background: avatarGradient(key), fontSize: size * 0.42 }}
     >
       {showImg ? (
-        <img src={url!} alt="" referrerPolicy="no-referrer" loading="lazy" onError={() => setBroken(url!)} className="absolute inset-0 size-full object-cover" />
+        <img src={url!} alt="" referrerPolicy="no-referrer" loading="lazy" onError={() => setBroken((b) => [...b, url!])} className="absolute inset-0 size-full object-cover" />
       ) : (
         <span className="drop-shadow-[0_1px_1px_rgba(0,0,0,.18)]">{letter}</span>
       )}

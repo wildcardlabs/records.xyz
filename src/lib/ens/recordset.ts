@@ -68,7 +68,10 @@ export async function fetchRecordSet(client: PublicClient, name: string, records
   } else if (hasBigName(recordsChainId)) {
     try {
       const bn = await fetchBigName(recordsChainId, name)
-      if (bn) {
+      // an empty answer usually means the indexer doesn't follow this name's resolver (offchain or
+      // custom resolvers): read the chain rather than show an empty profile
+      const indexed = !!bn && (Object.values(bn.texts).some(Boolean) || Object.values(bn.addresses).some((v) => !isEmpty(v)))
+      if (bn && indexed) {
         for (const [k, v] of Object.entries(bn.texts)) if (v) values[textDef(k).id] = v
         for (const [ct, v] of Object.entries(bn.addresses)) if (!isEmpty(v)) values[addressDef(Number(ct)).id] = v
         // the indexer does not carry the content hash; fetch it from chain alongside

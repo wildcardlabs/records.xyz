@@ -60,7 +60,7 @@ export default function WalletsApp() {
   return (
     <Screen>
       <TopBar
-        title="Wallets"
+        title="Proven Wallets"
         art="🤝"
         sub={m.name}
         back={`/${m.name}`}
