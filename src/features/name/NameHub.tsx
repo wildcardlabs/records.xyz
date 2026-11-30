@@ -5,6 +5,7 @@ import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
 import { useName } from "./model"
 import { useQuests } from "./quests"
+import { CONTENTHASH_ID, isRedirect } from "@/lib/ens/redirect"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
 
@@ -29,7 +30,9 @@ export default function NameHub() {
   const alreadyPrimary = !!address && (m.primaryFor(60, address) !== null || m.primaryFor(0x80000000, address) !== null)
   const { quests, stars, ready } = useQuests(m)
   // how many tiles the Explore shelf will show (keep in step with the tiles below)
-  const exploreCount = 2 + (hasBigName(m.recordsChainId) ? 1 : 0) + (eth2ld ? 1 : 0) + (m.hasRoles ? 1 : 0) + (m.hasLinks ? 1 : 0) + (isMyAddress && !alreadyPrimary ? 1 : 0)
+  const canRedirect = m.name.endsWith(".eth") && !m.basename
+  const redirectOn = isRedirect(m.profile.set?.values?.[CONTENTHASH_ID])
+  const exploreCount = 2 + (canRedirect ? 1 : 0) + (hasBigName(m.recordsChainId) ? 1 : 0) + (eth2ld ? 1 : 0) + (m.hasRoles ? 1 : 0) + (m.hasLinks ? 1 : 0) + (isMyAddress && !alreadyPrimary ? 1 : 0)
   const nextQuest = mine ? quests.find((q) => !q.done) : undefined
 
   // the one thing to do next, most urgent first
@@ -150,6 +153,7 @@ export default function NameHub() {
           <Rail pairs={exploreCount === 4}>
             <Tile art="😎" title="Profile" tint="lilac" to={`/${m.name}/profile`} badge={counts.records || undefined} hot={counts.records > 0} />
             <Tile art="🤝" title="Proven Wallets" tint="mint" to={`/${m.name}/wallets`} badge={counts.accounts || (m.onChain.length ? m.onChain.length : undefined)} hot={counts.accounts > 0} />
+            {canRedirect ? <Tile art="🪧" title="Redirect" tint="sand" to={`/${m.name}/redirect`} sub={m.profile.isLoading ? undefined : redirectOn ? "On" : "Off"} /> : null}
             {hasBigName(m.recordsChainId) ? <Tile art="🕰️" title="History" tint="butter" to={`/${m.name}/history`} /> : null}
             {eth2ld ? <Tile art="🗓️" title="Extend" tint="peach" to={`/renew/${m.name}`} sub={days !== null && !m.expired ? `${days.toLocaleString()} days` : undefined} /> : null}
             {m.hasRoles ? <Tile art="🔑" title="Who Can Edit" tint="ice" to={`/${m.name}/access`} badge={counts.access || undefined} hot={counts.access > 0} /> : null}

@@ -74,7 +74,7 @@ Shell: `useShell()` gives `openSearch()` and `openWallet()`. The tab bar is glob
   `explorer` `spotter` `hello` `collector` `upgraded` (already wired) ·
   `time` open a history · `picture` `story` `linked` (profile quests; auto-awarded for owners on the
   name hub, also award when the matching record is published) · `primary` primary name set ·
-  `handshake` a wallet signed its consent · `launch` any publish mined (PublishDock does it) ·
+  `handshake` a wallet signed its consent · `launch` any publish mined (PublishDock does it) · `signpost` a redirect turned on ·
   `extender` any extension mined · `saver` extension ≥ 2 years · `six` ≥ 6 years ·
   `keys` access change mined (dock does it) · `sharer` link mined (dock does it) · `builder`
   contract named.

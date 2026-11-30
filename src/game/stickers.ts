@@ -5,7 +5,7 @@
  */
 export type StickerId =
   | "hello" | "explorer" | "spotter" | "picture" | "story" | "linked" | "primary" | "handshake"
-  | "launch" | "extender" | "saver" | "six" | "builder" | "keys" | "time" | "collector" | "upgraded" | "sharer"
+  | "launch" | "signpost" | "extender" | "saver" | "six" | "builder" | "keys" | "time" | "collector" | "upgraded" | "sharer"
 
 export type Sticker = { id: StickerId; art: string; title: string; how: string }
 
@@ -20,6 +20,7 @@ export const STICKERS: Sticker[] = [
   { id: "primary", art: "⭐", title: "Main Character", how: "Set a primary name" },
   { id: "handshake", art: "🤝", title: "Handshake", how: "Prove a wallet is yours" },
   { id: "launch", art: "🚀", title: "Lift Off", how: "Publish a change onchain" },
+  { id: "signpost", art: "🪧", title: "Signpost", how: "Point a name at your site" },
   { id: "extender", art: "🗓️", title: "Time Keeper", how: "Extend a name" },
   { id: "saver", art: "🐷", title: "Smart Saver", how: "Extend for 2 years or more" },
   { id: "six", art: "💎", title: "Six-Year Club", how: "Extend for 6 years" },

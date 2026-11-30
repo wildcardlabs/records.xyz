@@ -1,20 +1,11 @@
 import { useState } from "react"
 import { toast } from "sonner"
-import { cn } from "cn"
-import { Art, Btn, Sheet } from "@/kit"
+import { Art, Btn, Sheet, Switch } from "@/kit"
 import { STICKERS, sfx, useStickers } from "@/game"
 import { resetStickers } from "@/game/stickers"
 import { useMute } from "@/game/useMute"
 import { forgetRecent } from "@/lib/recent"
 
-/** A switch: a pill track with a knob. */
-function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cn("relative h-9 w-16 shrink-0 rounded-full transition-colors", on ? "bg-grass" : "bg-[#dedbea]")}>
-      <span className={cn("absolute top-1 left-1 size-7 rounded-full bg-white shadow-[0_2px_4px_rgba(42,37,80,.2)] transition-transform", on && "translate-x-7")} />
-    </button>
-  )
-}
 
 /** Settings: sounds, and clearing what this browser remembers (stickers, recent look-ups). */
 function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {

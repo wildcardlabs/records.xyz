@@ -2,12 +2,18 @@ import { useState } from "react"
 import { Check, ChevronRight, Copy } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "cn"
-import { Addr, Art, Btn, Chip, Row, Rows, Shelf, Skel } from "@/kit"
+import { Addr, Art, Btn, Chip, Row, Rows, Shelf, Skel, Icon } from "@/kit"
 import type { Profile, Social } from "@/lib/ens/profile"
 import { textDef } from "@/lib/records"
 import type { NameModel } from "../model"
 import { ChainBadge, ContentMark, SocialMark, contentTint, socialTint } from "./marks"
 import { chainTitle, recordTitle, shortHash, siteFor, siteKind, targetTitle, host } from "./site"
+import { Link } from "react-router-dom"
+import { REDIRECT_CONTENTHASH } from "@/lib/ens/redirect"
+import { contenthashDef, decodeValue } from "@/lib/records"
+
+/** the redirect page, as the profile shows a content hash (ipfs://…) */
+const REDIRECT_SITE = decodeValue(contenthashDef, REDIRECT_CONTENTHASH)
 
 /** One social as a chunky card: its brand mark, the network, the handle. Tapping opens it (or copies a Discord name). */
 function LinkCard({ s }: { s: Social }) {
@@ -60,6 +66,20 @@ function LinksShelf({ p }: { p: Profile }) {
 function SiteShelf({ p, name }: { p: Profile; name: string }) {
   if (!p.contenthash) return null
   const ch = p.contenthash
+  if (ch === REDIRECT_SITE) {
+    return (
+      <Shelf title="Redirect" art="🪧">
+        <Link to={`/${name}/redirect`} className="card press flex items-center gap-3 p-4 sm:p-5">
+          <Art e="🪧" size={44} />
+          <span className="min-w-0 flex-1">
+            <span className="t-h3 block">{p.url ? `Goes to ${p.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}` : "Redirect on, no destination yet"}</span>
+            <span className="t-small block">Visitors of {name} land there</span>
+          </span>
+          <Icon name="arrow" className="text-[22px] text-soft" />
+        </Link>
+      </Shelf>
+    )
+  }
   const site = siteFor(name, ch)
   return (
     <Shelf title="Onchain Site" art="🪐">

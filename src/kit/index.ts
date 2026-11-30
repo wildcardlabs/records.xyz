@@ -1,5 +1,6 @@
 export { Art } from "./Art"
 export { Mascot } from "./Mascot"
+export { Switch } from "./Switch"
 export { HScroll } from "./HScroll"
 export { ShareButton } from "./ShareButton"
 export { EnsMark } from "./EnsMark"
