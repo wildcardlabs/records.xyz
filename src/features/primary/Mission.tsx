@@ -78,8 +78,8 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
     <Hero
       tone={shining ? "mint" : "sun"}
       visual={<ChainMark target={target} size={72} className="mx-1" />}
-      title={shining ? "Your Default" : waiting ? "Default Set, Not Shown" : "Make It Your Default"}
-      sub={shining ? `Every chain without its own setting shows ${name}` : waiting ? `${name} doesn't point to your wallet on other chains yet` : "One signature covers every chain without its own setting"}
+      title={shining ? "Your Default" : waiting ? "Default Not Shown" : "Make It Your Default"}
+      sub={shining ? `Every chain without its own setting shows ${name}` : waiting ? `Other chains don't show ${name}` : "One signature covers every chain without its own setting"}
       onClick={onOpen}
       go={tx.phase === "mining" ? <Art e="⏳" size={30} className="animate-pulse-soft" /> : shining ? <Art e="✅" size={30} /> : waiting ? <Art e="⚠️" size={30} /> : undefined}
     />

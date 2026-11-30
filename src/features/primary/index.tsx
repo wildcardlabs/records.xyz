@@ -10,11 +10,12 @@ import { useShell } from "@/shell/context"
 import { primaryQueryKey, usePrimaryNames } from "@/hooks/usePrimaryNames"
 import { useMyNames } from "@/hooks/useMyNames"
 import { sameAddr } from "@/lib/format"
-import type { PrimaryTarget } from "@/lib/ens/primary"
+import type { PrimaryRow, PrimaryTarget } from "@/lib/ens/primary"
 import { Step } from "./bits"
 import { Mission } from "./Mission"
 import { Picker } from "./Picker"
-import { Overview } from "./Overview"
+import { Overview, useShown } from "./Overview"
+import { Sky } from "./Sky"
 import { DEFAULT_TARGET, PLANETS, TARGETS, cleanName, fetchPointsTo, listJoin, look, targetKey, withLanded } from "./sky"
 
 /**
@@ -44,6 +45,7 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
   const mine = useMyNames(address)
   const [landed, setLanded] = useState<Record<string, string>>({})
   const rows = useMemo(() => (primary.data ? withLanded(primary.data, landed) : undefined), [primary.data, landed])
+  const { shownOn } = useShown(address, rows)
   const fwd = useQuery({ queryKey: ["primary-points-to", name], queryFn: () => fetchPointsTo(name!), enabled: !!name, staleTime: 60_000, retry: 1 })
   const [picker, setPicker] = useState(false)
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -86,7 +88,12 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
 
   return (
     <>
-      <Overview address={address} rows={rows} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} avatarName={homeName} onTap={(key) => (name ? setOpenKey(key) : setPicker(true))} />
+      <Sky address={address} rows={rows} shownOn={shownOn} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name ? setOpenKey(key) : setPicker(true))} />
+      <WhyWarn rows={rows} shownOn={shownOn} mine={myNames} />
+      {/* the same, in words: each chain's name, where it comes from, and whether it shows */}
+      <div className="mt-3">
+        <Overview address={address} rows={rows} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name ? setOpenKey(key) : setPicker(true))} />
+      </div>
 
       <Step n={1} done={!!name} title="Choose the Name" art="🏷️">
         {name ? (
@@ -133,13 +140,12 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
           </div>
         ) : (
           <div className="grid gap-3">
-            <PointsNote name={name} mine={myNames.includes(name)} error={fwd.isError} onRetry={() => fwd.refetch()} back={back} />
+            {(rows ?? []).some((r) => r.name === name && shownOn(r) === false) ? null : <PointsNote name={name} mine={myNames.includes(name)} error={fwd.isError} onRetry={() => fwd.refetch()} back={back} />}
             <Mission {...missionProps(DEFAULT_TARGET)} />
             {/* each chain's own setting: tap its row in the list at the top (their sheets live here) */}
             {PLANETS.map((t) => (
               <Mission key={targetKey(t)} {...missionProps(t)} sheetOnly />
             ))}
-            <p className="t-small px-2 text-center">To set it on one chain only, tap that chain in the list at the top. A chain with its own setting ignores the default.</p>
           </div>
         )}
       </Step>
@@ -171,6 +177,25 @@ function PointsChip({ loading, error, back }: { loading: boolean; error: boolean
   if (ok.length === TARGETS.length) return <Chip tone="ok"><Art e="✅" size={15} /> Points to you everywhere</Chip>
   if (ok.length === 0) return <Chip tone="err"><Art e="⚠️" size={15} /> Doesn't point to you</Chip>
   return <Chip tone="wait"><Art e="🧭" size={15} /> Points to you on {listJoin(ok.map((t) => (t.kind === "default" ? "other chains" : look(t).title)))}</Chip>
+}
+
+/**
+ * What the sky's ⚠️ means, under the picture: a primary name only shows when the name points back
+ * to the wallet on that chain (apps check both ways). Names the wallet owns get a fix-it button.
+ */
+function WhyWarn({ rows, shownOn, mine }: { rows?: PrimaryRow[]; shownOn: (r: PrimaryRow) => boolean | undefined; mine: string[] }) {
+  const bad = (rows ?? []).filter((r) => r.name && shownOn(r) === false)
+  if (!bad.length) return null
+  const names = [...new Set(bad.map((r) => r.name!))]
+  const name = names[0]
+  const mine1 = bad.filter((r) => r.name === name)
+  const where = listJoin([...mine1.filter((r) => r.target.kind !== "default").map((r) => look(r.target).title), ...(mine1.some((r) => r.target.kind === "default") ? ["other chains"] : [])])
+  const fix = names.length === 1 && mine.includes(name) ? <Btn size="sm" tone="white" to={`/${name}/profile`}>Point it back</Btn> : undefined
+  return (
+    <Note tone="wait" art="⚠️" className="mt-3" title="Why apps don't show it" action={fix}>
+      Apps check both ways, like a name tag: your wallet says it's {names.length === 1 ? name : "a name"}, and that name has to say your wallet back. On {names.length === 1 ? where : "the ⚠️ chains"} it doesn't yet.
+    </Note>
+  )
 }
 
 /** The warning when the name doesn't point back everywhere: apps only show a name that does. */
