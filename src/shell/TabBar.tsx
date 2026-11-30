@@ -19,7 +19,7 @@ function TabBar() {
         <Icon name="house" className="tab-ico" />
         <span>Home</span>
       </NavLink>
-      <button type="button" className="tab-main" onClick={() => { sfx.pop(); openSearch() }} aria-label="Look up an ENS name">
+      <button type="button" className="tab-main" onClick={() => { sfx.pop(); openSearch() }} aria-label="Look Up a Name">
         <Icon name="search" />
       </button>
       {isConnected ? (
@@ -30,7 +30,7 @@ function TabBar() {
       ) : (
         <button type="button" className="tab" onClick={openWallet}>
           <Icon name="wallet" className="tab-ico" />
-          <span>Connect</span>
+          <span>Connect wallet</span>
         </button>
       )}
     </nav>

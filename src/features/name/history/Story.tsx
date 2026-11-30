@@ -24,7 +24,7 @@ type StoryProps = {
   address?: string
   recordsChainId: number
   explorer: string
-  /** the cover's title, e.g. "The Story of seg.eth" */
+  /** the cover's title, e.g. "History of seg.eth" */
   title: string
   /** a picture on the cover beside the book */
   badge?: React.ReactNode
@@ -75,7 +75,7 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
   }
 
   if (!enabled) {
-    return <Empty mood="think" title="No history here yet" body="This network has no indexer to read the story from." />
+    return <Empty mood="think" title="No history here yet" body="History isn't available on this network." />
   }
 
   const first = actions[actions.length - 1]
@@ -130,7 +130,7 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
             <section key={c.key} className="relative">
               {c.newYear ? (
                 <div className={cn("relative z-10 mb-3", ci > 0 && "mt-8")}>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-sun py-1.5 pr-5 pl-3 text-[24px] leading-none font-semibold shadow-[0_4px_0_#e0ad12]">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-sun py-1.5 pr-5 pl-3 text-[24px] leading-none font-semibold shadow-[0_4px_0_color-mix(in_srgb,var(--sun)_70%,var(--ink))]">
                     <Art e="✨" size={26} /> {c.year}
                   </span>
                 </div>

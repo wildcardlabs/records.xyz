@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react"
 import type { Address } from "viem"
 import { cn } from "cn"
-import { Addr, Art, Btn, Chip, Hero, Note, Row, Rows, Screen, Shelf, Skel, TopBar } from "@/kit"
+import { Addr, Art, Btn, Chip, Empty, Faq, Hero, Note, Rows, Screen, Shelf, Skel, TopBar } from "@/kit"
 import { sfx } from "@/game"
-import { useShell } from "@/shell/context"
 import { ACCOUNT_CHAINS } from "@/lib/ens/chains"
 import { daysUntil, sameAddr, shortAddr } from "@/lib/format"
 import { EditNote } from "../EditNote"
@@ -14,6 +13,7 @@ import { InboxSheet } from "./InboxSheet"
 import { ProveSheet } from "./ProveSheet"
 import { ShareCard } from "./ShareCard"
 import { WalletItem } from "./WalletItem"
+import { SHARED_WALLETS_FAQ } from "../access/faq"
 
 const chainOrder = (id: number) => {
   const i = ACCOUNT_CHAINS.findIndex((c) => c.chain.id === id)
@@ -26,7 +26,6 @@ const chainOrder = (id: number) => {
  */
 export default function WalletsApp() {
   const m = useName()
-  const { openWallet } = useShell()
   const [prove, setProve] = useState<{ open: boolean; chainId?: number; target?: Address }>({ open: false })
   const rows = m.walletRows
   const loading = m.record.isLoading
@@ -78,13 +77,9 @@ export default function WalletsApp() {
         ) : null}
         {expiredBlock ? <EditNote className="mt-4" /> : null}
 
-        {/* the one thing to do here */}
-        {loading || m.record.isError ? null : !m.isConnected ? (
-          m.canAddAccount ? <Hero className="mt-5" tone="mint" art="👛" title={`Is ${m.name} Yours?`} sub="Connect to prove your wallets belong to it" onClick={openWallet} /> : null
-        ) : !m.canAddAccount ? (
-          <Note tone="info" art="🧩" className="mt-5" title={m.data?.noResolver ? `${m.name} has no resolver yet` : "This name can't list wallets yet"}>
-            {m.data?.noResolver ? "Set one in the ENS app first." : "Its resolver doesn't support wallets on the record (ENSIP-28)."}
-          </Note>
+        {/* the one thing to do here (a name that can't hold proofs says so in the scoreboard, for everyone) */}
+        {loading || m.record.isError || !m.canAddAccount ? null : !m.isConnected ? (
+          <EditNote className="mt-5" />
         ) : deciding && !related ? null : !related ? (
           <Note tone="info" art="👀" className="mt-5" title="You're visiting">
             {m.name} isn't yours and doesn't point at {shortAddr(me!)}, so there's nothing for this wallet to sign here.
@@ -97,7 +92,7 @@ export default function WalletsApp() {
 
         {/* the list */}
         {loading || rows.length > 0 ? (
-          <Shelf title="On the Record" art="📜" action={rows.length ? <span className="text-soft">{rows.length}</span> : undefined}>
+          <Shelf title="Proven Wallets" art="🤝" action={rows.length ? <span className="text-soft">{rows.length}</span> : undefined}>
             {loading ? (
               <Rows>
                 {[0, 1, 2].map((i) => (
@@ -140,7 +135,7 @@ export default function WalletsApp() {
           </Shelf>
         ) : null}
 
-        <Faq />
+        {m.data && !m.canAddAccount ? null : <WalletsFaq />}
 
         <PublishDock group="accounts" />
       </div>
@@ -160,7 +155,20 @@ function Scoreboard() {
   const faces = m.walletRows.slice(0, 6)
   const extra = m.walletRows.length - faces.length
   const days = m.nextExpiry ? daysUntil(m.nextExpiry) : null
-  const title = proven > 0 ? `${proven} ${proven === 1 ? "Wallet" : "Wallets"} Proven` : live.length > 0 ? "None Proven Right Now" : m.walletRows.length > 0 ? "Waiting to Publish" : "No Wallets Yet"
+  // nothing on the list: the same friendly empty state as everywhere else
+  if (!loading && m.walletRows.length === 0) {
+    if (m.record.isError) return null
+    const cant = !!m.data && !m.canAddAccount
+    return (
+      <Empty
+        className="!pt-4 !pb-2"
+        mood={cant ? "think" : "wave"}
+        title={cant ? `${m.name} can't hold proven wallets` : "No proven wallets yet"}
+        body={cant ? (m.data?.noResolver ? "It needs setting up in the ENS App first." : "Its settings don't support them.") : `Wallets that sign for ${m.name} show up here.`}
+      />
+    )
+  }
+  const title = proven > 0 ? `${proven} ${proven === 1 ? "Wallet" : "Wallets"} Proven` : live.length > 0 ? "None Proven Right Now" : "Waiting to Publish"
 
   return (
     <section className="card relative mt-1 overflow-hidden">
@@ -194,7 +202,7 @@ function Scoreboard() {
           <>
             <h2 className="t-title">{title}</h2>
             <p className="t-body mt-1">
-              {live.length > 0 ? `Wallets that signed to say they belong to ${m.name}` : m.walletRows.length > 0 ? "They show here for everyone once the owner publishes." : m.data && !m.canAddAccount ? `${m.name} can't hold wallet proofs.` : `Wallets that sign for ${m.name} show up here.`}
+              {live.length > 0 ? `Wallets that signed to say they belong to ${m.name}` : "They show here for everyone once the owner publishes."}
             </p>
             {live.length > 0 ? (
               <>
@@ -203,7 +211,7 @@ function Scoreboard() {
                     <span>{proven} of {live.length} check out</span>
                     {live.length > proven ? <span className="text-soft">{live.length - proven} need{live.length - proven === 1 ? "s" : ""} a new signature</span> : <span className="text-ok">All good</span>}
                   </div>
-                  <div className="h-3 overflow-hidden rounded-full bg-[#efe7da]">
+                  <div className="h-3 overflow-hidden rounded-full bg-sand">
                     <div className="h-full rounded-full bg-grass transition-[width] duration-700" style={{ width: `${(proven / live.length) * 100}%` }} />
                   </div>
                 </div>
@@ -264,7 +272,7 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
   }
   return (
     <>
-      <Hero className="mt-5" art="🤝" title="Prove My Wallet" sub={`Sign to show it belongs to ${m.name}`} onClick={onProve} />
+      <Hero className="mt-5" art="🤝" title="Prove Your Wallet" sub={`Sign to show it belongs to ${m.name}`} onClick={onProve} />
       <p className="t-small mt-2.5 flex items-center justify-center gap-1.5 text-center">
         <Art e="🚀" size={16} /> {m.can.accounts.allowed ? "Sign, then publish it in one transaction." : "Your wallet signs, then the owner publishes it."}
       </p>
@@ -273,49 +281,42 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
 }
 
 /** Short answers to what people ask. */
-function Faq() {
+function WalletsFaq() {
   const m = useName()
-  const items: { art: string; q: string; a: React.ReactNode }[] = [
-    {
-      art: "💸",
-      q: "Can I send money to these wallets?",
-      a: (
-        <div className="grid gap-3">
-          <p>No. Use the payment addresses on the profile. A wallet here only says it belongs to {m.name}.</p>
-          <div><Btn size="sm" tone="white" to={`/${m.name}/profile`}>See the profile</Btn></div>
-        </div>
-      ),
-    },
-    {
-      art: "🎨",
-      q: "What do the colours mean?",
-      a: (
-        <ul className="grid gap-2.5">
-          {LEGEND.map((s) => (
-            <li key={s} className="flex items-start gap-2.5">
-              <Chip tone={STATUS[s].tone} className="mt-px shrink-0"><Art e={STATUS[s].art} size={14} /> {STATUS[s].chip}</Chip>
-              <span>{STATUS[s].line}</span>
-            </li>
-          ))}
-        </ul>
-      ),
-    },
-    { art: "✍️", q: "Who can add a wallet?", a: <p>Any wallet can sign for {m.name}. Only the owner can publish it.</p> },
-    { art: "⏳", q: "Can I take a signature back?", a: <p>Not before it ends. The owner can remove the wallet from the list at any time.</p> },
-    ...(m.data?.resolver && m.data.supportsData
-      ? [{ art: "🗄️", q: "Where is this kept?", a: <p>On the name's resolver, <Addr value={m.data.resolver} explorer={m.explorer} />.</p> }]
-      : []),
-    ...(m.hasLinks
-      ? [{ art: "🔗", q: "Do wallets travel with a shared profile?", a: <p>They show on every name using the profile, but each signature names one name and only counts there.</p> }]
-      : []),
-  ]
   return (
-    <Shelf title="Good to Know" art="💡">
-      <Rows>
-        {items.map((it) => (
-          <Row key={it.q} lead={<Art e={it.art} size={30} />} title={<span className="!text-[16px]">{it.q}</span>} more={<div className="t-body !text-ink">{it.a}</div>} />
-        ))}
-      </Rows>
-    </Shelf>
+    <Faq
+      items={[
+        {
+          art: "💸",
+          q: "Can I send money to these wallets?",
+          a: (
+            <div className="grid gap-3">
+              <p>No. Use the payment addresses on the profile. A wallet here only says it belongs to {m.name}.</p>
+              <div><Btn size="sm" tone="white" to={`/${m.name}/profile`}>See the profile</Btn></div>
+            </div>
+          ),
+        },
+        {
+          art: "🎨",
+          q: "What do the colours mean?",
+          a: (
+            <ul className="grid gap-2.5">
+              {LEGEND.map((s) => (
+                <li key={s} className="flex items-start gap-2.5">
+                  <Chip tone={STATUS[s].tone} className="mt-px shrink-0"><Art e={STATUS[s].art} size={14} /> {STATUS[s].chip}</Chip>
+                  <span>{STATUS[s].line}</span>
+                </li>
+              ))}
+            </ul>
+          ),
+        },
+        { art: "✍️", q: "Who can add a wallet?", a: <p>Any wallet can sign for {m.name}. Only the owner can publish it.</p> },
+        { art: "⏳", q: "Can I take a signature back?", a: <p>Not before it ends. The owner can remove the wallet from the list at any time.</p> },
+        ...(m.data?.resolver && m.data.supportsData
+          ? [{ art: "🗄️", q: "Where is this kept?", a: <p>In the contract that holds {m.name}'s records, <Addr value={m.data.resolver} explorer={m.explorer} />.</p> }]
+          : []),
+        ...(m.hasLinks ? [SHARED_WALLETS_FAQ] : []),
+      ]}
+    />
   )
 }

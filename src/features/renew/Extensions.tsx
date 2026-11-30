@@ -2,9 +2,10 @@ import { useEffect, useMemo } from "react"
 import { Link } from "react-router-dom"
 import type { Hex } from "viem"
 import { cn } from "cn"
-import { Addr, Art, Chip, Empty, Shelf, Skel } from "@/kit"
+import { Addr, Art, Chip, Empty, Shelf, Skel, TINTS } from "@/kit"
 import { useHistory } from "@/hooks/useNameHistory"
 import { expiryText } from "@/lib/ens/history"
+import { MOMENT_LOOK } from "@/features/name/history/story"
 import { MAINNET, niceDate } from "./logic"
 
 const EXTENSION_ACTIONS = new Set(["registration_renewed", "expiry_changed", "registration_granted", "registration_reserved"])
@@ -12,12 +13,9 @@ const SHOWN = 10
 
 export type FreshExtension = { tx: Hex; at: number; until: bigint }
 type What = "extended" | "upgraded" | "reserved" | "registered"
-const LOOK: Record<What, { art: string; label: string; tint: string }> = {
-  extended: { art: "🗓️", label: "Extended", tint: "bg-peach" },
-  upgraded: { art: "🌟", label: "Upgraded to ENSv2", tint: "bg-lilac" },
-  reserved: { art: "📦", label: "Reserved on ENSv2", tint: "bg-ice" },
-  registered: { art: "🎉", label: "Registered", tint: "bg-mint" },
-}
+/** the history's picture and colour for each kind of moment, so one event looks the same on both screens */
+const LABEL: Record<What, string> = { extended: "Extended", upgraded: "Upgraded to ENSv2", reserved: "Reserved on ENSv2", registered: "Registered" }
+const LOOK = (w: What) => ({ ...MOMENT_LOOK[w], label: LABEL[w] })
 
 /** "2032-12-04" → "Dec 4, 2032" */
 const niceIso = (iso: string) => (iso === "none" ? null : niceDate(Date.parse(`${iso}T00:00:00Z`) / 1000))
@@ -83,10 +81,10 @@ export function Extensions({ name, fresh }: { name: string; fresh: FreshExtensio
           {/* the line through the dots */}
           <span aria-hidden className="absolute top-8 bottom-8 left-[39px] w-1 rounded-full bg-sand" />
           {rows.slice(0, SHOWN).map((r, i) => {
-            const look = LOOK[r.what]
+            const look = LOOK(r.what)
             return (
               <li key={r.id} className={cn("relative flex items-center gap-3 py-2.5", r.pending && "animate-popin")} style={{ animationDelay: r.pending ? undefined : `${Math.min(i, 6) * 40}ms` }}>
-                <span className={cn("relative grid size-12 shrink-0 place-items-center rounded-full ring-4 ring-white", look.tint, r.pending && "animate-pulse-soft")}>
+                <span className={cn("relative grid size-12 shrink-0 place-items-center rounded-full ring-4 ring-white", r.pending && "animate-pulse-soft")} style={{ background: TINTS[look.tint] }}>
                   <Art e={look.art} size={26} />
                 </span>
                 <span className="min-w-0 flex-1">

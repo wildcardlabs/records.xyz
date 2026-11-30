@@ -59,6 +59,7 @@ Read this whole file before writing a screen. Then look at the finished examples
 | `Empty art title body action` | empty and error states |
 | `Skel` | shimmer placeholder |
 | `Dots total at` | step progress |
+| `Meter value max` | how full something is (the sticker book): the one progress bar |
 | `Avatar src name seed size ring` | round avatar with gradient+letter fallback |
 | `Addr value explorer kind chars` | short address/hash with copy + explorer |
 | `TxSteps phase hash explorer` | sign → onchain → done progress for any transaction |

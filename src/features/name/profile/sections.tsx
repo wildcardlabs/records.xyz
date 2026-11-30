@@ -97,7 +97,7 @@ function SiteShelf({ p, name }: { p: Profile; name: string }) {
         </div>
         {site ? (
           <Btn block href={site} className="sm:!w-auto">
-            <Art e="🚀" size={22} /> Open {siteKind(ch).replace(/ site$/, "")} site
+            <Art e="🪐" size={22} /> Open {siteKind(ch).replace(/ site$/, "")} site
           </Btn>
         ) : (
           <p className="t-small">Opens in ENS-aware browsers.</p>
@@ -150,12 +150,15 @@ function PayShelf({ p, m }: { p: Profile; m: NameModel }) {
   )
 }
 
+/** keys some people write that don't have a friendly name of their own */
+const OTHER_LABELS: Record<string, string> = { pgp: "PGP" }
+
 /** text records under keys apps don't read, so nothing is lost */
 function OtherShelf({ p }: { p: Profile }) {
   if (!p.other.length) return null
   return (
-    <Shelf title="Other Records" art="🗃️">
-      <p className="t-small -mt-1 mb-3 px-1">Keys most apps don't read.</p>
+    <Shelf title="Extra Info" art="🗃️">
+      <p className="t-small -mt-1 mb-3 px-1">Most apps don't read these.</p>
       <Rows>
         {p.other.map((o) => {
           const link = /^https?:\/\//i.test(o.value)
@@ -163,7 +166,7 @@ function OtherShelf({ p }: { p: Profile }) {
             <Row
               key={o.key}
               lead={<Art e="🗝️" size={28} />}
-              title={<span className="mono break-all">{o.key}</span>}
+              title={OTHER_LABELS[o.key] ?? <span className="mono break-all">{o.key}</span>}
               sub={<span className="line-clamp-3 break-all">{link ? host(o.value) : o.value}</span>}
               href={link ? o.value : undefined}
             />
@@ -171,26 +174,6 @@ function OtherShelf({ p }: { p: Profile }) {
         })}
       </Rows>
     </Shelf>
-  )
-}
-
-/** where the data came from */
-function SourceLine({ p }: { p: Profile }) {
-  if (p.source !== "bigname") return null
-  return (
-    <p className="t-tiny mt-6 text-center">
-      Indexed by{" "}
-      {p.indexer === "goldsky" ? (
-        <a className="font-semibold text-soft underline decoration-faint underline-offset-2 hover:text-primary" href="https://ens-api.goldsky.com/docs" target="_blank" rel="noreferrer">
-          Goldsky
-        </a>
-      ) : (
-        <a className="font-semibold text-soft underline decoration-faint underline-offset-2 hover:text-primary" href="https://bigname.sh" target="_blank" rel="noreferrer">
-          bigname
-        </a>
-      )}
-      {p.asOfBlock ? ` · block ${p.asOfBlock.toLocaleString()}` : ""}
-    </p>
   )
 }
 
@@ -209,4 +192,4 @@ function SectionsSkeleton() {
   )
 }
 
-export { LinksShelf, SiteShelf, PayShelf, OtherShelf, SourceLine, SectionsSkeleton }
+export { LinksShelf, SiteShelf, PayShelf, OtherShelf, SectionsSkeleton }

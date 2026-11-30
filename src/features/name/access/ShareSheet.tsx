@@ -58,16 +58,16 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
     try {
       const client = publicClient(m.recordsChainId)
       const theirResolver = await findResolver(client, target)
-      if (!theirResolver || !isAddressEqual(theirResolver, resolver)) return setError(`${target} uses a different resolver, so it can't share this card.`)
+      if (!theirResolver || !isAddressEqual(theirResolver, resolver)) return setError(`${target} has different settings, so it can't share this profile.`)
       const theirOwn = (await client.readContract({ address: resolver, abi: linkAbi, functionName: "getRecordId", args: [namehash(target)] })).toString()
       const theirs = theirOwn !== "0" ? theirOwn : m.defaultRecordId
       if (direction === "theirs-to-mine") {
         if (m.myRecordId === "0") return setError(`${m.name} has no profile yet. Write one first.`)
-        if (theirs === m.myRecordId) return setError(`${target} already shows ${m.name}'s card.`)
+        if (theirs === m.myRecordId) return setError(`${target} already shows ${m.name}'s profile.`)
         m.drafts.addLink({ sourceName: target, recordId: m.myRecordId, scope: `${target} uses ${m.name}'s profile` })
       } else {
         if (theirs === "0") return setError(`${target} has no profile yet.`)
-        if (theirs === m.myRecordId) return setError(`${m.name} already shows ${target}'s card.`)
+        if (theirs === m.myRecordId) return setError(`${m.name} already shows ${target}'s profile.`)
         m.drafts.addLink({ sourceName: m.name, recordId: theirs, scope: `${m.name} uses ${target}'s profile` })
       }
       sfx.yay()
@@ -81,7 +81,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Share the Profile" art="🧩" sub="Two names, one card. Change it from either.">
+    <Sheet open={open} onOpenChange={onOpenChange} title="Share the Profile" art="🧩" sub="Two names, one profile. Change it from either.">
       <div className="grid gap-5 pb-4">
         <div>
           <Field label="Which name?" placeholder={picks.length > MAX_PICKS ? `Type to find one of your ${picks.length} names` : "alice.eth"} value={other} autoCapitalize="none" autoComplete="off" spellCheck={false} onChange={(e) => setOther(e.target.value)} error={error} />
@@ -93,18 +93,18 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
                   {n}
                 </Pick>
               ))}
-              {matches.length === 0 ? <span className="t-small px-1">None of yours match. Any name on this resolver works.</span> : null}
+              {matches.length === 0 ? <span className="t-small px-1">None of yours match. Any name that shares these settings works.</span> : null}
             </div>
           ) : m.address && mine.isLoading ? (
             <p className="t-small mt-2 px-1">Finding your names…</p>
           ) : null}
         </div>
 
-        <div role="radiogroup" aria-label="whose card to keep" className="grid gap-2">
-          <div className="px-1 text-[15px] font-semibold">Whose card do they keep?</div>
+        <div role="radiogroup" aria-label="whose profile to keep" className="grid gap-2">
+          <div className="px-1 text-[15px] font-semibold">Whose profile do they keep?</div>
           <Choice
             art={<Avatar name={m.name} size={40} />}
-            title={`${m.name}'s card`}
+            title={`${m.name}'s profile`}
             sub={m.myRecordId === "0" ? `${m.name} has no profile yet` : `${shown} starts showing ${m.name}'s profile`}
             on={direction === "theirs-to-mine"}
             disabled={m.myRecordId === "0"}
@@ -112,7 +112,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
           />
           <Choice
             art={other.trim() ? <Avatar name={other.trim()} size={40} /> : <Art e="🧩" size={40} />}
-            title={other.trim() ? `${other.trim()}'s card` : "The other name's card"}
+            title={other.trim() ? `${other.trim()}'s profile` : "The other name's profile"}
             sub={`${m.name} starts showing ${other.trim() ? `${other.trim()}'s` : "its"} profile`}
             on={direction === "mine-to-theirs"}
             onClick={() => setDirection("mine-to-theirs")}
@@ -122,7 +122,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
         <Note tone="wait" art="✍️" title="Wallet proofs don't move">Each one stays signed for its own name, and only counts there.</Note>
 
         <Btn block size="lg" disabled={busy || !other.trim()} onClick={() => void stage()}>
-          {busy ? "Checking…" : <><Art e="🔗" size={24} /> Link them</>}
+          {busy ? "Checking…" : <><Art e="🧩" size={24} /> Link them</>}
         </Btn>
         <p className="t-small -mt-2 text-center">Nothing changes until you publish.</p>
       </div>

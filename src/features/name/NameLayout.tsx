@@ -1,7 +1,7 @@
 import { useEffect } from "react"
 import { Outlet, useParams } from "react-router-dom"
 import { normalize } from "viem/ens"
-import { Btn, Empty, Screen, TopBar } from "@/kit"
+import { Lost } from "@/features/NotFound"
 import { recentNames, rememberName } from "@/lib/recent"
 import { award } from "@/game"
 import { NameProvider } from "./model"
@@ -23,14 +23,7 @@ export default function NameLayout() {
   }, [name])
 
   if (!name || !/\./.test(name)) {
-    return (
-      <Screen>
-        <TopBar title="Hmm, That's Not a Name" art="🧐" back="/" />
-        <div className="col">
-          <Empty title={`"${raw}" can't be an ENS name`} body="Check the spelling and the ending, like alice.eth." action={<Btn to="/">Go home</Btn>} />
-        </div>
-      </Screen>
-    )
+    return <Lost title={`"${raw}" can't be an ENS name`} body="Check the spelling and the ending, like alice.eth." />
   }
   return (
     <NameProvider key={name} name={name}>

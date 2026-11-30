@@ -15,9 +15,13 @@ export type MomentKind =
 
 export type Kind = { kind: MomentKind; art: string; tint: Tint; /** a page of its own in the story */ big?: boolean }
 
-const KINDS: Record<MomentKind, Omit<Kind, "kind">> = {
+/**
+ * How each kind of moment looks: its picture and colour. Anything that shows the same events (the
+ * renew screen's past extensions) uses this table, so one event has one picture everywhere.
+ */
+export const MOMENT_LOOK: Record<MomentKind, Omit<Kind, "kind">> = {
   registered: { art: "🎉", tint: "butter", big: true },
-  upgraded: { art: "🚀", tint: "lilac", big: true },
+  upgraded: { art: "🌟", tint: "lilac", big: true },
   primary: { art: "⭐", tint: "butter", big: true },
   reserved: { art: "🎟️", tint: "ice" },
   extended: { art: "🗓️", tint: "peach" },
@@ -25,7 +29,7 @@ const KINDS: Record<MomentKind, Omit<Kind, "kind">> = {
   wrapped: { art: "📦", tint: "sand" },
   owner: { art: "🎁", tint: "rose" },
   resolver: { art: "⚙️", tint: "sand" },
-  shared: { art: "🔗", tint: "aqua" },
+  shared: { art: "🧩", tint: "aqua" },
   "wallet-added": { art: "🤝", tint: "mint" },
   "wallet-removed": { art: "👋", tint: "rose" },
   wallets: { art: "🤝", tint: "mint" },
@@ -67,8 +71,8 @@ export function kindOf(a: Pick<HistoryAction, "text" | "groups">): Kind {
   const first = pieces(a.text)[0] ?? ""
   const k: MomentKind = RULES.find(([test]) => test(first))?.[1] ?? (a.groups.includes("access") ? "access" : a.groups.includes("records") ? "profile" : "other")
   // a primary name cleared is worth a line, not a page of its own
-  if (k === "primary" && first.startsWith("cleared")) return { kind: k, ...KINDS[k], big: false }
-  return { kind: k, ...KINDS[k] }
+  if (k === "primary" && first.startsWith("cleared")) return { kind: k, ...MOMENT_LOOK[k], big: false }
+  return { kind: k, ...MOMENT_LOOK[k] }
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -80,8 +84,22 @@ export const prettyDates = (s: string) => s.replace(/\b(\d{4})-(\d{2})-(\d{2})\b
 /** The first letter up: sentences start with a capital. */
 export const capital = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 
+const NAMES: Record<string, string> = {
+  ethereum: "Ethereum", base: "Base", optimism: "Optimism", arbitrum: "Arbitrum", polygon: "Polygon", linea: "Linea", scroll: "Scroll", celo: "Celo",
+  pgp: "PGP", abi: "ABI", x: "X", github: "GitHub", farcaster: "Farcaster", telegram: "Telegram", discord: "Discord", linkedin: "LinkedIn", reddit: "Reddit",
+  // what the profile screen calls them
+  avatar: "picture", description: "bio",
+}
+
+/**
+ * The words the rest of the app uses: chain and app names capitalised, "picture" and "bio" as on the
+ * profile, "site" for a content hash, plain words for the resolver (never inside a name like base.eth).
+ */
+const proper = (s: string) =>
+  s.replace(/\bcontent hash\b/g, "site").replace(/\bresolver set to\b/g, "records contract set to").replace(/\bwallets on the record\b/g, "the wallet list").replace(/(?<![\w.-])(ethereum|base|optimism|arbitrum|polygon|linea|scroll|celo|pgp|abi|x|github|farcaster|telegram|discord|linkedin|reddit|avatar|description)(?![\w.-])/g, (w) => NAMES[w])
+
 /** One line of the story, ready to read. */
-export const line = (s: string) => capital(prettyDates(s))
+export const line = (s: string) => capital(proper(prettyDates(s)))
 
 const utc = (at: number) => new Date(at * 1000)
 /** "Nov 19" */
@@ -120,9 +138,9 @@ export type Tab = HistoryRow["group"] | "all"
 export const TABS: { value: Tab; label: string; art: string; none: string }[] = [
   { value: "all", label: "Everything", art: "📖", none: "Nothing has happened yet" },
   { value: "records", label: "Profile", art: "✏️", none: "No profile changes yet" },
-  { value: "accounts", label: "Wallets", art: "🤝", none: "No wallet changes yet" },
-  { value: "links", label: "Shared Profile", art: "🔗", none: "No shared profile changes yet" },
-  { value: "access", label: "Access", art: "🔑", none: "No access changes yet" },
+  { value: "accounts", label: "Proven Wallets", art: "🤝", none: "No proven wallet changes yet" },
+  { value: "links", label: "Shared Profile", art: "🧩", none: "No shared profile changes yet" },
+  { value: "access", label: "Who Can Edit", art: "🔑", none: "No changes to who can edit yet" },
   { value: "name", label: "Ownership", art: "🏠", none: "No ownership changes yet" },
 ]
 

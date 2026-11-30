@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { useConnect, useConnection, useDisconnect, useEnsAvatar, useEnsName } from "wagmi"
 import { toast } from "sonner"
 import { Addr, Art, Avatar, Btn, Mascot, Row, Rows, Sheet } from "@/kit"
@@ -6,6 +6,9 @@ import { Addr, Art, Avatar, Btn, Mascot, Row, Rows, Sheet } from "@/kit"
 /** Connect a wallet (big rows, one per wallet found) or, when connected, who you are and the way out. */
 function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const nav = useNavigate()
+  const { pathname } = useLocation()
+  // the names button would only lead back to the list you're already on
+  const onNames = pathname === "/account" || pathname === "/names"
   const { address, isConnected, connector } = useConnection()
   const { connectors, connectAsync, isPending } = useConnect()
   const { disconnect } = useDisconnect()
@@ -23,12 +26,15 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
           <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={96} ring />
           <div className="t-title break-all">{primary.data ?? "No primary name"}</div>
           <Addr value={address} chars={6} className="text-[16px] text-soft" />
-          <div className="chip">{connector?.name ?? "wallet"}</div>
+          {/* the wallet's own name (MetaMask, Rainbow…); the generic "Injected" means nothing to anyone */}
+          {connector && connector.id !== "injected" && connector.name !== "Injected" ? <div className="chip">{connector.name}</div> : null}
         </div>
         <div className="flex flex-col gap-3 pb-2">
-          <Btn block onClick={() => { onOpenChange(false); nav("/account") }}>
-            <Art e="🗂️" size={24} /> My names
-          </Btn>
+          {onNames ? null : (
+            <Btn block onClick={() => { onOpenChange(false); nav("/account") }}>
+              <Art e="🗂️" size={24} /> Your names
+            </Btn>
+          )}
           <Btn block tone="white" onClick={() => { disconnect(); onOpenChange(false); toast("Disconnected") }}>
             Disconnect
           </Btn>

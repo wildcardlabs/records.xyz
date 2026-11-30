@@ -1,17 +1,19 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
-import { Art, Avatar, Btn, Hero, Icon, MascotCircle, NameText, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
+import { Art, Avatar, Btn, Hero, Icon, MascotCircle, Meter, NameText, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
 import { STICKERS, sfx, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
-import { daysUntil, fmtDate, shortName } from "@/lib/format"
+import { daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import type { MyName } from "@/lib/ens/names"
+import { isEthSecondLevel } from "@/lib/ens/renew"
+import { bySoonest } from "@/features/account/sort"
 
 const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; body: string[] }[] = [
-  { art: "⭐", title: "Primary name", tint: "butter", body: ["Your primary name is what apps show instead of 0x…", "Set it once per wallet. The name must point back at that wallet."] },
-  { art: "🤝", title: "Proving a wallet", tint: "mint", body: ["A wallet signs to say it belongs to a name (ENSIP-28).", "Anyone can check it. Nothing moves, and it never makes the wallet a payment address."] },
-  { art: "🐷", title: "Longer is cheaper", tint: "lilac", body: ["Extending for 2, 3 or 6 years costs less per year.", "Pick a budget and see how long it buys."] },
+  { art: "⭐", title: "Primary Name", tint: "butter", body: ["Your primary name is what apps show instead of 0x…", "Set it once per wallet. The name must point back at that wallet."] },
+  { art: "🤝", title: "Proven Wallets", tint: "mint", body: ["A wallet signs to say it belongs to a name.", "Anyone can check it. Nothing moves, and it never makes the wallet a payment address."] },
+  { art: "🐷", title: "Longer Is Cheaper", tint: "lilac", body: ["Extending for 2, 3 or 6 years costs less per year.", "Pick a budget and see how long it buys."] },
 ]
 
 /** Home: hello, the one big thing to do, your names, every tool as a tile, and three tiny lessons. */
@@ -21,9 +23,11 @@ export default function Home() {
   const primary = useEnsName({ address, chainId: 1, query: { enabled: !!address, staleTime: 60_000 } })
   const avatar = useEnsAvatar({ name: primary.data ?? undefined, chainId: 1, query: { enabled: !!primary.data, staleTime: 60_000 } })
   const mine = useMyNames(address)
-  const names = mine.data?.names ?? []
+  // soonest expiry first, the same order as the Your Names list
+  const names = useMemo(() => bySoonest(mine.data?.names ?? []), [mine.data])
   const [lesson, setLesson] = useState<number | null>(null)
-  const soon = useMemo(() => names.filter((n) => n.expiresAt && daysUntil(n.expiresAt) <= 30).sort((a, b) => (a.expiresAt ?? 0) - (b.expiresAt ?? 0)), [names])
+  // names that can still be extended here and run out soon (already in soonest-first order)
+  const soon = useMemo(() => names.filter((n) => n.expiresAt !== null && isEthSecondLevel(n.name) && isSoon(daysUntil(n.expiresAt)) && !(n.renewBy !== null && daysUntil(n.renewBy) < 0)), [names])
   // the big card: your name if you have one, else picking one (when you own names), else looking one up
   const heroIs: "name" | "primary" | "lookup" = primary.data ? "name" : isConnected && !primary.isLoading && names.length > 0 ? "primary" : "lookup"
   const book = useStickers()
@@ -34,7 +38,7 @@ export default function Home() {
       {/* hello */}
       <div className="topbar">
         <div className="col topbar-in">
-          <button type="button" onClick={openWallet} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label="wallet">
+          <button type="button" onClick={openWallet} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={isConnected ? "Your wallet" : "Connect wallet"}>
             {isConnected && address ? (
               <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-white shadow-[var(--shadow)]">
                 <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={52} />
@@ -44,13 +48,19 @@ export default function Home() {
             )}
             <span className="min-w-0">
               <span className="t-hello block truncate">Hi, {primary.data ? shortName(primary.data, 18) : "friend"}!</span>
-              <span className="t-body block">What shall we do?</span>
+              {/* signed out, the greeting is the way in */}
+              {isConnected ? (
+                <span className="t-body block">What shall we do?</span>
+              ) : (
+                <span className="flex items-center gap-1 text-[17px] font-semibold text-primary">
+                  <Icon name="wallet" className="text-[20px]" /> Connect wallet
+                </span>
+              )}
             </span>
           </button>
           <Round label="Settings" size="sm" onClick={openSettings}>
             <Art e="⚙️" size={26} />
           </Round>
-          {!isConnected ? <Btn size="sm" tone="white" onClick={openWallet}>Connect</Btn> : null}
         </div>
       </div>
 
@@ -58,39 +68,40 @@ export default function Home() {
         {/* the big thing */}
         <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,1fr)_170px]">
           {heroIs === "name" ? (
-            <Hero visual={<Avatar src={avatar.data ?? undefined} name={primary.data} size={84} ring className="animate-floaty" />} title={<NameText name={primary.data ?? ""} />} sub="Open your name" to={`/${primary.data}`} />
+            <Hero visual={<Avatar src={avatar.data ?? undefined} name={primary.data} size={84} ring className="!size-[clamp(64px,21vw,84px)] animate-floaty" />} title={<NameText name={primary.data ?? ""} />} sub="Your primary name" to={`/${primary.data}`} />
           ) : heroIs === "primary" ? (
-            <Hero title="Pick Your Primary Name" sub="So apps show a name instead of 0x…" to="/primary" />
+            <Hero title="Set Your Primary Name" sub="So apps show a name instead of 0x…" to="/primary" />
           ) : (
             <Hero title="Look Up a Name" sub="See its profile, wallets and history" onClick={openSearch} />
           )}
           <Link to="/stickers" onClick={() => sfx.pop()} className="hero sun press !min-h-0 flex-row !justify-start !gap-3 !py-3 sm:!min-h-[128px] sm:!flex-col sm:!justify-center sm:!gap-2 sm:!text-center">
             <Art e="📒" size="clamp(44px, 12vw, 64px)" />
             <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-full sm:flex-none">
-              <b className="text-[18px] font-semibold leading-tight">Stickers <span className="font-medium text-soft">{got}/{STICKERS.length}</span></b>
-              <span className="block h-2.5 overflow-hidden rounded-full bg-white/70">
-                <span className="block h-full rounded-full bg-orange transition-[width] duration-700" style={{ width: `${got ? Math.max(4, (got / STICKERS.length) * 100) : 0}%` }} />
-              </span>
+              <b className="text-[18px] font-semibold leading-tight">Sticker Book <span className="font-medium whitespace-nowrap text-soft">{got} of {STICKERS.length}</span></b>
+              <Meter value={got} max={STICKERS.length} />
             </span>
           </Link>
         </div>
 
         {soon.length > 0 ? (
-          <Note side tone="wait" art="⌛" className="mt-4" title={soon.length === 1 ? `${soon[0].name} ${daysUntil(soon[0].expiresAt!) < 0 ? "has expired" : "expires soon"}` : `${soon.length} of your names need extending`} action={<Btn size="sm" tone="sun" to={`/renew/${soon[0].name}`}>Extend {soon.length === 1 ? "it" : soon[0].name}</Btn>}>
-            {daysUntil(soon[0].expiresAt!) < 0
-              ? soon[0].renewBy ? `${soon.length === 1 ? "It" : soon[0].name} is released on ${fmtDate(soon[0].renewBy)}.` : `${soon.length === 1 ? "It" : soon[0].name} will be released soon.`
-              : `${soon.length === 1 ? "" : `${soon[0].name}: `}${daysUntil(soon[0].expiresAt!)} days left.`}
-          </Note>
+          soon.length === 1 ? (
+            <Note side tone="wait" art="⌛" className="mt-4" title={soon[0].name} action={<Btn size="sm" tone="sun" to={`/renew/${soon[0].name}`}>Extend it</Btn>}>
+              {lifeLine(soon[0])}
+            </Note>
+          ) : (
+            <Note side tone="wait" art="⌛" className="mt-4" title={`${soon.length} names need extending`} action={<Btn size="sm" tone="sun" to="/account">See them</Btn>}>
+              {soon.length === 2 ? `${soon[0].name} and ${soon[1].name}` : `${soon[0].name}, ${soon[1].name} and ${soon.length - 2} more`}
+            </Note>
+          )
         ) : null}
 
         {/* your names */}
         {isConnected && names.length > 0 ? (
           <Shelf title="Your Names" art="🗂️" action={<Link to="/account" className="text-primary">See all</Link>}>
             <Rail>
-              {names.slice(0, names.length > 6 ? 5 : 6).map((n, i) => (
+              {names.slice(0, 6).map((n, i) => (
                 <NameTile key={`${n.chainId}:${n.name}`} n={n} tint={NAME_TINTS[i % NAME_TINTS.length]} />
               ))}
-              {names.length > 6 ? <Tile art="🗂️" title={`All ${names.length}`} tint="lilac" to="/account" /> : null}
             </Rail>
           </Shelf>
         ) : null}
@@ -111,9 +122,9 @@ export default function Home() {
 
         <footer className="mt-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[13px] font-medium text-faint">
           <span>records.xyz</span>
-          <a className="hover:text-primary" href="https://docs.ens.domains" target="_blank" rel="noreferrer">ens docs</a>
-          <a className="hover:text-primary" href="https://docs.ens.domains/ensip/28" target="_blank" rel="noreferrer">ensip-28</a>
-          <span>© namepass llc</span>
+          <a className="hover:text-primary" href="https://docs.ens.domains" target="_blank" rel="noreferrer">ENS Docs</a>
+          <a className="hover:text-primary" href="https://docs.ens.domains/ensip/28" target="_blank" rel="noreferrer">ENSIP-28</a>
+          <span>© NamePass LLC</span>
         </footer>
       </div>
 
@@ -142,13 +153,22 @@ export default function Home() {
   )
 }
 
+/** How long a name has left, the same words as its row in Your Names. */
+function lifeLine(n: MyName) {
+  const days = daysUntil(n.expiresAt!)
+  // the date never splits over two lines
+  if (days < 0) return n.renewBy !== null ? `Expired · extend by ${fmtDate(n.renewBy).replace(/ /g, "\u00a0")}` : "Expired"
+  if (days === 0) return "Expires today"
+  return `${days} ${days === 1 ? "day" : "days"} left`
+}
+
 const NAME_TINTS: Tint[] = ["butter", "mint", "rose", "ice", "peach", "aqua"]
 
 function NameTile({ n, tint }: { n: MyName; tint: Tint }) {
   const days = n.expiresAt ? daysUntil(n.expiresAt) : null
   return (
     <Link to={`/${n.name}`} className="tile" style={{ "--c": TINTS[tint] } as React.CSSProperties}>
-      {days !== null && days <= 30 ? <span className="tile-badge hot">!</span> : null}
+      {days !== null && isSoon(days) ? <span className="tile-badge hot">!</span> : null}
       <Avatar name={n.name} size={64} ring className="!size-[46cqw]" />
       {/* two lines, wrapping after a dot; only really long names are shortened */}
       <span className="tile-title" title={n.name}>

@@ -4,7 +4,6 @@ import { ChevronRight } from "lucide-react"
 import { toast } from "sonner"
 import { Art, Btn, Chip, Empty, Hero, Note, Screen, Skel, TopBar, ShareButton } from "@/kit"
 import { award, sfx } from "@/game"
-import { useShell } from "@/shell/context"
 import type { Profile } from "@/lib/ens/profile"
 import { type NameModel, useName } from "../model"
 import { EditNote } from "../EditNote"
@@ -13,18 +12,18 @@ import { type Quest, useQuests } from "../quests"
 import { DressUp } from "./DressUp"
 import { ProfileCard } from "./ProfileCard"
 import { QuestCard } from "./QuestCard"
-import { LinksShelf, OtherShelf, PayShelf, SectionsSkeleton, SiteShelf, SourceLine } from "./sections"
-import { imageSrc } from "./site"
+import { LinksShelf, OtherShelf, PayShelf, SectionsSkeleton, SiteShelf } from "./sections"
+import { chainName, imageSrc } from "./site"
 import { type StepId, stepById, useLast, useWardrobe } from "./wardrobe"
 
 const SOCIAL_IDS = ["text:url", "text:email", "text:com.twitter", "text:com.github", "text:xyz.farcaster", "text:org.telegram", "text:com.discord", "text:com.linkedin", "text:com.reddit"]
 /** the big line over the reason this wallet can't dress the name up */
 const BLOCK_TITLE: Partial<Record<NonNullable<NameModel["editBlock"]>["kind"], string>> = {
-  connect: "Connect to Dress It Up",
-  expired: "Extend It First",
-  gone: "This Name Has Expired",
-  "no-resolver": "It Needs a Resolver First",
-  unsupported: "Can't Dress This One Up Here",
+  connect: "Connect to dress it up",
+  expired: "Extend it first",
+  gone: "This name has expired",
+  "no-resolver": "It needs setting up first",
+  unsupported: "Can't dress this one up here",
 }
 const QUEST_STEP: Partial<Record<Quest["id"], StepId>> = { picture: "picture", story: "about", linked: "links" }
 
@@ -61,7 +60,6 @@ const isEmptyProfile = (p: Profile) =>
  */
 export default function ProfileApp() {
   const m = useName()
-  const { openWallet } = useShell()
   const nav = useNavigate()
   const [params, setParams] = useSearchParams()
   const editing = params.has("edit")
@@ -110,7 +108,7 @@ export default function ProfileApp() {
             </div>
           ) : block ? (
             <>
-              <Empty mood="think" title={BLOCK_TITLE[block.kind] ?? "Only the Owner Can Dress It Up"} className="!pb-6" />
+              <Empty mood="think" title={BLOCK_TITLE[block.kind] ?? "Only the owner can dress it up"} className="!pb-6" />
               <EditNote />
               <div className="mt-5 flex justify-center">
                 <Btn tone="white" to={`/${m.name}/profile`}>See the profile</Btn>
@@ -145,12 +143,12 @@ export default function ProfileApp() {
           loading={loading}
           headerSrc={imageSrc(p?.header, m.name, "header", true)}
           className="mt-1"
-          chips={mine ? <Chip tone="info"><Art e="⭐" size={16} /> Yours</Chip> : null}
+          chips={mine ? <Chip tone="info">Yours</Chip> : null}
         />
 
         {m.profile.isError && !p ? (
           <Note tone="err" className="mt-4" title="Couldn't read this profile" action={<Btn size="sm" tone="white" onClick={() => m.profile.refetch()}>Try again</Btn>}>
-            {m.recordsChain.label} didn't answer.
+            {chainName(m.recordsChain.label)} didn't answer.
           </Note>
         ) : null}
 
@@ -168,9 +166,9 @@ export default function ProfileApp() {
 
         {isMyAddress && !loading ? (
           <Link to={`/primary?name=${encodeURIComponent(m.name)}`} className="press mt-4 flex items-center gap-3 rounded-[24px] bg-butter p-4">
-            <Art e={primaryOn ? "👑" : "⭐"} size={44} />
+            <Art e="⭐" size={44} />
             <span className="min-w-0 flex-1">
-              <span className="t-h3 block">{primaryOn ? "It's your primary name" : "Make it my primary name"}</span>
+              <span className="t-h3 block">{primaryOn ? "It's your primary name" : "Set it as your primary name"}</span>
               <span className="t-small block">{primaryOn ? "See where it's set" : `Apps will show ${m.name} for your wallet`}</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-soft" strokeWidth={2.6} />
@@ -182,9 +180,9 @@ export default function ProfileApp() {
         ) : p ? (
           empty ? (
             canEdit ? null : mine ? (
-              <Empty mood="wave" title="A Blank Canvas" className="!pb-2" />
+              <Empty mood="wave" title="A blank canvas" className="!pb-2" />
             ) : (
-              <Empty mood="think" title="Nothing Here Yet" body={m.data?.noResolver ? `${m.name} has no resolver, so it can't hold a profile yet.` : `${m.name} hasn't set up a profile.`} />
+              <Empty mood="think" title="Nothing here yet" body={m.data?.noResolver ? `${m.name} isn't set up to hold a profile yet.` : `${m.name} hasn't set up a profile.`} />
             )
           ) : (
             <>
@@ -192,16 +190,11 @@ export default function ProfileApp() {
               <SiteShelf p={p} name={m.name} />
               <PayShelf p={p} m={m} />
               <OtherShelf p={p} />
-              <SourceLine p={p} />
             </>
           )
         ) : null}
 
-        {m.editBlock?.kind === "connect" ? (
-          <Note tone="info" art="👛" className="mt-6" title={`Is ${m.name} yours?`} action={<Btn size="sm" onClick={openWallet}>Connect wallet</Btn>}>
-            Connect the wallet that owns it to edit.
-          </Note>
-        ) : !canEdit && m.editBlock?.kind !== "checking" ? (
+        {!canEdit && m.editBlock?.kind !== "checking" ? (
           <EditNote className="mt-6" />
         ) : null}
 

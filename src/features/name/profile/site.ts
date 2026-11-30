@@ -70,6 +70,9 @@ export function chainTitle(coinType: number, recordsChainId: number): string {
 /** "every EVM chain" / "ethereum" → how a primary-name target reads in a chip */
 export const targetTitle = (label: string) => CHAIN_NAMES[label] ?? label
 
+/** a network's label ("mainnet", "base") as people say it: "Ethereum", "Base" */
+export const chainName = (label: string) => (label === "mainnet" ? "Ethereum" : CHAIN_NAMES[label] ?? cap(label))
+
 const TEXT_LABELS: Record<string, string> = {
   name: "Display name",
   description: "Bio",
@@ -91,7 +94,7 @@ const TEXT_LABELS: Record<string, string> = {
   "com.reddit": "Reddit",
 }
 
-/** The label a person reads for a record: "Bio", "GitHub", "Base", "Content hash", or the raw key. */
+/** The label a person reads for a record: "Bio", "GitHub", "Base", "Site", or the raw key. */
 export function recordTitle(def: RecordDef, recordsChainId: number): string {
   switch (def.kind) {
     case "text":
@@ -99,7 +102,7 @@ export function recordTitle(def: RecordDef, recordsChainId: number): string {
     case "address":
       return chainTitle(def.arg as number, recordsChainId)
     case "contenthash":
-      return "Content hash"
+      return "Site"
     case "abi":
       return `ABI (type ${def.arg})`
     case "interface":

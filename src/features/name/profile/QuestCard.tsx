@@ -18,7 +18,7 @@ function QuestCard({ quests, stars, linkFor, skip, className }: { quests: Quest[
         {/* the mascot points at the quests still to do, and cheers once they are all done */}
         <Mascot size={58} mood={all ? "happy" : "point"} className="-my-2 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h2 className="t-h3">{all ? "All Quests Done!" : "Name Quests"}</h2>
+          <h2 className="t-h3">{all ? "All Quests Done!" : "Quests"}</h2>
           <div className="t-small">
             <b className="font-semibold text-ink">{stars}</b> of {quests.length} stars
           </div>

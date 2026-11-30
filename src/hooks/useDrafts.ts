@@ -41,6 +41,25 @@ function load(k: string): Store {
 const same = (a: { chainId: number; account: string }, b: { chainId: number; account: string }) =>
   a.chainId === b.chainId && a.account.toLowerCase() === b.account.toLowerCase()
 
+/**
+ * Takes staged record changes back out of a name's saved drafts, straight from storage: for screens
+ * that stage records for a moment and close before their own useDrafts can write.
+ */
+export function unstageRecords(name: string, recordsChainId: number, ids: string[]) {
+  const k = key(recordsChainId, name)
+  try {
+    const s = load(k)
+    const records = { ...s.records }
+    for (const id of ids) delete records[id]
+    const next = { ...s, records }
+    const n = next.adds.length + next.removals.length + Object.keys(records).length + next.access.length + next.links.length
+    if (n === 0) localStorage.removeItem(k)
+    else localStorage.setItem(k, JSON.stringify(next))
+  } catch {
+    /* storage unavailable: nothing was saved */
+  }
+}
+
 /** Pending, unpublished changes for one name, kept in the browser until the owner publishes. */
 export function useDrafts(name: string | undefined, recordsChainId: number) {
   const k = key(recordsChainId, name ?? "")

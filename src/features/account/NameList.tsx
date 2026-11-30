@@ -7,7 +7,8 @@ import { useShell } from "@/shell/context"
 import { DEFAULT_RECORDS_CHAIN, chainById } from "@/lib/ens/chains"
 import type { MyName } from "@/lib/ens/names"
 import { isEthSecondLevel } from "@/lib/ens/renew"
-import { daysUntil, shortName } from "@/lib/format"
+import { daysUntil, isSoon, shortName } from "@/lib/format"
+import { byName, bySoonest } from "./sort"
 import { fullDay as prettyDay } from "@/features/name/history/story"
 
 /** names shown at a time */
@@ -21,11 +22,8 @@ export const pathFor = (n: MyName) => {
   return `/${n.name}${meta && meta.chain.id !== DEFAULT_RECORDS_CHAIN.chain.id ? `?net=${meta.slug}` : ""}`
 }
 
-/** soonest expiry first (expired ones on top, names that never expire last), then A to Z */
 function sortNames(names: MyName[], sort: Sort) {
-  const az = (a: MyName, b: MyName) => a.name.localeCompare(b.name)
-  if (sort === "az") return [...names].sort(az)
-  return [...names].sort((a, b) => (a.expiresAt ?? Infinity) - (b.expiresAt ?? Infinity) || az(a, b))
+  return sort === "az" ? byName(names) : bySoonest(names)
 }
 
 type Props = {
@@ -95,8 +93,8 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
       {names.length > 5 ? (
         <div className="mt-4 flex items-center gap-2.5">
           <label className="relative block min-w-0 flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-4.5 size-5 -translate-y-1/2 text-faint" strokeWidth={2.6} />
-            <input value={q} onChange={(e) => find(e.target.value)} placeholder="Search" aria-label="Find a name" className="field !pr-11 !pl-12" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-faint" strokeWidth={2.6} />
+            <input value={q} onChange={(e) => find(e.target.value)} placeholder="Find" aria-label="Find one of these names" className={cn("field !pl-10", q ? "!pr-11" : "!pr-2")} />
             {q ? (
               <button type="button" onClick={() => find("")} aria-label="clear" className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-sand text-soft">
                 <X className="size-4" strokeWidth={3} />
@@ -158,7 +156,7 @@ function lifeOf(n: MyName): { art: string; text: string; tone: "ok" | "wait" | "
     return { art: "⌛", text: canRenew ? `Expired · extend by ${prettyDay(n.renewBy!).replace(/, \d{4}$/, "")}` : `Expired ${prettyDay(n.expiresAt)}`, tone: "err" }
   }
   if (days === 0) return { art: "⏳", text: "Expires today", tone: "wait" }
-  if (days <= 30) return { art: "⏳", text: `${days} ${days === 1 ? "day" : "days"} left`, tone: "wait" }
+  if (isSoon(days)) return { art: "⏳", text: `${days} ${days === 1 ? "day" : "days"} left`, tone: "wait" }
   return { art: "🗓️", text: days > 730 ? `Until ${prettyDay(n.expiresAt)}` : `${days.toLocaleString()} days left`, tone: "plain" }
 }
 
@@ -182,10 +180,10 @@ function NameRow({ n }: { n: MyName }) {
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="t-h3 truncate" title={n.name}>{shortName(n.name, 24)}</span>
-            {n.authority === "ens_v2" ? <Chip tone="info" className="!px-1.5 !py-0 !text-[11px]">V2</Chip> : null}
+            {n.authority === "ens_v2" ? <Chip tone="info" className="!px-1.5 !py-0 !text-[11px]">ENSv2</Chip> : null}
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            {n.isPrimary ? <span className="text-[13px] font-semibold text-wait">Primary</span> : null}
+            {n.isPrimary ? <span className="text-[13px] font-semibold text-primary">Primary</span> : null}
             {life ? (
               <span className={cn("inline-flex items-center gap-1 text-[13px] font-semibold", life.tone === "err" ? "text-err" : life.tone === "wait" ? "text-wait" : "text-soft")}>
                 <Art e={life.art} size={14} /> {life.text}

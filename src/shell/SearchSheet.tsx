@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react"
 import { Art, Avatar, Btn, Row, Rows, Sheet } from "@/kit"
 import { useMyNames } from "@/hooks/useMyNames"
 import { matchNames } from "@/lib/ens/names"
+import { bySoonest } from "@/features/account/sort"
 import { recentNames } from "@/lib/recent"
 import { lookupPath } from "./lookup"
 
@@ -19,7 +20,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   const mine = useMyNames(address)
   const target = lookupPath(q)
   const recent = useMemo(() => (open ? recentNames() : []), [open])
-  const yours = useMemo(() => matchNames(mine.data?.names ?? [], q, 6), [mine.data, q])
+  const yours = useMemo(() => matchNames(bySoonest(mine.data?.names ?? []), q, 6), [mine.data, q])
 
   useEffect(() => {
     if (open) {
@@ -34,7 +35,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} tall title="Look Up an ENS Name" art="🔍" sub="Any ENS name, or a wallet address">
+    <Sheet open={open} onOpenChange={onOpenChange} tall title="Look Up a Name" art="🔍" sub="Any ENS name, or a wallet address">
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -71,14 +72,14 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
       </form>
 
       {yours.length > 0 ? (
-        <Group art="👛" title="Your names">
+        <Group art="🗂️" title="Your names">
           {yours.map((n) => (
             <Row key={`${n.chainId}:${n.name}`} lead={<Avatar name={n.name} size={40} />} title={n.name} onClick={() => go(`/${n.name}`)} />
           ))}
         </Group>
       ) : null}
       {!q && recent.length > 0 ? (
-        <Group art="🕰️" title="Recent">
+        <Group art="📜" title="Recent">
           {recent.map((n) => (
             <Row key={n} lead={<Avatar name={n} size={40} />} title={n} onClick={() => go(`/${n}`)} />
           ))}

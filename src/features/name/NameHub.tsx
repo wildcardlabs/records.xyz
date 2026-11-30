@@ -1,10 +1,11 @@
 import { useConnection } from "wagmi"
 import { Art, Avatar, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton, HScroll } from "@/kit"
-import { daysUntil, fmtDate, shortName } from "@/lib/format"
+import { daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
 import { useName } from "./model"
-import { useQuests } from "./quests"
+import { chainName } from "./profile/site"
+import { questHeadline, useQuests } from "./quests"
 import { CONTENTHASH_ID, isRedirect } from "@/lib/ens/redirect"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
@@ -29,19 +30,19 @@ export default function NameHub() {
   const isMyAddress = !!address && m.cardAddresses.includes(address.toLowerCase() as `0x${string}`)
   const alreadyPrimary = !!address && (m.primaryFor(60, address) !== null || m.primaryFor(0x80000000, address) !== null)
   const { quests, stars, ready } = useQuests(m)
-  // how many tiles the Explore shelf will show (keep in step with the tiles below)
   const canRedirect = m.name.endsWith(".eth") && !m.basename
   const redirectOn = isRedirect(m.profile.set?.values?.[CONTENTHASH_ID])
-  const exploreCount = 2 + (canRedirect ? 1 : 0) + (hasBigName(m.recordsChainId) ? 1 : 0) + (eth2ld ? 1 : 0) + (m.hasRoles ? 1 : 0) + (m.hasLinks ? 1 : 0) + (isMyAddress && !alreadyPrimary ? 1 : 0)
+  // a name whose records can't hold wallet proofs gets no Proven Wallets tile (it would lead nowhere)
+  const canHoldProofs = !m.data || m.canAddAccount
   const nextQuest = mine ? quests.find((q) => !q.done) : undefined
 
   // the one thing to do next, most urgent first
   const hero = m.expired
-    ? { tone: "sun" as const, art: "⌛", title: `Extend ${m.name}`, sub: m.expired.status === "grace" ? `Expired · keep it by ${fmtDate(m.expired.graceEnds!)}` : "It expired and is past its grace period", to: `/renew/${m.name}` }
+    ? { tone: "sun" as const, art: "⌛", title: `Extend ${m.name}`, sub: m.expired.status === "grace" ? `Expired · extend by ${fmtDate(m.expired.graceEnds!).replace(/ /g, "\u00a0")}` : "It expired and is past its grace period", to: `/renew/${m.name}` }
     : staged > 0
       ? { tone: "sun" as const, art: "📝", title: `${staged} ${staged === 1 ? "Change" : "Changes"} to Publish`, sub: "Review and publish them", to: `/${m.name}/${counts.records ? "profile" : counts.accounts ? "wallets" : counts.access ? "access" : "shared"}` }
       : nextQuest && ready
-        ? { tone: "primary" as const, art: nextQuest.art, title: nextQuest.title, sub: `Next quest · ${stars} of ${quests.length} stars`, to: nextQuest.to, quest: true }
+        ? { tone: "primary" as const, art: nextQuest.art, title: questHeadline(nextQuest.title), sub: `Next quest · ${stars} of ${quests.length} stars`, to: nextQuest.to, quest: true }
         : address && (mine || isMyAddress) && m.canAddAccount && !walletOnRecord && !m.record.isLoading
           ? { tone: "mint" as const, art: "🤝", title: "Prove Your Wallet", sub: `Sign to show it belongs to ${m.name}`, to: `/${m.name}/wallets` }
           : null
@@ -51,13 +52,13 @@ export default function NameHub() {
   if (available) {
     return (
       <Screen>
-        <TopBar title={m.name} back="/" />
+        <TopBar title={m.name} />
         <div className="col">
           <Empty
             mood="wave"
             title={`Nobody owns ${m.name} yet`}
-            body={eth2ld ? "It's up for grabs. Register it in the ENS app, then come back to dress it up." : "Its parent name hasn't created it."}
-            action={eth2ld ? <Btn href={`https://app.ens.domains/${m.name}/register`}>Register in the ENS app</Btn> : <Btn tone="white" to={`/${m.name.split(".").slice(1).join(".")}`}>Open {m.name.split(".").slice(1).join(".")}</Btn>}
+            body={eth2ld ? "It's up for grabs. Register it in the ENS App, then come back to dress it up." : "Its parent name hasn't created it."}
+            action={eth2ld ? <Btn href={`https://app.ens.domains/${m.name}/register`}>Register in the ENS App</Btn> : <Btn tone="white" to={`/${m.name.split(".").slice(1).join(".")}`}>Open {m.name.split(".").slice(1).join(".")}</Btn>}
           />
         </div>
       </Screen>
@@ -68,7 +69,6 @@ export default function NameHub() {
     <Screen>
       <TopBar
         title={shortName(m.name, 26)}
-        back="/"
         right={
           <ShareButton path={`/${m.name}`} title={m.name} />
         }
@@ -97,12 +97,12 @@ export default function NameHub() {
               <p className="t-body mt-2 line-clamp-3 max-w-[40ch]">{p.description}</p>
             ) : null}
             <div className="mt-4 flex flex-wrap justify-center gap-2">
-              {mine ? <Chip tone="info"><Art e="⭐" size={16} /> Yours</Chip> : null}
+              {mine ? <Chip tone="info">Yours</Chip> : null}
               {m.isV2 ? <Chip tone="info">ENSv2</Chip> : null}
               {m.expired ? (
                 <Chip tone="err"><Art e="⌛" size={16} /> Expired</Chip>
               ) : days !== null ? (
-                <Chip tone={days < 30 ? "wait" : "ok"}><Art e="🗓️" size={16} /> {days < 1 ? "Expires today" : `${days.toLocaleString()} days left`}</Chip>
+                <Chip tone={isSoon(days) ? "wait" : "ok"}><Art e="🗓️" size={16} /> {days < 1 ? "Expires today" : `${days.toLocaleString()} days left`}</Chip>
               ) : null}
               {m.summary ? (
                 <Chip tone={m.summary === "verified" ? "ok" : m.summary === "expiring" ? "wait" : "err"}>
@@ -115,7 +115,7 @@ export default function NameHub() {
 
         {m.record.isError ? (
           <div className="mt-4 rounded-[22px] bg-err-bg p-4 text-[15px] font-medium">
-            Couldn't reach {m.recordsChain.label} to read this name.{" "}
+            Couldn't reach {chainName(m.recordsChain.label)} to read this name.{" "}
             <button type="button" className="font-semibold text-primary underline" onClick={() => m.record.refetch()}>Try again</button>
           </div>
         ) : null}
@@ -134,11 +134,11 @@ export default function NameHub() {
         ) : null}
 
         {ready ? (
-          <Shelf title={mine ? "Your Quests" : "Name Power"} art="🏆" action={<span className="flex items-center gap-0.5">{/* a score, so the earned stars fill from the left */}
+          <Shelf title={mine ? "Quests" : "Name Stars"} art="🏆" action={<span className="flex items-center gap-0.5">{/* a score, so the earned stars fill from the left */}
               {quests.map((q, i) => <Art key={q.id} e="⭐" size={20} className={cn(i >= stars && "grayscale opacity-30")} />)}</span>}>
             <HScroll wrapWide>
               {/* the quest the big card already offers isn't repeated here */}
-              {quests.filter((q) => !(hero && nextQuest && q.id === nextQuest.id && hero.title === nextQuest.title)).map((q) => (
+              {quests.filter((q) => !(hero && "quest" in hero && q.id === nextQuest?.id)).map((q) => (
                 <Link key={q.id} to={q.to} className={cn("press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : mine ? "bg-white text-ink shadow-[var(--shadow)]" : "bg-sand text-faint")}>
                   <Art e={q.done ? "✅" : q.art} size={24} className={cn(!q.done && !mine && "grayscale opacity-50")} />
                   {q.done ? q.doneTitle : mine ? q.title : q.missingTitle}
@@ -149,16 +149,15 @@ export default function NameHub() {
         ) : null}
 
         <Shelf title="Explore" art="🧭">
-          {/* never leave one tile alone on a row: four tiles sit two by two on phones */}
-          <Rail pairs={exploreCount === 4}>
+          <Rail>
             <Tile art="😎" title="Profile" tint="lilac" to={`/${m.name}/profile`} badge={counts.records || undefined} hot={counts.records > 0} />
-            <Tile art="🤝" title="Proven Wallets" tint="mint" to={`/${m.name}/wallets`} badge={counts.accounts || (m.onChain.length ? m.onChain.length : undefined)} hot={counts.accounts > 0} />
+            {canHoldProofs ? <Tile art="🤝" title="Proven Wallets" tint="mint" to={`/${m.name}/wallets`} badge={counts.accounts || undefined} hot={counts.accounts > 0} /> : null}
             {canRedirect ? <Tile art="🪧" title="Redirect" tint="sand" to={`/${m.name}/redirect`} sub={m.profile.isLoading ? undefined : redirectOn ? "On" : "Off"} /> : null}
             {hasBigName(m.recordsChainId) ? <Tile art="🕰️" title="History" tint="butter" to={`/${m.name}/history`} /> : null}
-            {eth2ld ? <Tile art="🗓️" title="Extend" tint="peach" to={`/renew/${m.name}`} sub={days !== null && !m.expired ? `${days.toLocaleString()} days` : undefined} /> : null}
+            {eth2ld ? <Tile art="🗓️" title="Extend" tint="peach" to={`/renew/${m.name}`} /> : null}
             {m.hasRoles ? <Tile art="🔑" title="Who Can Edit" tint="ice" to={`/${m.name}/access`} badge={counts.access || undefined} hot={counts.access > 0} /> : null}
-            {m.hasLinks ? <Tile art="🔗" title="Shared Profile" tint="aqua" to={`/${m.name}/shared`} badge={counts.links || undefined} hot={counts.links > 0} /> : null}
-            {isMyAddress && !alreadyPrimary ? <Tile art="⭐" title="Make Primary" tint="rose" to={`/primary?name=${encodeURIComponent(m.name)}`} /> : null}
+            {m.hasLinks ? <Tile art="🧩" title="Shared Profile" tint="aqua" to={`/${m.name}/shared`} badge={counts.links || undefined} hot={counts.links > 0} /> : null}
+            {isMyAddress && !alreadyPrimary ? <Tile art="⭐" title="Set as Primary" tint="rose" to={`/primary?name=${encodeURIComponent(m.name)}`} /> : null}
           </Rail>
         </Shelf>
       </div>

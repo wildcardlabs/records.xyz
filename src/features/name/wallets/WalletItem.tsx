@@ -13,7 +13,7 @@ type Props = {
   canRemove: boolean
   onRemove: (r: WalletRow) => void
   onUndo: (r: WalletRow) => void
-  /** sign again (renew, or sign for this name) */
+  /** sign again (or sign for this name) */
   onResign: (r: WalletRow) => void
 }
 
@@ -68,7 +68,7 @@ function WalletItem({ row: r, me, canRemove, onRemove, onUndo, onResign }: Props
                 <>
                   {mine && RESIGN.has(r.status) ? (
                     <Btn size="sm" tone="green" onClick={() => onResign(r)}>
-                      <Art e="✍️" size={18} /> {r.status === "other-name" ? "Sign for this name" : r.status === "verified" ? "Renew" : "Sign again"}
+                      <Art e="✍️" size={18} /> {r.status === "other-name" ? "Sign for this name" : "Sign again"}
                     </Btn>
                   ) : null}
                   {canRemove ? (

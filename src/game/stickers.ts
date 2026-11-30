@@ -19,7 +19,7 @@ export const STICKERS: Sticker[] = [
   { id: "linked", art: "🔗", title: "Linked Up", how: "Add a link to your name" },
   { id: "primary", art: "⭐", title: "Main Character", how: "Set a primary name" },
   { id: "handshake", art: "🤝", title: "Handshake", how: "Prove a wallet is yours" },
-  { id: "launch", art: "🚀", title: "Lift Off", how: "Publish a change onchain" },
+  { id: "launch", art: "🚀", title: "Lift Off", how: "Publish a change" },
   { id: "signpost", art: "🪧", title: "Signpost", how: "Point a name at your site" },
   { id: "extender", art: "🗓️", title: "Time Keeper", how: "Extend a name" },
   { id: "saver", art: "🐷", title: "Smart Saver", how: "Extend for 2 years or more" },

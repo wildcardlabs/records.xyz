@@ -7,14 +7,14 @@ const act = (text: string, at = 1_795_051_247, groups: HistoryAction["groups"] =
 describe("kindOf", () => {
   test.each([
     ["registered until 2026-10-16 · updated ethereum address", "registered", "🎉"],
-    ["upgraded to ENSv2 · profile copied: content hash", "upgraded", "🚀"],
+    ["upgraded to ENSv2 · profile copied: content hash", "upgraded", "🌟"],
     ["reserved on ENSv2", "reserved", "🎟️"],
     ["extended until 2027-01-01", "extended", "🗓️"],
     ["released · owner now 0xda02…b7f6", "released", "🎈"],
     ["owner now 0x9530…42e5 · resolver set to 0x4976…ba41", "owner", "🎁"],
     ["resolver set to 0x231b…8e63", "resolver", "⚙️"],
-    ["started using seg.eth's profile", "shared", "🔗"],
-    ["stopped using a shared profile", "shared", "🔗"],
+    ["started using seg.eth's profile", "shared", "🧩"],
+    ["stopped using a shared profile", "shared", "🧩"],
     ["added wallet 0x1208…0ac6", "wallet-added", "🤝"],
     ["added 3 wallets", "wallet-added", "🤝"],
     ["removed wallet 0x1208…0ac6", "wallet-removed", "👋"],
@@ -39,6 +39,11 @@ describe("kindOf", () => {
 test("line spells dates out and starts with a capital", () => {
   expect(line("extended until 2027-01-01")).toBe("Extended until Jan 1, 2027")
   expect(line("registered until 2026-10-16")).toBe("Registered until Oct 16, 2026")
+  expect(line("updated scroll address, linea address and pgp")).toBe("Updated Scroll address, Linea address and PGP")
+  expect(line("updated content hash")).toBe("Updated site")
+  expect(line("updated avatar, x and description")).toBe("Updated picture, X and bio")
+  expect(line("resolver set to 0x231b…8e63")).toBe("Records contract set to 0x231b…8e63")
+  expect(line("started using base.eth's profile")).toBe("Started using base.eth's profile")
   expect(pieces("registered until 2026-10-16 · updated ethereum address")).toEqual(["registered until 2026-10-16", "updated ethereum address"])
 })
 

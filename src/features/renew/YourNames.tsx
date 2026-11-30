@@ -3,7 +3,7 @@ import { useConnection } from "wagmi"
 import { Art, Avatar, Chip, Empty, MoreButton, Sheet, Skel } from "@/kit"
 import { useMyNames } from "@/hooks/useMyNames"
 import { isEthSecondLevel } from "@/lib/ens/renew"
-import { daysUntil } from "@/lib/format"
+import { daysUntil, isSoon } from "@/lib/format"
 import { cn } from "cn"
 
 const PAGE = 8
@@ -27,7 +27,7 @@ export function YourNames({ open, onOpenChange, current, onPick }: { open: boole
   }, [all, q])
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Your Names" art="🗂️" sub={all.length ? `${all.length} .eth ${all.length === 1 ? "name" : "names"}, soonest to expire first` : undefined} tall={all.length > PAGE}>
+    <Sheet open={open} onOpenChange={onOpenChange} title="Pick a Name" art="🗂️" sub={all.length ? `${all.length} .eth ${all.length === 1 ? "name" : "names"}, soonest to expire first` : undefined} tall={all.length > PAGE}>
       {all.length > PAGE ? (
         <div className="sticky top-0 z-[1] -mx-6 bg-white px-6 pb-3">
           <label className="flex min-h-[52px] items-center gap-2 rounded-[18px] bg-paper px-4 focus-within:ring-[3px] focus-within:ring-primary/40">
@@ -68,7 +68,7 @@ export function YourNames({ open, onOpenChange, current, onPick }: { open: boole
                 >
                   <Avatar name={n.name} size={44} />
                   <span className="t-h3 min-w-0 flex-1 truncate">{n.name}</span>
-                  <Chip tone={days < 0 ? "err" : days < 30 ? "wait" : "white"} className="tabular">
+                  <Chip tone={days < 0 ? "err" : isSoon(days) ? "wait" : "white"} className="tabular">
                     {days < 0 ? "Expired" : `${days.toLocaleString()} days`}
                   </Chip>
                 </button>

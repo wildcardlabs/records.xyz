@@ -7,11 +7,10 @@ import { useConnection, useSwitchChain, useWriteContract } from "wagmi"
 import { cn } from "cn"
 import { Addr, Art, Btn, Dots, Facts, Field, Note, Screen, TopBar, TxSteps } from "@/kit"
 import { award, cheer } from "@/game"
-import { useShell } from "@/shell/context"
 import { primaryQueryKey, usePrimaryNames } from "@/hooks/usePrimaryNames"
 import { shortAddr } from "@/lib/format"
 import { asChainId } from "@/lib/wagmi"
-import { Check, Step } from "@/features/primary/bits"
+import { Check, ConnectButton, Step } from "@/features/primary/bits"
 import { useTx } from "@/features/primary/tx"
 import { HOME, fetchChecks, homeRegistrarAbi, safeAbi, safeExecArgs, setNameForAddrData } from "./calls"
 
@@ -40,7 +39,6 @@ const tidy = (s: string) => {
  */
 export default function ContractNamesApp() {
   const { address, chainId: walletChainId } = useConnection()
-  const { openWallet } = useShell()
   const [contractText, setContractText] = useState("")
   const [name, setName] = useState("")
   const contract = isAddress(contractText) ? (contractText as Address) : null
@@ -224,13 +222,13 @@ export default function ContractNamesApp() {
                   items={[
                     viaSafe
                       ? { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>Its Safe</span><Addr value={owner} chars={4} className="text-[14px] text-soft" /></span> }
-                      : { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>Reverse registrar</span><Addr value={HOME.registrar} chars={4} className="text-[14px] text-soft" /></span> },
-                    ...(viaSafe ? [{ label: "Which calls", value: <span className="inline-flex flex-col items-end"><span>Reverse registrar</span><Addr value={HOME.registrar} chars={4} className="text-[14px] text-soft" /></span> }] : []),
+                      : { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-[14px] text-soft" /></span> },
+                    ...(viaSafe ? [{ label: "Which calls", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-[14px] text-soft" /></span> }] : []),
                     { label: "Writes", value: <span className="mono break-all">setNameForAddr</span> },
                     { label: "Contract", value: <Addr value={contract} chars={4} /> },
                     { label: "Name", value: trimmed || "…" },
                     { label: "Owner", value: <Addr value={owner} chars={4} /> },
-                    { label: "Resolver", value: <span className="inline-flex flex-col items-end"><span>Default resolver</span><Addr value={data.resolver} chars={4} className="text-[14px] text-soft" /></span> },
+                    { label: "Name saved in", value: <span className="inline-flex flex-col items-end"><span>Default ENS contract</span><Addr value={data.resolver} chars={4} className="text-[14px] text-soft" /></span> },
                     ...(viaSafe ? [{ label: "Safe approval", value: "Yours, sent with it" }] : []),
                     { label: "Cost", value: "Gas only, in ETH on Ethereum" },
                   ]}
@@ -240,7 +238,7 @@ export default function ContractNamesApp() {
               {tx.phase !== "idle" ? <TxSteps className="mb-4" phase={tx.phase} hash={tx.hash} explorer={HOME.explorer} error={tx.error} /> : null}
 
               {!address ? (
-                <Btn block size="lg" onClick={openWallet}>Connect a wallet</Btn>
+                <ConnectButton />
               ) : tx.phase === "mining" ? null : (
                 <Btn block size="lg" tone={alreadyNamed && tx.phase === "idle" ? "white" : "primary"} disabled={!ready || tx.phase === "sign"} onClick={sign}>
                   {tx.phase === "sign" ? "Check your wallet…" : <><Art e={viaSafe ? "🔐" : "✍️"} size={24} /> {tx.phase === "failed" ? "Try again" : alreadyNamed ? "Write it again" : viaSafe ? "Name it through the Safe" : "Name it on Ethereum"}</>}
@@ -271,7 +269,7 @@ export default function ContractNamesApp() {
               </p>
             </div>
           )}
-          <p className="t-small mt-3 px-2 text-center">Ethereum only. Naming it on every chain needs the contract itself to call the registrar.</p>
+          <p className="t-small mt-3 px-2 text-center">Ethereum only. To name it on every chain, the contract has to send that transaction itself.</p>
         </Step>
       </div>
     </Screen>

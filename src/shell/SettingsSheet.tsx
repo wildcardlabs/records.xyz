@@ -6,8 +6,7 @@ import { resetStickers } from "@/game/stickers"
 import { useMute } from "@/game/useMute"
 import { forgetRecent } from "@/lib/recent"
 
-
-/** Settings: sounds, and clearing what this browser remembers (stickers, recent look-ups). */
+/** Settings: sounds, and clearing what this browser remembers (stickers, recent names). */
 function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const [muted, setMuted] = useMute()
   const book = useStickers()
@@ -27,8 +26,8 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
         <div className="flex items-center gap-3 rounded-[22px] bg-paper p-4">
           <Art e="📒" size={36} />
           <div className="min-w-0 flex-1">
-            <div className="t-h3">Stickers</div>
-            <div className="t-small">{got} collected · kept in this browser only</div>
+            <div className="t-h3">Sticker Book</div>
+            <div className="t-small">{got} of {STICKERS.length} · kept in this browser only</div>
           </div>
           {confirm ? (
             <Btn size="sm" tone="danger" onClick={() => { resetStickers(); setConfirm(false); toast("Sticker book emptied") }}>Empty it</Btn>
@@ -37,12 +36,12 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           )}
         </div>
         <div className="flex items-center gap-3 rounded-[22px] bg-paper p-4">
-          <Art e="🕰️" size={36} />
+          <Art e="📜" size={36} />
           <div className="min-w-0 flex-1">
-            <div className="t-h3">Recent look-ups</div>
+            <div className="t-h3">Recent</div>
             <div className="t-small">Shown in search · kept in this browser only</div>
           </div>
-          <Btn size="sm" tone="white" onClick={() => { forgetRecent(); toast("Recent look-ups cleared") }}>Clear</Btn>
+          <Btn size="sm" tone="white" onClick={() => { forgetRecent(); toast("Recent names cleared") }}>Clear</Btn>
         </div>
       </div>
     </Sheet>

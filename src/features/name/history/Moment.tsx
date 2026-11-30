@@ -89,7 +89,7 @@ function Names({ a, ctx, big }: { a: HistoryAction; ctx: MomentContext; big?: bo
   if (!a.names.length && a.resolver) {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-paper py-0.5 pr-2.5 pl-1.5 text-[14px] font-semibold text-soft">
-        <Art e="🗂️" size={18} /> {a.recordId ? `record ${a.recordId} on ` : ""}<span className="mono">{shortAddr(a.resolver, 4)}</span>
+        <Art e={a.recordId ? "🧩" : "⚙️"} size={18} /> {a.recordId ? `profile #${a.recordId} on ` : ""}<span className="mono">{shortAddr(a.resolver, 4)}</span>
       </span>
     )
   }
@@ -99,7 +99,7 @@ function Names({ a, ctx, big }: { a: HistoryAction; ctx: MomentContext; big?: bo
 /** The ENS App runs a smart account for each of its users: say whose it is. */
 function HcaChip({ owner }: { owner: string }) {
   return (
-    <Chip tone="info" className="!px-2 !py-0 !text-[12px]" title={`Smart account used by the ENS App for ${shortAddr(owner, 4)}`}>
+    <Chip tone="info" className="!px-2 !py-0 !text-[12px]" title={`Made by the ENS App for ${shortAddr(owner, 4)}`}>
       ENS App
     </Chip>
   )
@@ -141,7 +141,7 @@ function Details({ a, ctx, hcaOwner, big }: { a: HistoryAction; ctx: MomentConte
     { label: "Transaction", value: <Addr value={a.tx} kind="tx" explorer={ctx.explorer} chars={8} className="-my-1" /> },
   ]
   if (a.address) items.push({ label: "Wallet", value: <Addr value={a.address} chars={6} explorer={ctx.explorer} className="-my-1" /> })
-  if (hcaOwner) items.push({ label: "ENS App", value: <span className="text-[15px] font-medium text-soft">Smart account for <span className="mono font-semibold text-ink">{shortAddr(hcaOwner, 4)}</span></span> })
+  if (hcaOwner) items.push({ label: "ENS App", value: <span className="text-[15px] font-medium text-soft">Made for <span className="mono font-semibold text-ink">{shortAddr(hcaOwner, 4)}</span></span> })
   return (
     <div className="animate-rise space-y-3 px-4 pb-4" onClick={(e) => e.stopPropagation()}>
       <dl className={cn("grid grid-cols-1 gap-x-4 gap-y-3 rounded-[18px] p-4 sm:grid-cols-2", big ? "bg-white/70" : "bg-paper")}>
@@ -162,7 +162,8 @@ function Details({ a, ctx, hcaOwner, big }: { a: HistoryAction; ctx: MomentConte
 
 /** a single profile record written: what it became, straight from its event */
 function newValue(a: HistoryAction, kind: Kind): string | null {
-  if (!["picture", "website", "profile"].includes(kind.kind) || a.events.length !== 1) return null
+  // a picture's value is a long link or token id: the sentence already says what changed
+  if (!["website", "profile"].includes(kind.kind) || a.events.length !== 1) return null
   const e = a.events[0]
   if (e.meta.action !== "record_changed" || e.meta.cleared || e.meta.family === "data" || e.detail === "changed") return null
   return e.detail || null

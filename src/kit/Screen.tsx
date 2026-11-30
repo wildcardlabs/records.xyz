@@ -1,5 +1,5 @@
 import * as React from "react"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { cn } from "cn"
 import { Art } from "./Art"
 import { Round } from "./Btn"
@@ -14,11 +14,31 @@ function Screen({ className, children, enter = "in" }: { className?: string; chi
  * The sticky bar at the top of a mini app: a round back button, the app's picture and title, and
  * an optional slot on the right. `back` is where the button goes (default: the previous screen).
  */
+const safeDecode = (p: string) => {
+  try {
+    return decodeURIComponent(p)
+  } catch {
+    return p
+  }
+}
+
+/** The path at each history index, so a back button can tell whether its parent is the page before. */
+const visited: Record<number, string> = {}
+
 function TopBar({ title, art, back, sub, right }: { title: React.ReactNode; art?: string; back?: string | false; sub?: React.ReactNode; right?: React.ReactNode }) {
   const nav = useNavigate()
+  const loc = useLocation()
+  React.useEffect(() => {
+    const idx = window.history.state?.idx
+    if (typeof idx === "number") visited[idx] = safeDecode(loc.pathname)
+  }, [loc.pathname])
   const goBack = () => {
-    if (typeof back === "string") return nav(back)
-    if (window.history.length > 1 && window.history.state?.idx > 0) nav(-1)
+    const idx: number | undefined = window.history.state?.idx
+    const canPop = typeof idx === "number" && idx > 0
+    // a fixed parent (a mini app's name page): step back to it when it's the page before, so going
+    // back and forth never stacks up history; otherwise open it
+    if (typeof back === "string") return canPop && visited[idx - 1] === safeDecode(back) ? nav(-1) : nav(back)
+    if (canPop) nav(-1)
     else nav("/")
   }
   return (

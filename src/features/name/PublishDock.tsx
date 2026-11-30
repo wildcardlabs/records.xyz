@@ -8,10 +8,10 @@ import { type PublishGroup, useName } from "./model"
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
 
 const NOUN: Record<PublishGroup, [string, string]> = {
-  accounts: ["wallet change", "wallet changes"],
+  accounts: ["proven wallet change", "proven wallet changes"],
   records: ["profile change", "profile changes"],
-  access: ["access change", "access changes"],
-  links: ["profile link", "profile links"],
+  access: ["edit access change", "edit access changes"],
+  links: ["shared profile change", "shared profile changes"],
 }
 
 /**
@@ -49,7 +49,7 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
   const [one, many] = NOUN[group]
   const phase = state.sending ? "sign" : state.mining ? "mining" : justDone ? "done" : "idle"
   const reason = !can.capable
-    ? can.incapable ?? "This name's resolver can't be edited here."
+    ? can.incapable ?? "This name can't take these changes here."
     : can.checking
       ? "Checking permissions…"
       : !can.allowed

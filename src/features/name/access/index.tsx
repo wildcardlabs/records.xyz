@@ -3,17 +3,18 @@ import { Link } from "react-router-dom"
 import { useEnsName } from "wagmi"
 import type { Address } from "viem"
 import { cn } from "cn"
-import { Addr, Art, Avatar, Btn, Chip, Danger, Empty, Hero, Note, Screen, Sheet, Shelf, Skel, TopBar } from "@/kit"
+import { Addr, Art, Avatar, Btn, Chip, Danger, Empty, Faq, Hero, Note, Screen, Sheet, Shelf, Skel, TopBar } from "@/kit"
 import { sfx } from "@/game"
 import { useHcaOwners } from "@/hooks/useHcaOwners"
 import { hasBigName } from "@/lib/ens/bigname"
 import { type AccessChange, type Power, ROLE, adminOf, powersFromBigName } from "@/lib/ens/roles"
 import { shortName, sameAddr, shortAddr } from "@/lib/format"
-import { ReadOnly } from "./parts"
+import { EditNote } from "../EditNote"
+import { chainName } from "../profile/site"
 import { PublishDock } from "../PublishDock"
 import { useName } from "../model"
 import { GiveKey } from "./GiveKey"
-import { Bubble, CYCLE, Faq, Motion } from "./parts"
+import { Bubble, CYCLE, Motion } from "./parts"
 import { HCA_WARNING, POWERS, type Scope, powerInfo, useScopes } from "./powers"
 
 /** One key a wallet holds: what it opens (one resource) and the powers on it. */
@@ -75,7 +76,7 @@ export default function WhoCanEdit() {
       <Screen>
         <TopBar title="Who Can Edit" art="🔑" sub={m.name} back={`/${m.name}`} />
         <div className="col">
-          <Empty mood="think" title="No keys to share here" body={`${m.name}'s resolver doesn't hand out keys. Only the owner${m.owner.data?.manager ? " or manager" : ""} can edit.`} action={<Btn to={`/${m.name}`}>Back to {m.name}</Btn>} />
+          <Empty mood="think" title="No keys to share here" body={`${m.name} doesn't hand out keys. Only the owner${m.owner.data?.manager ? " or manager" : ""} can edit.`} action={<Btn to={`/${m.name}`}>Open {m.name}</Btn>} />
         </div>
       </Screen>
     )
@@ -100,9 +101,9 @@ export default function WhoCanEdit() {
                 </>
               ) : (
                 <>
-                  <h2 className="t-title">{indexed ? `${sorted.length} ${sorted.length === 1 ? "wallet" : "wallets"} can edit` : "Keys to this resolver"}</h2>
+                  <h2 className="t-title">{indexed ? `${sorted.length} ${sorted.length === 1 ? "wallet" : "wallets"} can edit` : "Keys to this name"}</h2>
                   <p className="t-body mt-1.5 !text-ink/75">
-                    {namesHere.length > 1 ? `Each key opens all ${namesHere.length} names on this resolver.` : "Each key opens every name on this resolver."}
+                    {namesHere.length > 1 ? `Each key opens all ${namesHere.length} names that share these\u00a0settings.` : "Each key opens every name that shares these\u00a0settings."}
                   </p>
                   {namesHere.length > 1 ? (
                     <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:justify-start">
@@ -131,14 +132,14 @@ export default function WhoCanEdit() {
         {m.canAdmin ? (
           <Hero className="mt-4" art="🎁" title="Give a Key" sub="Let another wallet edit" onClick={() => setGiving(true)} />
         ) : m.editBlock ? (
-          <ReadOnly className="mt-4" what="give keys" />
+          <EditNote className="mt-4" />
         ) : !loading && m.isConnected && !m.checkingAdmin ? (
           <Note className="mt-4" art="👀" title="You can look, not change">Only a wallet that can give keys can change who can edit.</Note>
         ) : null}
 
         {m.resolverRoles.isError ? (
           <Note className="mt-4" tone="err" title="Couldn't read the keys" action={<Btn size="sm" tone="white" onClick={() => m.resolverRoles.refetch()}>Try again</Btn>}>
-            The indexer didn't answer.
+            The key list didn't load.
           </Note>
         ) : null}
 
@@ -156,7 +157,7 @@ export default function WhoCanEdit() {
               ))}
             </div>
           ) : !indexed ? (
-            <Note art="🔭" title="No indexer on this network">The list can't be read here. Giving and taking back keys still works.</Note>
+            <Note art="🔭" title="Can't list keys on this network">Giving and taking back keys still works.</Note>
           ) : (
             <div className="stagger grid gap-3">
               {newKeys.map((c) => (
@@ -190,17 +191,15 @@ export default function WhoCanEdit() {
 
         <PublishDock group="access" />
 
-        <Shelf title="Good to Know" art="💡">
-          <Faq
-            items={[
-              { q: "Does a key open my other names?", a: <>Yes. Keys belong to the resolver, so they open every name on it{namesHere.length > 1 ? `: ${namesHere.join(", ")}` : ""}.</> },
-              ...(sorted.some((h) => hca.data?.[h.address.toLowerCase()])
-                ? [{ q: "What is the ENS App key?", a: "A smart account the ENS App made for one wallet (named on its card). The ENS App edits through it. Take its key back and the ENS App can't edit this resolver." }]
-                : []),
-              ...(m.data?.resolver ? [{ q: "Where do keys live?", a: <>On the resolver <Addr value={m.data.resolver} explorer={m.explorer} />, on {m.recordsChain.label}.</> }] : []),
-            ]}
-          />
-        </Shelf>
+        <Faq
+          items={[
+            { art: "🏘️", q: "Does a key open my other names?", a: <>Yes. Keys belong to this name's settings, so they open every name that shares them{namesHere.length > 1 ? `: ${namesHere.join(", ")}` : ""}.</> },
+            ...(sorted.some((h) => hca.data?.[h.address.toLowerCase()])
+              ? [{ art: "📱", q: "What is the ENS App key?", a: "A smart account the ENS App made for one wallet (named on its card). The ENS App edits through it. Take its key back and the ENS App can't edit these names." }]
+              : []),
+            ...(m.data?.resolver ? [{ art: "🗄️", q: "Where do keys live?", a: <>In the contract that holds {m.name}'s records, <Addr value={m.data.resolver} explorer={m.explorer} />, on {chainName(m.recordsChain.label)}.</> }] : []),
+          ]}
+        />
       </div>
 
       <GiveKey open={giving} onOpenChange={setGiving} holders={holders} />
@@ -216,9 +215,9 @@ export default function WhoCanEdit() {
               </div>
             </div>
             <p className="t-body !text-ink">
-              It loses its key to {taking.key.scope.short} on every name on this resolver.{taking.holder.keys.length > 1 ? " Its other keys stay." : ""}
+              It loses its key to {taking.key.scope.short} on every name that shares these{"\u00a0"}settings.{taking.holder.keys.length > 1 ? " Its other keys stay." : ""}
             </p>
-            {taking.hcaOwner ? <Danger title={HCA_WARNING}>It's the smart account the ENS App uses for <HolderName address={taking.hcaOwner} />.</Danger> : null}
+            {taking.hcaOwner ? <Danger title={HCA_WARNING}>It's the smart account the ENS App made for <HolderName address={taking.hcaOwner} />.</Danger> : null}
             <div className="grid grid-cols-2 gap-3">
               <Btn tone="white" onClick={() => setTaking(null)}>Keep it</Btn>
               <Btn tone="danger" onClick={stageRevoke}>Take it back</Btn>
@@ -302,11 +301,11 @@ function HolderCard({ h, tint, you, hcaOwner, you2, canAdmin, revoking, onTake, 
           <div className="t-small mt-0.5">
             {hcaOwner ? (
               <>
-                Smart account used by the ENS App for {ownerName.data ?? shortAddr(hcaOwner, 4)}
+                Made by the ENS App for {ownerName.data ?? shortAddr(hcaOwner, 4)}
                 {sameAddr(hcaOwner, you2) ? " (you)" : ""}
               </>
             ) : master ? (
-              "Master key: can change everything"
+              "Can change everything"
             ) : (
               `${h.keys.some((k) => k.admin.length > 0) ? "Can change and give keys" : "Can change, can't give keys"}${h.keys.length > 1 ? ` · ${h.keys.length} keys` : ""}`
             )}
@@ -322,7 +321,7 @@ function HolderCard({ h, tint, you, hcaOwner, you2, canAdmin, revoking, onTake, 
             <div key={k.resource} className={cn("rounded-[20px] p-3", going ? "bg-err-bg" : "bg-[color-mix(in_srgb,var(--paper)_70%,#fff)]")}>
               <div className="mb-2 flex items-center gap-2">
                 <Art e={going ? "🔓" : k.scope.root ? "🗃️" : "🏷️"} size={20} />
-                <span className={cn("flex-1 text-[15px] font-semibold", going && "text-err")}>{going ? "Goes back when you publish" : `Can change · ${k.scope.label.toLowerCase()}`}</span>
+                <span className={cn("flex-1 text-[15px] font-semibold", going && "text-err")}>{going ? "Goes back when you publish" : `Can change · ${k.scope.short}`}</span>
                 {going ? <Btn size="sm" tone="white" onClick={() => onUndo(k)}>Undo</Btn> : null}
               </div>
               <div className={cn(going && "opacity-50")}>
@@ -334,8 +333,8 @@ function HolderCard({ h, tint, you, hcaOwner, you2, canAdmin, revoking, onTake, 
                       {adminOnly.length > 0
                         ? `Can give and take back keys for ${k.admin.map((p) => powerInfo(p).name.toLowerCase()).join(", ")}`
                         : k.admin.length === k.powers.length
-                          ? "Can give these keys to others, and take them back"
-                          : "Can give the 👑 ones to others, and take them back"}
+                          ? "Can give these keys to others, and take them\u00a0back"
+                          : "Can give the 👑 ones to others, and take them\u00a0back"}
                     </span>
                   </p>
                 ) : null}

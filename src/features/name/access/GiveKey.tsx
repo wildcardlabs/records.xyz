@@ -22,7 +22,7 @@ const KINDS: { kind: Kind; power: Power; art: string; title: string; sub: string
   { kind: "text", power: "text", art: "📝", title: "Text records", sub: "Bio, avatar, links, any text", all: "all text records" },
   { kind: "address", power: "address", art: "💰", title: "Payment addresses", sub: "Where people send money, per chain", all: "all payment addresses" },
   { kind: "data", power: "data", art: "🤝", title: "Wallets on the record", sub: "The proven wallets", all: "the wallets on the record", rootOnly: true },
-  { kind: "link", power: "link", art: "🔗", title: "Shared profile", sub: "Which profile each name shows", all: "which profile each name shows", rootOnly: true },
+  { kind: "link", power: "link", art: "🧩", title: "Shared profile", sub: "Which profile each name shows", all: "which profile each name shows", rootOnly: true },
 ]
 
 /**
@@ -233,7 +233,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
                       {plan.admin ? ", and give this key to others" : ""}.
                     </span>
                   </div>
-                  <p className="t-small mt-1.5 pl-[34px]">Works on every name on this resolver.</p>
+                  <p className="t-small mt-1.5 pl-[34px]">Works on every name that shares these settings.</p>
                 </>
               )}
             </div>

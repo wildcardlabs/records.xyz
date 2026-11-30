@@ -13,7 +13,7 @@ export default function HistoryApp() {
           name={m.name}
           recordsChainId={m.recordsChainId}
           explorer={m.explorer}
-          title={`The Story of ${m.name}`}
+          title={`History of ${m.name}`}
           badge={<Avatar src={m.profile.data?.avatarUrl ?? undefined} name={m.name} size={40} ring />}
         />
       </div>

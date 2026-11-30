@@ -24,7 +24,7 @@ function Sheet({ open, onOpenChange, title, art, sub, children, tall, className 
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Backdrop className="fixed inset-0 z-[70] bg-[rgba(42,37,80,.4)] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+        <D.Backdrop className="fixed inset-0 z-[70] bg-ink/40 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <D.Popup
           className={cn(
             "fixed z-[71] flex flex-col bg-white text-ink outline-none",
@@ -36,7 +36,7 @@ function Sheet({ open, onOpenChange, title, art, sub, children, tall, className 
             className
           )}
         >
-          <div className="mx-auto mt-2.5 mb-1 h-[5px] w-11 shrink-0 rounded-full bg-[#dedbea] sm:hidden" />
+          <div className="mx-auto mt-2.5 mb-1 h-[5px] w-11 shrink-0 rounded-full bg-ink/15 sm:hidden" />
           {title ? (
             <div className="flex shrink-0 items-start gap-3 px-6 pt-3 pb-2 sm:pt-6">
               {art ? <Art e={art} size={40} className="mt-0.5 shrink-0" /> : null}

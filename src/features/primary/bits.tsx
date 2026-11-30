@@ -1,6 +1,7 @@
 import * as React from "react"
 import { cn } from "cn"
-import { Art } from "@/kit"
+import { Art, Btn } from "@/kit"
+import { useShell } from "@/shell/context"
 
 /**
  * A little planet: a shaded ball in the chain's colour, maybe with a ring. Grey and faded until
@@ -90,4 +91,17 @@ function Check({ state, title, sub, action }: { state: "idle" | "wait" | "ok" | 
   )
 }
 
-export { Planet, Sun, Step, Check }
+/**
+ * The one "connect first" button of the tools (Extend a Name, Primary Name, Contract Names): the
+ * screen stays readable without a wallet, and its main action becomes this.
+ */
+function ConnectButton({ className }: { className?: string }) {
+  const { openWallet } = useShell()
+  return (
+    <Btn block size="lg" className={className} onClick={openWallet}>
+      <Art e="👛" size={28} /> Connect wallet
+    </Btn>
+  )
+}
+
+export { Planet, Sun, Step, Check, ConnectButton }

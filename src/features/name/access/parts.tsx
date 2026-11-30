@@ -1,11 +1,8 @@
 import * as React from "react"
 import { Check } from "lucide-react"
 import { cn } from "cn"
-import { Art, Btn, Note, Row, Rows, TINTS, type Tint } from "@/kit"
+import { Art, TINTS, type Tint } from "@/kit"
 import { sfx } from "@/game"
-import { useShell } from "@/shell/context"
-import { EditNote } from "../EditNote"
-import { useName } from "../model"
 
 /** Tints the key holders and team members cycle through, so neighbours differ. */
 export const CYCLE: Tint[] = ["butter", "mint", "rose", "peach", "lilac", "aqua"]
@@ -70,34 +67,6 @@ export function Pick({ on, onClick, children }: { on: boolean; onClick: () => vo
       {children}
     </button>
   )
-}
-
-/** Short questions and answers that open in place. */
-export function Faq({ items }: { items: { q: string; a: React.ReactNode }[] }) {
-  return (
-    <Rows>
-      {items.map((it) => (
-        <Row key={it.q} lead={<Art e="💡" size={26} />} title={<span className="text-[16px]">{it.q}</span>} more={<div className="t-body !text-[15px] !text-ink/80">{it.a}</div>} />
-      ))}
-    </Rows>
-  )
-}
-
-/**
- * Why this wallet can only look: a friendly connect note when no wallet is connected, else the
- * name's shared EditNote (expired, not yours, …).
- */
-export function ReadOnly({ what, className }: { what: string; className?: string }) {
-  const m = useName()
-  const { openWallet } = useShell()
-  if (m.editBlock?.kind === "connect") {
-    return (
-      <Note tone="info" art="👛" title={`Connect your wallet to ${what}`} className={className} action={<Btn size="sm" onClick={openWallet}>Connect wallet</Btn>}>
-        Anyone can look. Only the owner, or a wallet it allowed, can change it.
-      </Note>
-    )
-  }
-  return <EditNote className={className} />
 }
 
 /** The keyframes for the keys swinging on Who Can Edit's key ring. */

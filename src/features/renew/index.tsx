@@ -4,12 +4,12 @@ import { erc20Abi } from "viem"
 import { normalize } from "viem/ens"
 import { useConnection, useReadContract } from "wagmi"
 import { cn } from "cn"
-import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Icon, Row, Rows, Screen, Segmented, Sheet, Shelf, Skel, TopBar, TxSteps, type TxPhase, ShareButton } from "@/kit"
+import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Faq, Icon, Screen, Segmented, Sheet, Skel, TopBar, TxSteps, type TxPhase } from "@/kit"
 import { award, cheer, sfx } from "@/game"
-import { useShell } from "@/shell/context"
 import { useRenewInfo, useRenewQuote, useRentPricing } from "@/hooks/useRenew"
 import { PAY_TOKENS, type PayToken, RENEW, type Tier, YEAR, ceilToCent, fmtDuration, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
-import { daysUntil, fmtDate, shortAddr } from "@/lib/format"
+import { daysUntil, fmtDate, isSoon, shortAddr, shortName } from "@/lib/format"
+import { ConnectButton } from "@/features/primary/bits"
 import { Extensions } from "./Extensions"
 import { MAINNET, QUICK_YEARS, SAMPLE_LABEL, discountTiers, nextOffer, niceDate, tierCosts, durationTip } from "./logic"
 import { BudgetPanel, DurationPanel, DurationTipCard, Treasures } from "./Panels"
@@ -29,7 +29,6 @@ type DurationKind = "years" | "date"
 export default function RenewApp() {
   const { name: given } = useParams<{ name?: string }>()
   const nav = useNavigate()
-  const { openWallet } = useShell()
   const { address, isConnected, chainId: walletChainId } = useConnection()
   const [typed, setTyped] = useState(given ?? "")
   const name = useMemo(() => {
@@ -146,15 +145,7 @@ export default function RenewApp() {
 
   return (
     <Screen>
-      <TopBar
-        title="Extend a Name"
-        art="🗓️"
-        right={
-          name ? (
-            <ShareButton path={`/renew/${name}`} title={`Extend ${name}`} />
-          ) : undefined
-        }
-      />
+      <TopBar title="Extend a Name" art="🗓️" />
       <div className="col">
         {/* ------------------------------------------------------------ the name */}
         <section className="card mt-1 p-4 sm:p-5">
@@ -195,7 +186,7 @@ export default function RenewApp() {
               ) : null}
               {name && info.data?.status !== "unregistered" ? (
                 <Btn size="sm" tone="white" to={`/${name}`}>
-                  <Art e="🏷️" size={20} /> Open record
+                  <Avatar name={name} size={22} /> Open {shortName(name, 18)}
                 </Btn>
               ) : null}
             </div>
@@ -210,7 +201,7 @@ export default function RenewApp() {
               <Skel className="h-56 !rounded-[28px]" />
             </div>
           ) : (
-            info.isError ? null : <Sleeping name={name} status={info.data?.status} onPick={isConnected && myNames.length ? () => setPicking(true) : undefined} />
+            info.isError ? null : <Sleeping name={name} status={info.data?.status} />
           )
         ) : showDone ? (
           <Receipt done={showDone} onAgain={() => setDone(null)} />
@@ -306,7 +297,6 @@ export default function RenewApp() {
                   { label: "Rate", value: tier ? (tier.off ? `${tier.off}% off · ${tier.years}+ years` : "Standard") : "—" },
                   { label: "Per year", value: perYear !== null ? `${fmtToken(perYear, token.decimals)} ${token.symbol}` : "—" },
                   ...(mode === "budget" && budgetAmount !== null && amount !== undefined && budgetAmount - amount >= 10n ** BigInt(token.decimals) / 100n ? [{ label: "Left over", value: <span className="text-soft">{fmtToken(budgetAmount - amount, token.decimals)} {token.symbol}</span> }] : []),
-                  { label: "Seconds", value: <span className="font-medium text-faint tabular">{seconds > 0n ? seconds.toLocaleString("en-US") : "—"}</span> },
                 ]}
               />
 
@@ -337,9 +327,7 @@ export default function RenewApp() {
 
               <div className="mt-5">
                 {!isConnected ? (
-                  <Btn block size="lg" onClick={openWallet}>
-                    <Art e="👛" size={28} /> Connect a wallet
-                  </Btn>
+                  <ConnectButton />
                 ) : (
                   <Btn block size="lg" disabled={!canPay} onClick={go}>
                     {!approved && amount ? `Approve ${token.symbol} and extend` : "Extend it"}
@@ -371,7 +359,7 @@ export default function RenewApp() {
 
         {name && isEthSecondLevel(name) && info.data && info.data.status !== "unregistered" ? <Extensions name={name} fresh={showDone && showDone.from ? { tx: showDone.hash, at: showDone.at, until: showDone.from + showDone.seconds } : null} /> : null}
 
-        <Faq tiers={tierList} />
+        <RenewFaq tiers={tierList} />
       </div>
 
       <YourNames open={picking} onOpenChange={setPicking} current={name} onPick={(n) => setTyped(n)} />
@@ -418,18 +406,20 @@ function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name
       "err"
     )
   const d = info.data
-  const v2 = (
-    <>
-      {d.v2 ? <Chip tone="info">ENSv2</Chip> : null}
-      {yours ? <Chip tone="info"><Art e="⭐" size={16} /> Yours</Chip> : null}
-    </>
-  )
+  // the tags travel together, so neither wraps onto a line alone
+  const v2 =
+    d.v2 || yours ? (
+      <span className="flex gap-2">
+        {d.v2 ? <Chip tone="info">ENSv2</Chip> : null}
+        {yours ? <Chip tone="info">Yours</Chip> : null}
+      </span>
+    ) : null
   if (d.status === "registered") {
     const days = daysUntil(d.expiry!)
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <Chip tone={days < 30 ? "wait" : "ok"}><Art e="🗓️" size={16} /> Expires {niceDate(d.expiry!)}</Chip>
-        <Chip tone={days < 30 ? "wait" : "white"} className="tabular">{days < 1 ? "Today" : `${days.toLocaleString()} ${days === 1 ? "day" : "days"} left`}</Chip>
+        <Chip tone={isSoon(days) ? "wait" : "ok"}><Art e="🗓️" size={16} /> Expires {niceDate(d.expiry!)}</Chip>
+        <Chip tone={isSoon(days) ? "wait" : "white"} className="tabular">{days < 1 ? "Today" : `${days.toLocaleString()} ${days === 1 ? "day" : "days"} left`}</Chip>
         {v2}
       </div>
     )
@@ -437,8 +427,7 @@ function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name
   if (d.status === "grace")
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <Chip tone="err"><Art e="⌛" size={16} /> Expired {niceDate(d.expiry!)}</Chip>
-        <Chip tone="wait">Renew by {niceDate(d.graceEnds!)}</Chip>
+        <Chip tone="err" title={`Expired ${niceDate(d.expiry!)}`}><Art e="⌛" size={16} /> Expired · extend by {niceDate(d.graceEnds!)}</Chip>
         {v2}
       </div>
     )
@@ -453,14 +442,14 @@ function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name
 }
 
 /** No name to extend yet (or one that can't be): the pig naps. */
-function Sleeping({ name, status, onPick }: { name: string | null; status?: string; onPick?: () => void }) {
+function Sleeping({ name, status }: { name: string | null; status?: string }) {
   const why = !name
-    ? { title: "Feed the Piggy Bank", body: "Pick a name, choose a budget or a term, and watch it grow." }
+    ? { title: "Feed the piggy bank", body: "Pick a name, choose a budget or a term, and watch it grow." }
     : status === "expired"
-      ? { title: "Too Late to Extend", body: "Its grace period is over. Once released, anyone can register it again." }
+      ? { title: "Too late to extend", body: "Its grace period is over. Once released, anyone can register it again." }
       : status === "unregistered"
-        ? { title: "Not Registered", body: "Only registered names can be extended." }
-        : { title: "Nothing to Extend", body: "Pick a .eth name like alice.eth." }
+        ? { title: "Not registered", body: "Only registered names can be extended." }
+        : { title: "Nothing to extend", body: "Pick a .eth name like alice.eth." }
   return (
     <section className="card relative mt-5 flex flex-col items-center overflow-hidden px-6 pt-6 pb-7 text-center">
       <div aria-hidden className="absolute -top-16 -left-10 size-44 rounded-full bg-butter/70" />
@@ -468,11 +457,6 @@ function Sleeping({ name, status, onPick }: { name: string | null; status?: stri
       <Piggy fill={0} sleepy className="relative w-[min(56vw,220px)]" />
       <h2 className="t-h2 relative mt-3">{why.title}</h2>
       <p className="t-body relative mt-1 max-w-[32ch]">{why.body}</p>
-      {onPick ? (
-        <Btn className="relative mt-5" onClick={onPick}>
-          <Art e="🗂️" size={24} /> Pick one of yours
-        </Btn>
-      ) : null}
     </section>
   )
 }
@@ -558,7 +542,7 @@ function Receipt({ done, onAgain }: { done: Done; onAgain: () => void }) {
         />
         <div className="mt-5 grid grid-cols-2 gap-3">
           <Btn tone="white" onClick={onAgain}>Extend again</Btn>
-          <Btn to={`/${done.name}`}>Open record</Btn>
+          <Btn to={`/${done.name}`}>Open {shortName(done.name, 14)}</Btn>
         </div>
       </div>
     </section>
@@ -567,35 +551,35 @@ function Receipt({ done, onAgain }: { done: Done; onAgain: () => void }) {
 
 /* ---------------------------------------------------------------------------------- faq */
 
-function Faq({ tiers }: { tiers: Tier[] }) {
+function RenewFaq({ tiers }: { tiers: Tier[] }) {
   return (
-    <Shelf title="Good to Know" art="💡">
-      <Rows>
-        <Row
-          lead={<Art e="💎" size={30} />}
-          title="How do the discounts work?"
-          more={
-            <p className="t-body">
+    <Faq
+      items={[
+        {
+          art: "💎",
+          q: "How do the discounts work?",
+          a: (
+            <p>
               The whole term gets the rate of the highest tier it reaches{tiers.length ? `: ${tiers.map((t) => `${t.years}+ years ${t.off}% off`).join(", ")}` : ""}. Just under a tier costs more than just over it.{" "}
               <a className="font-semibold text-primary" href="https://docs.ens.domains/ensv2/eth-registrar/#multi-year-discounts" target="_blank" rel="noreferrer">ENS pricing</a>
             </p>
-          }
-        />
-        <Row lead={<Art e="🙋" size={30} />} title="Who can extend a name?" more={<p className="t-body">Anyone. It only moves the expiry.</p>} />
-        <Row lead={<Art e="⌛" size={30} />} title="What if it has expired?" more={<p className="t-body">It can still be extended in its grace period: 28 days on ENSv2, 90 days for names still on ENSv1. Then it is released.</p>} />
-        <Row
-          lead={<Art e="🏛️" size={30} />}
-          title="Which contract is paid?"
-          more={
-            <p className="t-body">
-              The ENS registrar, read live from mainnet:{" "}
+          ),
+        },
+        { art: "🙋", q: "Who can extend a name?", a: "Anyone. It only moves the expiry." },
+        { art: "⌛", q: "What if it has expired?", a: "It can still be extended in its grace period: 28 days on ENSv2, 90 days for names still on ENSv1. Then it is released." },
+        {
+          art: "🏛️",
+          q: "Which contract is paid?",
+          a: (
+            <p>
+              The ENS registrar, read live from Ethereum:{" "}
               <a className="font-semibold text-primary" href={`https://etherscan.io/address/${RENEW.registrar}`} target="_blank" rel="noreferrer">ETHRegistrar</a> for ENSv2 names,{" "}
               <a className="font-semibold text-primary" href={`https://etherscan.io/address/${RENEW.renewerV1}`} target="_blank" rel="noreferrer">ETHRenewerV1</a> for names still on ENSv1 (it moves the v1 expiry too).
             </p>
-          }
-        />
-      </Rows>
-    </Shelf>
+          ),
+        },
+      ]}
+    />
   )
 }
 

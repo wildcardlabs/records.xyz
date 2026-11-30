@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import { addressLabel } from "@/lib/ens/profile"
+import { targetTitle } from "../profile/site"
 import { TEXT_SPECS, listCoins } from "@/lib/records"
 import { type Power, coinResource, keyResource } from "@/lib/ens/roles"
 
@@ -7,19 +8,19 @@ import { type Power, coinResource, keyResource } from "@/lib/ens/roles"
 export const POWERS: { p: Power; art: string; name: string }[] = [
   { p: "text", art: "📝", name: "Text records" },
   { p: "address", art: "💰", name: "Payment addresses" },
-  { p: "data", art: "🤝", name: "Wallets on the record" },
+  { p: "data", art: "🤝", name: "Proven wallets" },
   { p: "contenthash", art: "🌐", name: "Website" },
   { p: "name", art: "⭐", name: "Primary name record" },
-  { p: "link", art: "🔗", name: "Shared profile" },
-  { p: "upgrade", art: "🚀", name: "Resolver upgrades" },
+  { p: "link", art: "🧩", name: "Shared profile" },
+  { p: "upgrade", art: "🛠️", name: "Settings upgrades" },
   { p: "canName", art: "🏗️", name: "Contract naming" },
   { p: "abi", art: "📜", name: "ABI" },
-  { p: "interface", art: "🧩", name: "Interfaces" },
+  { p: "interface", art: "🔌", name: "Interfaces" },
 ]
 export const powerInfo = (p: Power) => POWERS.find((x) => x.p === p)!
 
 /** The ENS App smart account's warning when its key is taken back. */
-export const HCA_WARNING = "The ENS App will no longer be able to edit this resolver."
+export const HCA_WARNING = "The ENS App won't be able to edit these names anymore."
 
 export type Scope = { root: boolean; label: string; short: string }
 
@@ -35,7 +36,7 @@ export function useScopes(recordsChainId: number, extraKeys: string[]) {
     for (const f of TEXT_SPECS) m.set(keyResource(f.key).toString(), text(f.key))
     for (const k of extraKeys) m.set(keyResource(k).toString(), text(k))
     for (const c of listCoins()) {
-      const l = addressLabel(c.coinType, recordsChainId).label
+      const l = targetTitle(addressLabel(c.coinType, recordsChainId).label)
       m.set(coinResource(c.coinType).toString(), { root: false, label: `Only the ${l} address`, short: `only the ${l} address` })
     }
     m.set(keyResource("accounts-chains").toString(), text("accounts-chains"))

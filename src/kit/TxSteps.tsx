@@ -32,7 +32,7 @@ function TxSteps({ phase, hash, explorer, error, approveLabel, className }: { ph
           const now = phase !== "failed" && i === at && phase !== "done"
           return (
             <li key={s.key} className="flex flex-col items-center gap-1.5 text-center">
-              <span className={cn("grid size-14 place-items-center rounded-full transition-all duration-300", on ? "bg-white shadow-[var(--shadow)]" : "bg-[#efe7da]", now && "animate-pulse-soft")}>
+              <span className={cn("grid size-14 place-items-center rounded-full transition-all duration-300", on ? "bg-white shadow-[var(--shadow)]" : "bg-sand", now && "animate-pulse-soft")}>
                 <Art e={s.art} size={30} className={cn("transition-[filter] duration-300", !on && "grayscale opacity-40")} />
               </span>
               <span className={cn("text-[13px] font-semibold leading-tight", on ? "text-ink" : "text-faint")}>

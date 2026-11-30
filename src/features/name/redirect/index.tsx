@@ -85,13 +85,9 @@ export default function RedirectApp() {
 
   const siteName = useMemo(() => (otherSite && currentCh ? decodeValue(contenthashDef, currentCh) : ""), [otherSite, currentCh])
   const link = limoLink(m.name)
-  const share = async () => {
-    if (typeof navigator.share === "function" && window.matchMedia?.("(pointer: coarse)").matches) {
-      await navigator.share({ title: m.name, url: link }).catch(() => {})
-      return
-    }
+  const copy = async () => {
     await navigator.clipboard?.writeText(link)
-    toast.success("Link copied")
+    toast.success("Site link copied")
   }
 
   if (!supported) {
@@ -105,7 +101,8 @@ export default function RedirectApp() {
     )
   }
 
-  const status = liveNow ? (currentUrl ? `${m.name} → ${host(currentUrl)}` : `${m.name} is on, but has no destination yet`) : "Off. Visitors see nothing at this name."
+  // what visitors get now; nothing to add when it is off and there is no site either
+  const status = liveNow ? (currentUrl ? `${m.name} → ${host(currentUrl)}` : `${m.name} is on, but has no destination yet`) : otherSite ? `Visitors see ${m.name}'s onchain site.` : null
   return (
     <Screen>
       <TopBar title="Redirect" art="🪧" sub={m.name} back={`/${m.name}`} />
@@ -115,17 +112,17 @@ export default function RedirectApp() {
           <Art e="🪧" size={64} className={liveNow ? "animate-floaty" : "opacity-60 grayscale"} />
           <div className="min-w-0 flex-1">
             <div className="t-h2">{loading ? "Checking…" : liveNow ? "Redirect is on" : "Redirect is off"}</div>
-            {loading ? <Skel className="mt-2 h-4 w-48" /> : <p className="t-body mt-1">{status}</p>}
+            {loading ? <Skel className="mt-2 h-4 w-48" /> : status ? <p className="t-body mt-1">{status}</p> : null}
           </div>
         </section>
 
         {liveNow && currentUrl && !justLive ? (
           <div className="mt-3 flex flex-wrap gap-2">
             <Btn size="sm" tone="white" href={link}>
-              <Art e="🚀" size={20} /> Open {m.name}.limo
+              <Art e="🌐" size={20} /> Open {m.name}.limo
             </Btn>
-            <Btn size="sm" tone="white" onClick={share}>
-              <Icon name="link" className="text-[18px]" /> Share link
+            <Btn size="sm" tone="white" onClick={copy}>
+              <Icon name="link" className="text-[18px]" /> Copy site link
             </Btn>
           </div>
         ) : null}
@@ -134,7 +131,7 @@ export default function RedirectApp() {
           <Note tone="ok" art="🎉" className="mt-4" title={`${m.name} now goes to ${host(cleaned ?? currentUrl)}`} action={
             <div className="flex flex-wrap gap-2">
               <Btn size="sm" href={link}>Open {m.name}.limo</Btn>
-              <Btn size="sm" tone="white" onClick={share}>Share link</Btn>
+              <Btn size="sm" tone="white" onClick={copy}>Copy site link</Btn>
             </div>
           }>
             eth.limo can take a few minutes to catch up.
@@ -143,14 +140,15 @@ export default function RedirectApp() {
 
         {!canEdit ? <EditNote className="mt-5" /> : null}
 
-        {/* the controls */}
-        <section className={`card mt-5 p-5 ${!canEdit ? "pointer-events-none opacity-60" : ""}`} aria-disabled={!canEdit}>
+        {/* the controls, only for wallets that can change them */}
+        {canEdit ? (
+        <section className="card mt-5 p-5">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <div className="t-h3">Send visitors to my site</div>
+              <div className="t-h3">Send visitors to your site</div>
               <div className="t-small mt-0.5">Anyone who opens {m.name} lands on it</div>
             </div>
-            <Switch label="Redirect" on={on} onChange={setOn} disabled={!canEdit || loading} />
+            <Switch label="Redirect" on={on} onChange={setOn} disabled={loading} />
           </div>
           <Field
             className="mt-5"
@@ -164,9 +162,9 @@ export default function RedirectApp() {
             spellCheck={false}
             error={destError}
             hint="Also your profile's website. Change either one and both follow."
-            disabled={!canEdit}
           />
         </section>
+        ) : null}
 
         {on && otherSite ? (
           <Danger className="mt-4" title={`This replaces ${m.name}'s onchain site`}>
@@ -176,10 +174,6 @@ export default function RedirectApp() {
 
         <PublishDock group="records" />
 
-        <p className="t-small mt-8 px-1 pb-2 text-center">
-          The redirect page is pinned on IPFS and reads the destination from {m.name} on every visit, so changing where it goes later costs just one record. Same page as{" "}
-          <a className="font-semibold underline decoration-faint underline-offset-2 hover:text-primary" href="https://github.com/stevegachau/namepoint" target="_blank" rel="noreferrer">namepoint</a>.
-        </p>
       </div>
     </Screen>
   )

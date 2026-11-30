@@ -41,7 +41,7 @@ function Note({ tone = "info", art, title, children, action, side, className }: 
       <Art e={art ?? t.art} size={30} className={cn("shrink-0", !(side && action) && "mt-0.5")} />
       <div className="min-w-0 flex-1 text-[15px] leading-snug [overflow-wrap:anywhere]">
         {title ? <div className="font-semibold">{title}</div> : null}
-        {children ? <div className={cn(title && "mt-0.5 text-soft", tone === "err" && title && "text-ink/80")}>{children}</div> : null}
+        {children ? <div className={cn("text-pretty", title && "mt-0.5 text-soft", tone === "err" && title && "text-ink/80")}>{children}</div> : null}
         {action && !side ? <div className="mt-3">{action}</div> : null}
       </div>
       {action && side ? <div className="shrink-0">{action}</div> : null}
@@ -77,6 +77,16 @@ function Dots({ total, at, done = at }: { total: number; at: number; done?: numb
   )
 }
 
+/** How full something is (the sticker book): one bar style everywhere, an indigo fill on a soft ink track. */
+function Meter({ value, max, className }: { value: number; max: number; className?: string }) {
+  const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0
+  return (
+    <span role="progressbar" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className={cn("block h-3 overflow-hidden rounded-full bg-ink/10", className)}>
+      <span className="block h-full rounded-full bg-primary transition-[width] duration-700" style={{ width: `${value > 0 ? Math.max(4, pct) : 0}%` }} />
+    </span>
+  )
+}
+
 /** "load more" / "show all" under a list. */
 function MoreButton({ onClick, children, busy }: { onClick: () => void; children: React.ReactNode; busy?: boolean }) {
   return (
@@ -86,4 +96,4 @@ function MoreButton({ onClick, children, busy }: { onClick: () => void; children
   )
 }
 
-export { Skel, Empty, Note, Danger, Dots, MoreButton }
+export { Skel, Empty, Note, Danger, Dots, Meter, MoreButton }

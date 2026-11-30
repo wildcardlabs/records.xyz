@@ -21,9 +21,9 @@ import { chainById, DEFAULT_RECORDS_CHAIN } from "@/lib/ens/chains"
 import type { PublishPlan } from "@/lib/ens/write"
 import { type PublishGroup, usePublisher } from "@/hooks/usePublisher"
 import { type ProofStatus, isOwned } from "@/lib/ensip28"
-import { addressLabel } from "@/lib/ens/profile"
 import { COIN_TYPE_DEFAULT, chainIdForCoinType, decodeValue, defFromId } from "@/lib/records"
 import { fmtDate, sameAddr, shortAddr } from "@/lib/format"
+import { chainName, recordTitle } from "./profile/site"
 
 export type { PublishGroup }
 /** A wallet on the record as shown: onchain rows merged with local drafts and removals. */
@@ -123,16 +123,16 @@ function useNameModel(name: string) {
   const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: ownerAddr ? `Owned by ${shortAddr(ownerAddr)}` : "Owned by another wallet", body: whoCanEdit, owner: ownerAddr }
   const editBlock: EditBlock | null = expired
     ? expired.status === "grace"
-      ? { kind: "expired", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: `Extend it by ${fmtDate(expired.graceEnds!)} to keep it.` }
+      ? { kind: "expired", art: "⌛", tone: "err", title: `Expired · extend by ${fmtDate(expired.graceEnds!).replace(/ /g, "\u00a0")}`, body: `${name} expired on ${fmtDate(expired.expiry!).replace(/ /g, "\u00a0")}.` }
       : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: "It is past its grace period." }
     : !isConnected
-      ? { kind: "connect", art: "👛", tone: "info", title: "Connect your wallet to edit" }
+      ? { kind: "connect", art: "👛", tone: "info", title: `Is ${name} yours?`, body: "Connect the wallet that owns it to edit." }
       : notYours
         ? ownerBlock
         : data?.noResolver
-          ? { kind: "no-resolver", art: "🧩", tone: "info", title: `${name} has no resolver yet`, body: "Set one in the ENS app, then add records here." }
+          ? { kind: "no-resolver", art: "🛠️", tone: "info", title: `${name} isn't set up for a profile yet`, body: "Set it up in the ENS App, then edit it here." }
           : !profileWritable
-            ? { kind: "unsupported", art: "🔒", tone: "info", title: basename ? "This Basename's resolver can't be edited here" : "This name's resolver can't be edited here" }
+            ? { kind: "unsupported", art: "🔒", tone: "info", title: basename ? "This Basename's profile can't be edited here" : "This name's profile can't be edited here" }
             : checkingEdit
               ? { kind: "checking", art: "⏳", tone: "wait", title: "Checking permissions…" }
               : !canEditProfile
@@ -261,14 +261,14 @@ function useNameModel(name: string) {
 
   const pending: Record<PublishGroup, PendingRow[]> = {
     accounts: [
-      ...drafts.adds.map((d) => ({ key: `a:${d.chainId}:${d.account}`, status: "draft" as const, label: shortAddr(d.account, 6), address: d.account, detail: `${chainById(d.chainId)?.label} · valid until ${fmtDate(BigInt(d.expiresAt))}`, tabular: true, onDiscard: () => drafts.dropDraft(d) })),
-      ...drafts.removals.map((r) => ({ key: `r:${r.chainId}:${r.account}`, status: "removing" as const, label: shortAddr(r.account, 6), address: r.account, detail: `${chainById(r.chainId)?.label} · remove`, tabular: true, onDiscard: () => drafts.unmarkRemoval(r) })),
+      ...drafts.adds.map((d) => ({ key: `a:${d.chainId}:${d.account}`, status: "draft" as const, label: shortAddr(d.account, 6), address: d.account, detail: `${chainName(chainById(d.chainId)?.label ?? "")} · valid until ${fmtDate(BigInt(d.expiresAt))}`, tabular: true, onDiscard: () => drafts.dropDraft(d) })),
+      ...drafts.removals.map((r) => ({ key: `r:${r.chainId}:${r.account}`, status: "removing" as const, label: shortAddr(r.account, 6), address: r.account, detail: `${chainName(chainById(r.chainId)?.label ?? "")} · remove`, tabular: true, onDiscard: () => drafts.unmarkRemoval(r) })),
     ],
     records: Object.entries(drafts.records).flatMap(([id, value]) => {
       const def = defFromId(id)
       if (!def) return []
       const clearing = value === "" || value === "0x"
-      const label = def.kind === "address" ? `${addressLabel(def.arg as number, recordsChainId).label} address` : def.kind === "text" ? def.label : def.longName ?? def.label
+      const label = def.kind === "address" ? `${recordTitle(def, recordsChainId)} address` : recordTitle(def, recordsChainId)
       const shown = clearing ? "clear" : decodeValue(def, value)
       return [{ key: `rec:${id}`, status: clearing ? ("removing" as const) : ("draft" as const), label, detail: def.kind === "address" && !clearing && shown.length > 20 ? shortAddr(shown, 6) : shown, tabular: def.kind === "address", onDiscard: () => drafts.setRecord(id, null) }]
     }),
@@ -277,8 +277,8 @@ function useNameModel(name: string) {
   }
   /** may the connected wallet publish this group, and can the resolver take it at all */
   const can: Record<PublishGroup, { allowed: boolean; checking: boolean; capable: boolean; incapable?: string }> = {
-    accounts: { allowed: canPublishAccounts, checking: accountsAuthority.isLoading, capable: !!data?.supportsData, incapable: "This name's resolver doesn't support wallets on the record." },
-    records: { allowed: basename ? canEditProfile : recordsAuthority.data?.canPublish ?? false, checking: basename ? l2.isLoading : recordsAuthority.isLoading, capable: profileWritable, incapable: basename ? (l2Target?.resolver ? "This Basename's resolver can't be edited here." : `${name} has no resolver on Base.`) : data?.noResolver ? `${name} has no resolver.` : "This name's resolver can't be edited here." },
+    accounts: { allowed: canPublishAccounts, checking: accountsAuthority.isLoading, capable: !!data?.supportsData, incapable: "This name can't hold proven wallets." },
+    records: { allowed: basename ? canEditProfile : recordsAuthority.data?.canPublish ?? false, checking: basename ? l2.isLoading : recordsAuthority.isLoading, capable: profileWritable, incapable: basename ? (l2Target?.resolver ? "This Basename's profile can't be edited here." : `${name} isn't set up for a profile on Base yet.`) : data?.noResolver ? `${name} isn't set up for a profile yet.` : "This name's profile can't be edited here." },
     access: { allowed: accessAuthority.data?.canPublish ?? false, checking: accessAuthority.isLoading, capable: hasRoles },
     links: { allowed: canLink, checking: linkAuthority.isLoading, capable: hasLinks },
   }

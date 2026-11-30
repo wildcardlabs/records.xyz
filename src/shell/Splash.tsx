@@ -67,7 +67,7 @@ function Splash() {
   const [leaving, setLeaving] = useState(false)
   const { address, isConnected } = useConnection()
   const primary = useEnsName({ address, chainId: 1, query: { enabled: !!address, staleTime: 60_000 } })
-  const { openWallet } = useShell()
+  const { openWallet, openSearch } = useShell()
 
   // the page keeps room for a scrollbar; while the splash covers it, give that strip back so the blobs reach the edge
   useEffect(() => {
@@ -98,7 +98,7 @@ function Splash() {
     write(ls(), ONBOARDED)
     sfx.pop()
     close()
-    if (how === "wallet") setTimeout(openWallet, 320)
+    setTimeout(how === "wallet" ? openWallet : openSearch, 320)
   }
 
   return (
@@ -132,14 +132,14 @@ function Splash() {
                 <Art e="👛" size="clamp(64px, 20vmin, 110px)" />
                 {/* both titles break the same way: two lines on phones, one on wider screens */}
                 <span className="text-[clamp(17px,4.6vw,22px)] leading-tight font-semibold">
-                  <span className="block sm:inline">Connect</span> wallet
+                  <span className="block sm:inline">Connect</span> a Wallet
                 </span>
-                <span className="t-small whitespace-nowrap">View &amp; edit names</span>
+                <span className="t-small whitespace-nowrap">Edit your names</span>
               </button>
               <button type="button" onClick={() => pick("look")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-[28px] bg-lilac p-3 sm:p-4">
-                <Art e="🔭" size="clamp(64px, 20vmin, 110px)" />
+                <Art e="🔍" size="clamp(64px, 20vmin, 110px)" />
                 <span className="text-[clamp(17px,4.6vw,22px)] leading-tight font-semibold">
-                  <span className="block sm:inline">Look</span> around
+                  <span className="block sm:inline">Look Up</span> a Name
                 </span>
                 <span className="t-small whitespace-nowrap">Explore any name</span>
               </button>

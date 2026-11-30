@@ -4,7 +4,8 @@ import { useName } from "./model"
 
 /**
  * Why the connected wallet can't edit this name, as a friendly note with the one thing to do about
- * it: connect, extend, or see who owns it. Renders nothing when editing is allowed.
+ * it: connect, extend, or see who owns it. Renders nothing when editing is allowed. Every name mini
+ * app says "connect first" with this same note.
  */
 function EditNote({ className }: { className?: string }) {
   const m = useName()
@@ -15,27 +16,22 @@ function EditNote({ className }: { className?: string }) {
     <Note
       tone={b.tone}
       art={b.art}
-      title={b.title}
+      // the owner's address sits in the title, so it isn't said twice
+      title={b.kind === "not-yours" && b.owner ? <>Owned by <Addr value={b.owner} explorer={m.explorer} /></> : b.title}
       className={className}
-      // the short actions (connect, extend) sit beside the text; the ENS app link goes under it
-      side={b.kind === "connect" || b.kind === "expired"}
+      // the extend button sits beside the text; the others go under it
+      side={b.kind === "expired"}
       action={
         b.kind === "connect" ? (
           <Btn size="sm" onClick={openWallet}>Connect wallet</Btn>
         ) : b.kind === "expired" ? (
-          <Btn size="sm" tone="sun" to={`/renew/${m.name}`}>Extend {m.name}</Btn>
+          <Btn size="sm" tone="sun" to={`/renew/${m.name}`}>Extend it</Btn>
         ) : b.kind === "no-resolver" ? (
-          <Btn size="sm" tone="white" href={`https://app.ens.domains/${m.name}`}>Open the ENS app</Btn>
+          <Btn size="sm" tone="white" href={`https://app.ens.domains/${m.name}`}>Open the ENS App</Btn>
         ) : undefined
       }
     >
-      {b.kind === "not-yours" && b.owner ? (
-        <>
-          <Addr value={b.owner} explorer={m.explorer} /> · {b.body}
-        </>
-      ) : (
-        b.body
-      )}
+      {b.body}
     </Note>
   )
 }

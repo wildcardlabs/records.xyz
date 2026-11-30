@@ -267,7 +267,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
               <div className="mt-3 flex gap-1">
                 {signed.map((d, i) => (
                   <span key={d.chainId} className="animate-popin" style={{ animationDelay: `${200 + i * 140}ms` }}>
-                    <Art e="⭐" size={30} />
+                    <Art e="✨" size={30} />
                   </span>
                 ))}
               </div>
