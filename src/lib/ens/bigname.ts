@@ -40,22 +40,29 @@ export function unpinCursor(cursor: string | null | undefined): { source?: strin
 
 /**
  * GET `path` (starting with "/", e.g. "/names/alice.eth") from the chain's indexers in order: the next
- * one is tried after a network error, a server error, a rate limit or a timeout. A 404 is an answer.
+ * one is tried after a network error, a server error, a rate limit or a timeout (an outage), or a 409
+ * (BigName can't serve that one name, e.g. Basenames). A 404 is an answer. Listeners hear only about
+ * outages: a name the main indexer can't serve isn't news.
  * `pin` keeps a paged read on the indexer that started it. Throws when none answers.
  */
 export async function indexerGet(chainId: number, path: string, pin?: string): Promise<{ res: Response; source: string }> {
   const list = (INDEXERS[chainId] ?? []).filter((x) => !pin || x.id === pin)
   let last: unknown = new Error("no indexer for this chain")
+  let outage = false
   for (let i = 0; i < list.length; i++) {
     const ix = list[i]
+    const final = i === list.length - 1
     try {
       const res = await fetch(`${ix.base}${path}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(ix.timeoutMs) })
-      if (res.ok || res.status === 404 || (res.status >= 400 && res.status < 500 && res.status !== 429)) {
-        if (i > 0) fallbackListeners.forEach((f) => f(list[0].id, ix.id))
+      const answered = res.ok || res.status === 404 || (res.status >= 400 && res.status < 500 && res.status !== 429 && (res.status !== 409 || final))
+      if (answered) {
+        if (i > 0 && outage) fallbackListeners.forEach((f) => f(list[0].id, ix.id))
         return { res, source: ix.id }
       }
+      if (res.status !== 409) outage = true
       last = new Error(`${ix.id} ${res.status}`)
     } catch (e) {
+      outage = true
       last = e
     }
   }

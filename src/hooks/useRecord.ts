@@ -41,6 +41,7 @@ export type RecordData = {
 }
 
 const registryResolverAbi = [{ type: "function", name: "resolver", stateMutability: "view", inputs: [{ type: "bytes32" }], outputs: [{ type: "address" }] }] as const
+const registryResolverAbi2 = [{ type: "function", name: "recordExists", stateMutability: "view", inputs: [{ type: "bytes32" }], outputs: [{ type: "bool" }] }] as const
 
 async function accountKind(chainId: number, account: Address): Promise<AccountKind> {
   try {
@@ -65,7 +66,11 @@ export async function fetchRecord(name: string, recordsChainId: number): Promise
   // mirror exposes no setters and the registry has a different resolver with some.
   if (caps.writeFlavour === null && caps.profileWrite === null) {
     const v1 = await client.readContract({ address: ENS_REGISTRY, abi: registryResolverAbi, functionName: "resolver", args: [node] }).catch(() => null)
-    if (v1 && /^0x0{40}$/.test(v1)) base.noResolver = true
+    // "no resolver" only when the name has its own registry entry with none set; a name with no entry
+    // at all (a wildcard subname such as jesse.base.eth) is answered by its parent's resolver
+    const ownEntry = await client.readContract({ address: ENS_REGISTRY, abi: registryResolverAbi2, functionName: "recordExists", args: [node] }).catch(() => true)
+    // (an unowned name has no entry either, but then nothing answers for it: the resolver found is zero)
+    if (v1 && /^0x0{40}$/.test(v1) && (ownEntry || /^0x0{40}$/.test(resolver))) base.noResolver = true
     if (v1 && !/^0x0{40}$/.test(v1) && v1.toLowerCase() !== resolver.toLowerCase()) {
       const v1caps = await resolverCapabilities(client, name, v1)
       if (v1caps.writeFlavour !== null || v1caps.profileWrite !== null) {

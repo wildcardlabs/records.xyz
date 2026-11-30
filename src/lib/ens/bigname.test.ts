@@ -47,6 +47,16 @@ describe("indexer fallback", () => {
     expect(String(f.mock.calls[0][0])).toContain("goldsky")
   })
 
+  it("asks Goldsky when BigName can't serve a name (409), without calling it an outage", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => (url.includes("bigname") ? json(409) : json(200))))
+    const heard: string[] = []
+    const off = onIndexerFallback((from, to) => heard.push(`${from}->${to}`))
+    const { source } = await indexerGet(1, "/names/jesse.base.eth")
+    off()
+    expect(source).toBe("goldsky")
+    expect(heard).toEqual([])
+  })
+
   it("throws when no indexer answers", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json(500)))
     await expect(indexerGet(1, "/names/seg.eth")).rejects.toThrow()
