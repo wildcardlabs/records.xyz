@@ -98,13 +98,11 @@ export default function Home() {
         {/* every tool */}
         <Shelf title="Things to Do" art="🧰">
           <Rail three>
-            {/* never repeat the big card above: look up is a tile only when the hero is your name */}
-            {heroIs !== "lookup" ? <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} /> : null}
+            {/* the same six tools in the same order for everyone, signed in or not */}
+            <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} />
+            <Tile art="🗂️" title="Your Names" tint="mint" to="/account" />
+            <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" />
             <Tile art="🗓️" title="Extend a Name" tint="peach" to="/renew" />
-            {heroIs !== "primary" ? <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" /> : null}
-            {/* your names have their own shelf once connected */}
-            {!isConnected ? <Tile art="🗂️" title="Your Names" tint="mint" to="/account" /> : null}
-            <Tile art="🕰️" title="Your History" tint="rose" to="/account?view=history" />
             <Tile art="🏗️" title="Contract Names" tint="ice" to="/contract-names" />
             <Tile art="💡" title="Learn" tint="aqua" onClick={() => setLesson(-1)} />
           </Rail>
