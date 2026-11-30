@@ -1,11 +1,10 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { toast } from "sonner"
 import { erc20Abi } from "viem"
 import { normalize } from "viem/ens"
 import { useConnection, useReadContract } from "wagmi"
 import { cn } from "cn"
-import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Icon, Round, Row, Rows, Screen, Segmented, Sheet, Shelf, Skel, TopBar, TxSteps, type TxPhase } from "@/kit"
+import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Icon, Row, Rows, Screen, Segmented, Sheet, Shelf, Skel, TopBar, TxSteps, type TxPhase, ShareButton } from "@/kit"
 import { award, cheer, sfx } from "@/game"
 import { useShell } from "@/shell/context"
 import { useRenewInfo, useRenewQuote, useRentPricing } from "@/hooks/useRenew"
@@ -131,10 +130,6 @@ export default function RenewApp() {
   const [picking, setPicking] = useState(false)
   const { all: myNames } = useEthNames()
   const yours = !!name && myNames.some((n) => n.name === name)
-  const copy = () => {
-    navigator.clipboard?.writeText(`${window.location.origin}/renew/${name}`)
-    toast.success("Link copied")
-  }
   const showDone = done && done.name === name ? done : null
   const dateError = mode === "duration" && durKind === "date" && untilDate && wantedSeconds === 0n && info.data?.expiry ? `Pick a day after ${niceDate(info.data.expiry)}` : null
   const pickYears = (y: number) => {
@@ -154,9 +149,7 @@ export default function RenewApp() {
         art="🗓️"
         right={
           name ? (
-            <Round label="Copy link" size="sm" onClick={copy}>
-              <Icon name="link" className="text-[24px]" />
-            </Round>
+            <ShareButton path={`/renew/${name}`} title={`Extend ${name}`} />
           ) : undefined
         }
       />

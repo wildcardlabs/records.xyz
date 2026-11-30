@@ -1,6 +1,5 @@
-import { toast } from "sonner"
 import { useConnection } from "wagmi"
-import { Art, Avatar, Btn, Chip, Empty, Hero, Icon, Mascot, NameText, Rail, Round, Screen, Shelf, Skel, Tile, TopBar } from "@/kit"
+import { Art, Avatar, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton } from "@/kit"
 import { daysUntil, fmtDate, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
@@ -32,10 +31,6 @@ export default function NameHub() {
   // how many tiles the Explore shelf will show (keep in step with the tiles below)
   const exploreCount = 2 + (hasBigName(m.recordsChainId) ? 1 : 0) + (eth2ld ? 1 : 0) + (m.hasRoles ? 1 : 0) + (m.hasLinks ? 1 : 0) + (isMyAddress && !alreadyPrimary ? 1 : 0)
   const nextQuest = mine ? quests.find((q) => !q.done) : undefined
-  const copy = () => {
-    navigator.clipboard?.writeText(`${window.location.origin}/${m.name}`)
-    toast.success("Link copied")
-  }
 
   // the one thing to do next, most urgent first
   const hero = m.expired
@@ -72,9 +67,7 @@ export default function NameHub() {
         title={shortName(m.name, 26)}
         back="/"
         right={
-          <Round label="Copy link" size="sm" onClick={copy}>
-            <Icon name="link" className="text-[24px]" />
-          </Round>
+          <ShareButton path={`/${m.name}`} title={m.name} />
         }
       />
       <div className="col">

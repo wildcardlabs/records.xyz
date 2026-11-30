@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { ChevronRight } from "lucide-react"
 import { toast } from "sonner"
-import { Art, Btn, Chip, Empty, Hero, Icon, Note, Round, Screen, Skel, TopBar } from "@/kit"
+import { Art, Btn, Chip, Empty, Hero, Note, Screen, Skel, TopBar, ShareButton } from "@/kit"
 import { award, sfx } from "@/game"
 import { useShell } from "@/shell/context"
 import type { Profile } from "@/lib/ens/profile"
@@ -90,10 +90,6 @@ export default function ProfileApp() {
     window.scrollTo({ top: 0, behavior: "smooth" })
     if (m.pending.records.length) toast.success("Looking good! Publish below to save it.")
   }
-  const copy = () => {
-    navigator.clipboard?.writeText(`${window.location.origin}/${m.name}`)
-    toast.success("Link copied")
-  }
 
   // a quest link opened from elsewhere lands on Dress Up, at the top of the page
   useEffect(() => {
@@ -137,9 +133,7 @@ export default function ProfileApp() {
         sub={m.name}
         back={`/${m.name}`}
         right={
-          <Round label="Copy link" size="sm" onClick={copy}>
-            <Icon name="link" className="text-[24px]" />
-          </Round>
+          <ShareButton path={`/${m.name}/profile`} title={`${m.name}'s profile`} />
         }
       />
       <div className="col">
