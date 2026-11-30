@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
-import { Art, Avatar, Btn, Hero, Icon, Mascot, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
+import { Art, Avatar, Btn, Hero, Icon, Mascot, NameText, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
 import { STICKERS, sfx, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
-import { daysUntil, fmtDate } from "@/lib/format"
+import { daysUntil, fmtDate, shortName } from "@/lib/format"
 import type { MyName } from "@/lib/ens/names"
 
 const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; body: string[] }[] = [
@@ -39,7 +39,7 @@ export default function Home() {
               {isConnected && address ? <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={52} /> : <Mascot size={46} mood="wave" className="translate-y-[3px]" />}
             </span>
             <span className="min-w-0">
-              <span className="t-hello block truncate">Hi, {primary.data ?? "friend"}!</span>
+              <span className="t-hello block truncate">Hi, {primary.data ? shortName(primary.data, 18) : "friend"}!</span>
               <span className="t-body block">What shall we do?</span>
             </span>
           </button>
@@ -54,7 +54,7 @@ export default function Home() {
         {/* the big thing */}
         <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,1fr)_170px]">
           {heroIs === "name" ? (
-            <Hero visual={<Avatar src={avatar.data ?? undefined} name={primary.data} size={84} ring className="animate-floaty" />} title={primary.data} sub="Open your name" to={`/${primary.data}`} />
+            <Hero visual={<Avatar src={avatar.data ?? undefined} name={primary.data} size={84} ring className="animate-floaty" />} title={<NameText name={primary.data ?? ""} />} sub="Open your name" to={`/${primary.data}`} />
           ) : heroIs === "primary" ? (
             <Hero title="Pick Your Primary Name" sub="So apps show a name instead of 0x…" to="/primary" />
           ) : (
@@ -148,7 +148,10 @@ function NameTile({ n, tint }: { n: MyName; tint: Tint }) {
     <Link to={`/${n.name}`} className="tile" style={{ "--c": TINTS[tint] } as React.CSSProperties}>
       {days !== null && days <= 30 ? <span className="tile-badge hot">!</span> : null}
       <Avatar name={n.name} size={64} ring className="!size-[46cqw]" />
-      <span className="tile-title">{n.name}</span>
+      {/* two lines, wrapping after a dot; only really long names are shortened */}
+      <span className="tile-title" title={n.name}>
+        <NameText name={shortName(n.name, 22)} />
+      </span>
     </Link>
   )
 }

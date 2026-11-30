@@ -51,8 +51,9 @@ export default function AccountApp({ address: given }: { address?: Address }) {
   return (
     <Screen>
       <TopBar
-        title={yours ? "You" : `Names of ${short}`}
-        art={yours ? "🙂" : "👀"}
+        // the same pictures as the home tiles: 🗂️ names, 🕰️ history
+        title={view === "history" ? (yours ? "Your History" : `History of ${short}`) : yours ? "Your Names" : `Names of ${short}`}
+        art={view === "history" ? "🕰️" : "🗂️"}
         back={yours ? "/" : undefined}
         right={
           yours ? (
@@ -142,7 +143,7 @@ function StickerCard() {
 function ConnectFirst({ onConnect }: { onConnect: () => void }) {
   return (
     <Screen>
-      <TopBar title="You" art="🙂" back="/" />
+      <TopBar title="Your Names" art="🗂️" back="/" />
       <div className="col">
         <section className="card relative isolate mt-1 flex flex-col items-center overflow-clip px-6 pt-10 pb-8 text-center">
           <span aria-hidden className="absolute -top-16 -left-14 -z-10 size-48 rounded-full bg-butter" />

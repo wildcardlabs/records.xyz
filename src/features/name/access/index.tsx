@@ -8,7 +8,7 @@ import { sfx } from "@/game"
 import { useHcaOwners } from "@/hooks/useHcaOwners"
 import { hasBigName } from "@/lib/ens/bigname"
 import { type AccessChange, type Power, ROLE, adminOf, powersFromBigName } from "@/lib/ens/roles"
-import { sameAddr, shortAddr } from "@/lib/format"
+import { shortName, sameAddr, shortAddr } from "@/lib/format"
 import { ReadOnly } from "./parts"
 import { PublishDock } from "../PublishDock"
 import { useName } from "../model"
@@ -110,12 +110,12 @@ export default function WhoCanEdit() {
                         n === m.name ? (
                           <span key={n} className="chip white !gap-1.5 !bg-primary !py-1 !pl-1 !text-white">
                             <Avatar name={n} size={22} />
-                            {n}
+                            {shortName(n, 20)}
                           </span>
                         ) : (
                           <Link key={n} to={`/${n}`} className="chip white press !gap-1.5 !py-1 !pl-1">
                             <Avatar name={n} size={22} />
-                            {n}
+                            {shortName(n, 20)}
                           </Link>
                         )
                       )}

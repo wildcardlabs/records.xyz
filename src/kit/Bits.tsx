@@ -39,7 +39,7 @@ function Note({ tone = "info", art, title, children, action, side, className }: 
   return (
     <div className={cn("flex gap-3 rounded-[22px] p-4", side && action ? "items-center" : "items-start", t.bg, t.fg, className)}>
       <Art e={art ?? t.art} size={30} className={cn("shrink-0", !(side && action) && "mt-0.5")} />
-      <div className="min-w-0 flex-1 text-[15px] leading-snug">
+      <div className="min-w-0 flex-1 text-[15px] leading-snug [overflow-wrap:anywhere]">
         {title ? <div className="font-semibold">{title}</div> : null}
         {children ? <div className={cn(title && "mt-0.5 text-soft", tone === "err" && title && "text-ink/80")}>{children}</div> : null}
         {action && !side ? <div className="mt-3">{action}</div> : null}
@@ -57,7 +57,7 @@ function Danger({ title, children, action, className }: { title: React.ReactNode
   return (
     <div className={cn("flex items-start gap-3 rounded-[22px] bg-red p-4 text-white shadow-[0_6px_0_#d94848]", className)}>
       <Art e="⚠️" size={30} className="mt-0.5 shrink-0" />
-      <div className="min-w-0 flex-1 text-[15px] leading-snug">
+      <div className="min-w-0 flex-1 text-[15px] leading-snug [overflow-wrap:anywhere]">
         <div className="font-semibold">{title}</div>
         {children ? <div className="mt-0.5 text-white/90">{children}</div> : null}
         {action ? <div className="mt-3">{action}</div> : null}

@@ -1,7 +1,7 @@
 import { toast } from "sonner"
 import { useConnection } from "wagmi"
-import { Art, Avatar, Btn, Chip, Empty, Hero, Icon, Rail, Round, Screen, Shelf, Skel, Tile, TopBar } from "@/kit"
-import { daysUntil, fmtDate } from "@/lib/format"
+import { Art, Avatar, Btn, Chip, Empty, Hero, Icon, NameText, Rail, Round, Screen, Shelf, Skel, Tile, TopBar } from "@/kit"
+import { daysUntil, fmtDate, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
 import { useName } from "./model"
@@ -67,7 +67,7 @@ export default function NameHub() {
   return (
     <Screen>
       <TopBar
-        title={m.name}
+        title={shortName(m.name, 26)}
         back="/"
         right={
           <Round label="Copy link" size="sm" onClick={copy}>
@@ -90,7 +90,9 @@ export default function NameHub() {
           <div className="-mt-12 flex flex-col items-center px-5 pb-6 text-center">
             {loading ? <Skel className="!rounded-full ring-4 ring-white" style={{ width: 96, height: 96 }} /> : <Avatar src={p?.avatarUrl ?? null} name={m.name} size={96} ring />}
             {p?.displayName && p.displayName !== m.name ? <div className="t-small mt-3 font-semibold">{p.displayName}</div> : null}
-            <h1 className="t-title mt-1 break-all">{m.name}</h1>
+            <h1 className="t-title mt-1">
+              <NameText name={m.name} />
+            </h1>
             {loading ? (
               <Skel className="mt-3 h-4 w-56" />
             ) : p?.description ? (

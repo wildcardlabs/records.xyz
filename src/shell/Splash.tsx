@@ -5,6 +5,7 @@ import { cn } from "cn"
 import { Art, Btn, Icon, Mascot } from "@/kit"
 import { sfx } from "@/game"
 import { useShell } from "./context"
+import { shortName } from "@/lib/format"
 
 const SEEN = "records.xyz:welcomed"
 const ONBOARDED = "records.xyz:onboarded"
@@ -42,7 +43,8 @@ function Welcome({ hello, still }: { hello: string; still?: boolean }) {
     <>
       <p className="text-[clamp(16px,4.4vw,22px)] font-semibold tracking-[.02em] text-primary">records.xyz</p>
       <div className="grid aspect-square w-[min(58vmin,300px)] place-items-center rounded-full bg-white shadow-[var(--shadow)]">
-        <Mascot size="min(40vmin, 210px)" mood={still ? "idle" : "wave"} still={still} className="translate-y-[4%]" />
+        {/* centred in the circle, counting its ground shadow */}
+        <Mascot size="min(40vmin, 210px)" mood={still ? "idle" : "wave"} still={still} className="-translate-y-[2px]" />
       </div>
       <h1 className="text-[clamp(34px,9.5vmin,64px)] leading-[1.05] font-semibold">{hello}</h1>
       <p className="max-w-[20em] text-[clamp(16px,4.2vw,20px)] leading-snug text-soft">Your ENS names, made fun.</p>
@@ -114,7 +116,7 @@ function Splash() {
       <div className="relative z-[1] flex w-full flex-col items-center gap-[clamp(10px,2.8vmin,22px)]">
         {stage === "splash" ? (
           <>
-            <Welcome hello={primary.data ? `Hi, ${primary.data}!` : "Hi, friend!"} still={still} />
+            <Welcome hello={primary.data ? `Hi, ${shortName(primary.data, 16)}!` : "Hi, friend!"} still={still} />
             {still ? null : (
               <Btn size="lg" className="mt-[2vmin] min-w-[min(72vw,320px)] animate-pulse-soft" onClick={(e) => { e.stopPropagation(); start() }}>
                 Let's go <Icon name="arrow" className="text-[26px]" />

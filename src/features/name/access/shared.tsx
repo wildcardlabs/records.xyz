@@ -1,3 +1,4 @@
+import { shortName } from "@/lib/format"
 import * as React from "react"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
@@ -85,7 +86,7 @@ export default function SharedProfile() {
               <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                 {myId !== "0" ? <Chip tone="white">Card #{myId}</Chip> : null}
                 {isDefault ? <Chip tone="white"><Art e="🏠" size={16} /> Default card</Chip> : null}
-                {myId !== "0" && viaDefault ? <Chip tone="white"><Art e="🏠" size={16} /> {m.name} uses the default</Chip> : null}
+                {myId !== "0" && viaDefault ? <Chip tone="white"><Art e="🏠" size={16} /> {shortName(m.name, 18)} uses the default</Chip> : null}
               </div>
             </div>
           )}

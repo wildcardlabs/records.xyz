@@ -7,7 +7,7 @@ import { useShell } from "@/shell/context"
 import { DEFAULT_RECORDS_CHAIN, chainById } from "@/lib/ens/chains"
 import type { MyName } from "@/lib/ens/names"
 import { isEthSecondLevel } from "@/lib/ens/renew"
-import { daysUntil } from "@/lib/format"
+import { daysUntil, shortName } from "@/lib/format"
 import { fullDay as prettyDay } from "@/features/name/history/story"
 
 /** names shown at a time */
@@ -96,7 +96,7 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
         <div className="mt-4 flex items-center gap-2.5">
           <label className="relative block min-w-0 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-4.5 size-5 -translate-y-1/2 text-faint" strokeWidth={2.6} />
-            <input value={q} onChange={(e) => find(e.target.value)} placeholder="Find a name" aria-label="Find a name" className="field !pr-11 !pl-12" />
+            <input value={q} onChange={(e) => find(e.target.value)} placeholder="Search" aria-label="Find a name" className="field !pr-11 !pl-12" />
             {q ? (
               <button type="button" onClick={() => find("")} aria-label="clear" className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-sand text-soft">
                 <X className="size-4" strokeWidth={3} />
@@ -181,7 +181,7 @@ function NameRow({ n }: { n: MyName }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="t-h3 truncate">{n.name}</span>
+            <span className="t-h3 truncate" title={n.name}>{shortName(n.name, 24)}</span>
             {n.authority === "ens_v2" ? <Chip tone="info" className="!px-1.5 !py-0 !text-[11px]">V2</Chip> : null}
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
