@@ -79,6 +79,16 @@ export function award(id: StickerId, { quiet = false } = {}): boolean {
   return true
 }
 
+/** Empty the open sticker book. */
+export function resetStickers() {
+  try {
+    localStorage.removeItem(key())
+  } catch {
+    /* ignore */
+  }
+  listeners.forEach((f) => f())
+}
+
 export function onStickers(f: () => void) {
   listeners.add(f)
   return () => void listeners.delete(f)

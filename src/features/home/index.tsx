@@ -3,7 +3,6 @@ import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
 import { Art, Avatar, Btn, Hero, Icon, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
 import { STICKERS, sfx, useStickers } from "@/game"
-import { useMute } from "@/game/useMute"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
 import { daysUntil } from "@/lib/format"
@@ -17,7 +16,7 @@ const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; 
 
 /** Home: hello, the one big thing to do, your names, every tool as a tile, and three tiny lessons. */
 export default function Home() {
-  const { openSearch, openWallet } = useShell()
+  const { openSearch, openWallet, openSettings } = useShell()
   const { address, isConnected } = useConnection()
   const primary = useEnsName({ address, chainId: 1, query: { enabled: !!address, staleTime: 60_000 } })
   const avatar = useEnsAvatar({ name: primary.data ?? undefined, chainId: 1, query: { enabled: !!primary.data, staleTime: 60_000 } })
@@ -29,7 +28,6 @@ export default function Home() {
   const heroIs: "name" | "primary" | "lookup" = primary.data ? "name" : isConnected && !primary.isLoading && names.length > 0 ? "primary" : "lookup"
   const book = useStickers()
   const got = STICKERS.filter((s) => book[s.id]).length
-  const [muted, setMuted] = useMute()
 
   return (
     <Screen enter="up">
@@ -45,8 +43,8 @@ export default function Home() {
               <span className="t-body block">What shall we do?</span>
             </span>
           </button>
-          <Round label={muted ? "sound off" : "sound on"} size="sm" onClick={() => setMuted(!muted)}>
-            <Icon name={muted ? "mute" : "sound"} className="text-[24px]" />
+          <Round label="Settings" size="sm" onClick={openSettings}>
+            <Art e="⚙️" size={26} />
           </Round>
           {!isConnected ? <Btn size="sm" tone="white" onClick={openWallet}>Connect</Btn> : null}
         </div>
@@ -67,7 +65,7 @@ export default function Home() {
             <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-full sm:flex-none">
               <b className="text-[18px] font-semibold leading-tight">Stickers <span className="font-medium text-soft">{got}/{STICKERS.length}</span></b>
               <span className="block h-2.5 overflow-hidden rounded-full bg-white/70">
-                <span className="block h-full rounded-full bg-orange transition-[width] duration-700" style={{ width: `${Math.max(4, (got / STICKERS.length) * 100)}%` }} />
+                <span className="block h-full rounded-full bg-orange transition-[width] duration-700" style={{ width: `${got ? Math.max(4, (got / STICKERS.length) * 100) : 0}%` }} />
               </span>
             </span>
           </Link>

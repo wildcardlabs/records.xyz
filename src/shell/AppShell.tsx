@@ -8,15 +8,17 @@ import { ShellProvider } from "./context"
 import { TabBar } from "./TabBar"
 import { SearchSheet } from "./SearchSheet"
 import { WalletSheet } from "./WalletSheet"
+import { SettingsSheet } from "./SettingsSheet"
 
 /** Every screen sits in here: the tab bar along the bottom and the search and wallet sheets on call. */
 function AppShell() {
   const [search, setSearch] = useState(false)
   const [wallet, setWallet] = useState(false)
+  const [settings, setSettings] = useState(false)
   const { pathname } = useLocation()
   const { address } = useConnection()
   const mine = useMyNames(address)
-  const value = useMemo(() => ({ openSearch: () => setSearch(true), openWallet: () => setWallet(true) }), [])
+  const value = useMemo(() => ({ openSearch: () => setSearch(true), openWallet: () => setWallet(true), openSettings: () => setSettings(true) }), [])
 
   // whose sticker book is open, and the stickers that come from just being here
   useEffect(() => {
@@ -52,6 +54,7 @@ function AppShell() {
       <TabBar />
       <SearchSheet open={search} onOpenChange={setSearch} />
       <WalletSheet open={wallet} onOpenChange={setWallet} />
+      <SettingsSheet open={settings} onOpenChange={setSettings} />
       <StickerPop />
     </ShellProvider>
   )
