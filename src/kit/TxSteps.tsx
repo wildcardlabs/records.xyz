@@ -42,8 +42,9 @@ function TxSteps({ phase, hash, explorer, error, approveLabel, className }: { ph
           )
         })}
       </ol>
+      {/* the row is baseline-aligned: the label and the hash use different fonts */}
       {hash ? (
-        <div className="mt-3 flex items-center justify-center gap-1 text-[14px] text-soft">
+        <div className="mt-3 flex items-baseline justify-center gap-1.5 text-[14px] text-soft">
           Transaction <Addr value={hash} kind="tx" explorer={explorer} chars={6} />
         </div>
       ) : null}

@@ -1,11 +1,14 @@
-import { createConfig, http } from "wagmi"
+import { createConfig, fallback, http } from "wagmi"
+import { rpcUrls } from "@/lib/ens/clients"
 import { arbitrum, base, mainnet, optimism } from "wagmi/chains"
 import { injected, walletConnect } from "wagmi/connectors"
 
 const env = import.meta.env as Record<string, string | undefined>
 /** WalletConnect needs a project id whose allowlist includes this site; without one the option is not offered. */
 const projectId = env.VITE_WALLETCONNECT_PROJECT_ID?.trim()
-const rpc = (id: number) => http(env[`VITE_RPC_URL_${id}`])
+// the same RPC list the app's own reads use (override first, then several public ones), so receipts
+// and the wallet's name lookups have a backup too
+const rpc = (id: number) => fallback(rpcUrls(id).map((u) => http(u, { batch: true, retryCount: 1, timeout: 12_000 })), { rank: false })
 export const wagmiConfig = createConfig({
   chains: [mainnet, base, optimism, arbitrum],
   // browser wallets via EIP-6963 discovery (wagmi default) plus WalletConnect when a project id is set

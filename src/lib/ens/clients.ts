@@ -12,7 +12,7 @@ const DEFAULT_RPCS: Record<number, string[]> = {
 }
 
 /** Per-chain RPC list: VITE_RPC_URL_<chainId> override first, then our defaults, then the chain's own public RPC. */
-function rpcUrls(chainId: number, chainDefault?: string): string[] {
+export function rpcUrls(chainId: number, chainDefault?: string): string[] {
   const env = import.meta.env as Record<string, string | undefined>
   const override = env[`VITE_RPC_URL_${chainId}`]
   const list = [...(override ? [override] : []), ...(DEFAULT_RPCS[chainId] ?? [])]
