@@ -5,6 +5,8 @@ import { Art, Btn, TxSteps } from "@/kit"
 import { award, cheer } from "@/game"
 import { type PublishGroup, useName } from "./model"
 
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
+
 const NOUN: Record<PublishGroup, [string, string]> = {
   accounts: ["wallet change", "wallet changes"],
   records: ["profile change", "profile changes"],
@@ -47,13 +49,13 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
   const [one, many] = NOUN[group]
   const phase = state.sending ? "sign" : state.mining ? "mining" : justDone ? "done" : "idle"
   const reason = !can.capable
-    ? can.incapable ?? "this name's resolver can't be edited here."
+    ? can.incapable ?? "This name's resolver can't be edited here."
     : can.checking
-      ? "checking permissions…"
+      ? "Checking permissions…"
       : !can.allowed
-        ? m.isConnected ? "only the owner's wallet can publish these." : "connect the owner's wallet to publish."
+        ? m.isConnected ? "Only the owner's wallet can publish these." : "Connect the owner's wallet to publish."
         : state.blocked
-          ? "wait for the other transaction to finish."
+          ? "Wait for the other transaction to finish."
           : null
 
   return (
@@ -75,8 +77,8 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
                   <li key={r.key} className="flex items-center gap-3 px-3 py-2.5">
                     <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[16px] font-bold text-white", r.status === "removing" ? "bg-red" : "bg-grass")}>{r.status === "removing" ? "−" : "+"}</span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate text-[15px] font-semibold", r.tabular && "mono")}>{r.label}</span>
-                      <span className={cn("block truncate text-[13px] text-soft", r.tabular && "tabular")}>{r.detail}</span>
+                      <span className={cn("block truncate text-[15px] font-semibold", r.tabular && "mono")}>{r.tabular ? r.label : cap(r.label)}</span>
+                      <span className={cn("block truncate text-[13px] text-soft", r.tabular && "tabular")}>{cap(r.detail)}</span>
                       {r.warn ? <span className="mt-0.5 block text-[13px] font-semibold text-err">{r.warn}</span> : null}
                     </span>
                     <button type="button" onClick={r.onDiscard} aria-label={`discard ${r.label}`} className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-soft shadow-[var(--shadow)]">

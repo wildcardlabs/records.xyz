@@ -132,7 +132,7 @@ export default function WhoCanEdit() {
           <Hero className="mt-4" art="🎁" title="Give a Key" sub="Let another wallet edit" onClick={() => setGiving(true)} />
         ) : m.editBlock ? (
           <ReadOnly className="mt-4" what="give keys" />
-        ) : !loading && m.isConnected ? (
+        ) : !loading && m.isConnected && !m.checkingAdmin ? (
           <Note className="mt-4" art="👀" title="You can look, not change">Only a wallet that can give keys can change who can edit.</Note>
         ) : null}
 

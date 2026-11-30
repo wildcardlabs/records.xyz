@@ -95,7 +95,7 @@ export default function SharedProfile() {
           <Hero className="mt-4" art="🧩" title={myId === "0" ? "Use Another Profile" : "Share the Profile"} sub={myId === "0" ? `Show another name's card on ${m.name}` : "Link it with another name"} onClick={() => openShare()} />
         ) : m.editBlock ? (
           <ReadOnly className="mt-4" what="link names" />
-        ) : !loading && m.isConnected ? (
+        ) : !loading && m.isConnected && !m.checkingLink ? (
           <Note className="mt-4" art="👀" title="You can look, not change">Only a wallet with the shared profile key can link names.</Note>
         ) : null}
 

@@ -102,22 +102,22 @@ function useNameModel(name: string) {
 
   const renewInfo = useRenewInfo(isEthSecondLevel(name) ? name : null)
   const expired = renewInfo.data && (renewInfo.data.status === "grace" || renewInfo.data.status === "expired") ? renewInfo.data : null
-  const whoCanEdit = `only the owner${data?.capabilities?.roles ? ", or a wallet it allowed," : owner.data?.manager ? " or manager" : ""} can edit.`
-  const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: owner.data?.owner ? `owned by ${shortAddr(owner.data.owner)}` : "owned by another wallet", body: whoCanEdit, owner: owner.data?.owner ?? null }
+  const whoCanEdit = `Only the owner${data?.capabilities?.roles ? ", or a wallet it allowed," : owner.data?.manager ? " or manager" : ""} can edit.`
+  const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: owner.data?.owner ? `Owned by ${shortAddr(owner.data.owner)}` : "Owned by another wallet", body: whoCanEdit, owner: owner.data?.owner ?? null }
   const editBlock: EditBlock | null = expired
     ? expired.status === "grace"
-      ? { kind: "expired", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: `extend it by ${fmtDate(expired.graceEnds!)} to keep it.` }
-      : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: "it is past its grace period." }
+      ? { kind: "expired", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: `Extend it by ${fmtDate(expired.graceEnds!)} to keep it.` }
+      : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: "It is past its grace period." }
     : !isConnected
-      ? { kind: "connect", art: "👛", tone: "info", title: "connect your wallet to edit" }
+      ? { kind: "connect", art: "👛", tone: "info", title: "Connect your wallet to edit" }
       : notYours
         ? ownerBlock
         : data?.noResolver
-          ? { kind: "no-resolver", art: "🧩", tone: "info", title: `${name} has no resolver yet`, body: "set one in the ENS app, then add records here." }
+          ? { kind: "no-resolver", art: "🧩", tone: "info", title: `${name} has no resolver yet`, body: "Set one in the ENS app, then add records here." }
           : !profileWritable
-            ? { kind: "unsupported", art: "🔒", tone: "info", title: "this name's resolver can't be edited here" }
+            ? { kind: "unsupported", art: "🔒", tone: "info", title: "This name's resolver can't be edited here" }
             : checkingEdit
-              ? { kind: "checking", art: "⏳", tone: "wait", title: "checking permissions…" }
+              ? { kind: "checking", art: "⏳", tone: "wait", title: "Checking permissions…" }
               : !canEditProfile
                 ? ownerBlock
                 : null
@@ -145,6 +145,9 @@ function useNameModel(name: string) {
   const grantAdminNeeds = { adminBits: adminBitsFor({ account: "0x0000000000000000000000000000000000000000", resource: "0", roleBitmap: ((1n << 0n) | (1n << 4n) | (1n << 24n)).toString(), revoke: false, scope: "" }).toString() }
   const adminAuthority = usePublishAuthority(name, recordsChainId, data?.resolver, data?.capabilities, address, owner.data?.owner, owner.data?.manager, grantAdminNeeds)
   const canAdmin = hasRoles && !!adminAuthority.data?.canPublish
+  /** still finding out whether the wallet may give keys or link names */
+  const checkingAdmin = hasRoles && !!address && adminAuthority.isLoading
+  const checkingLink = hasLinks && !!address && linkAuthority.isLoading
 
   // wallets on the record: onchain rows merged with local drafts and removals
   const walletRows: WalletRow[] = React.useMemo(() => {
@@ -159,7 +162,7 @@ function useNameModel(name: string) {
           account: a.account,
           kind: draft?.kind ?? a.kind,
           status: removing ? "removing" : draft ? "draft" : a.check.status,
-          reason: removing ? "removed on publish" : draft ? "signed · publish to write" : a.check.reason,
+          reason: removing ? "Removed on publish" : draft ? "Signed · publish to write" : a.check.reason,
           expiresAt: draft ? BigInt(draft.expiresAt) : a.check.expiresAt,
           pending: removing ? "remove" : draft ? "add" : undefined,
         })
@@ -167,7 +170,7 @@ function useNameModel(name: string) {
     }
     for (const d of drafts.adds) {
       if (out.some((r) => r.chainId === d.chainId && sameAddr(r.account, d.account))) continue
-      out.push({ chainId: d.chainId, account: d.account, kind: d.kind, status: "draft", reason: "signed · publish to write", expiresAt: BigInt(d.expiresAt), pending: "add" })
+      out.push({ chainId: d.chainId, account: d.account, kind: d.kind, status: "draft", reason: "Signed · publish to write", expiresAt: BigInt(d.expiresAt), pending: "add" })
     }
     return out.sort((x, y) => x.chainId - y.chainId || x.account.localeCompare(y.account))
   }, [data, drafts.adds, drafts.removals])
@@ -247,13 +250,13 @@ function useNameModel(name: string) {
       const shown = clearing ? "clear" : decodeValue(def, value)
       return [{ key: `rec:${id}`, status: clearing ? ("removing" as const) : ("draft" as const), label, detail: def.kind === "address" && !clearing && shown.length > 20 ? shortAddr(shown, 6) : shown, tabular: def.kind === "address", onDiscard: () => drafts.setRecord(id, null) }]
     }),
-    access: drafts.access.map((c) => ({ key: `g:${c.account}:${c.resource}:${c.revoke}`, status: c.revoke ? ("removing" as const) : ("draft" as const), label: `${c.revoke ? "revoke" : "allow"} ${shortAddr(c.account, 6)}`, detail: c.scope, warn: c.warn, onDiscard: () => drafts.dropAccess(c) })),
-    links: drafts.links.map((l) => ({ key: `l:${l.sourceName}`, status: l.recordId === "0" ? ("removing" as const) : ("draft" as const), label: "link", detail: l.scope, onDiscard: () => drafts.dropLink(l) })),
+    access: drafts.access.map((c) => ({ key: `g:${c.account}:${c.resource}:${c.revoke}`, status: c.revoke ? ("removing" as const) : ("draft" as const), label: `${c.revoke ? "Take key from" : "Give key to"} ${shortAddr(c.account, 6)}`, detail: c.scope, warn: c.warn, onDiscard: () => drafts.dropAccess(c) })),
+    links: drafts.links.map((l) => ({ key: `l:${l.sourceName}`, status: l.recordId === "0" ? ("removing" as const) : ("draft" as const), label: l.recordId === "0" ? "Stop sharing" : "Share profile", detail: l.scope, onDiscard: () => drafts.dropLink(l) })),
   }
   /** may the connected wallet publish this group, and can the resolver take it at all */
   const can: Record<PublishGroup, { allowed: boolean; checking: boolean; capable: boolean; incapable?: string }> = {
-    accounts: { allowed: canPublishAccounts, checking: accountsAuthority.isLoading, capable: !!data?.supportsData, incapable: "this name's resolver doesn't support ENSIP-28." },
-    records: { allowed: recordsAuthority.data?.canPublish ?? false, checking: recordsAuthority.isLoading, capable: profileWritable, incapable: data?.noResolver ? `${name} has no resolver.` : "this name's resolver can't be edited here." },
+    accounts: { allowed: canPublishAccounts, checking: accountsAuthority.isLoading, capable: !!data?.supportsData, incapable: "This name's resolver doesn't support wallets on the record." },
+    records: { allowed: recordsAuthority.data?.canPublish ?? false, checking: recordsAuthority.isLoading, capable: profileWritable, incapable: data?.noResolver ? `${name} has no resolver.` : "This name's resolver can't be edited here." },
     access: { allowed: accessAuthority.data?.canPublish ?? false, checking: accessAuthority.isLoading, capable: hasRoles },
     links: { allowed: canLink, checking: linkAuthority.isLoading, capable: hasLinks },
   }
@@ -286,6 +289,8 @@ function useNameModel(name: string) {
     isV2,
     canLink,
     canAdmin,
+    checkingAdmin,
+    checkingLink,
     defaultRecordId,
     myRecordId,
     stagedTextKeys,
