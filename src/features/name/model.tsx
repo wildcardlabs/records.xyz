@@ -1,0 +1,326 @@
+import * as React from "react"
+import { useQueryClient } from "@tanstack/react-query"
+import { useConnection } from "wagmi"
+import type { Address } from "viem"
+import { useRecord, recordQueryKey } from "@/hooks/useRecord"
+import { useNameOwner } from "@/hooks/useNameOwner"
+import { useRenewInfo } from "@/hooks/useRenew"
+import { isEthSecondLevel } from "@/lib/ens/renew"
+import { useProfile } from "@/hooks/useProfile"
+import { usePrimaryNamesFor } from "@/hooks/usePrimaryNames"
+import { targetForCoin } from "@/lib/ens/primary"
+import { useResolverLinks, linksQueryKey } from "@/hooks/useResolverLinks"
+import { siblingsOf } from "@/lib/ens/links"
+import { useResolverRoles } from "@/hooks/useResolverRoles"
+import { adminBitsFor } from "@/lib/ens/roles"
+import { usePublishAuthority } from "@/hooks/usePublishAuthority"
+import { useDrafts } from "@/hooks/useDrafts"
+import { chainById, DEFAULT_RECORDS_CHAIN } from "@/lib/ens/chains"
+import type { PublishPlan } from "@/lib/ens/write"
+import { type PublishGroup, usePublisher } from "@/hooks/usePublisher"
+import { isOwned } from "@/lib/ensip28"
+import { addressLabel } from "@/lib/ens/profile"
+import { effectiveRecord } from "@/components/record/SharedFigure"
+import type { Row as WalletRow } from "@/components/record/AccountsTable"
+import { COIN_TYPE_DEFAULT, chainIdForCoinType, decodeValue, defFromId } from "@/lib/records"
+import { fmtDate, sameAddr, shortAddr } from "@/lib/format"
+
+export type { PublishGroup }
+export type { WalletRow }
+
+/** One change waiting to be published, discardable where it was staged. */
+export type PendingRow = {
+  key: string
+  status: "draft" | "removing"
+  label: string
+  /** when the label is a wallet */
+  address?: string
+  detail: string
+  /** a red warning after the detail */
+  warn?: string
+  tabular?: boolean
+  onDiscard: () => void
+}
+
+/** Where a group's transaction is. */
+export type PublishState = { sending: boolean; mining: boolean; blocked: boolean; txHash?: `0x${string}`; mined: boolean }
+
+/** Why the connected wallet can't edit this name, most important reason first. */
+export type EditBlock = {
+  kind: "expired" | "gone" | "connect" | "not-yours" | "no-resolver" | "unsupported" | "checking"
+  art: string
+  tone: "err" | "wait" | "info"
+  title: string
+  body?: string
+  /** the wallet that owns the name, for "not-yours" */
+  owner?: Address | null
+}
+
+/**
+ * Everything the name's mini apps share, computed once per name: its records, owner, profile,
+ * wallets on the record, shared-profile links, access roles, what the connected wallet may do,
+ * the staged drafts per group and the publisher that sends them. Read it with `useName()`.
+ */
+function useNameModel(name: string) {
+  const recordsChain = DEFAULT_RECORDS_CHAIN
+  const recordsChainId = recordsChain.chain.id
+  const explorer = recordsChain.explorer
+
+  const record = useRecord(name, recordsChainId)
+  const owner = useNameOwner(name, recordsChainId)
+  const drafts = useDrafts(name, recordsChainId)
+  const { address, isConnected } = useConnection()
+  const qc = useQueryClient()
+
+  const data = record.data
+  const auth = (needs: Parameters<typeof usePublishAuthority>[7]) =>
+    usePublishAuthority(name, recordsChainId, data?.resolver, data?.capabilities, address, owner.data?.owner, owner.data?.manager, needs)
+  // each group publishes its own transaction, so each asks for exactly the roles its writes need
+  const stagedKinds = React.useMemo(() => new Set(Object.keys(drafts.records).map((id) => defFromId(id)?.kind)), [drafts.records])
+  const stagedTextKeys = React.useMemo(() => Object.keys(drafts.records).filter((id) => id.startsWith("text:")).map((id) => id.slice(5)), [drafts.records])
+  const adminBits = drafts.access.reduce((acc, c) => acc | adminBitsFor(c), 0n)
+  const accountsAuthority = auth({ data: true })
+  const recordsAuthority = auth({
+    data: stagedKinds.has("data"),
+    text: stagedKinds.has("text"),
+    addr: stagedKinds.has("address"),
+    contenthash: stagedKinds.has("contenthash"),
+    abi: stagedKinds.has("abi"),
+    interface: stagedKinds.has("interface"),
+  })
+  const accessAuthority = auth({ adminBits: adminBits ? adminBits.toString() : undefined })
+  const linkAuthority = auth({ link: true })
+  // may the connected wallet change any profile record? (v1: owner or manager; v2: a text or address role)
+  const editTextAuthority = auth({ text: true })
+  const editAddrAuthority = auth({ addr: true })
+  const canEditProfile = !!(editTextAuthority.data?.canPublish || editAddrAuthority.data?.canPublish)
+  const checkingEdit = editTextAuthority.isLoading || editAddrAuthority.isLoading
+  const canPublishAccounts = accountsAuthority.data?.canPublish ?? false
+  const profileWritable = !!data?.capabilities?.profileWrite
+  const isOwnerOrManager = sameAddr(owner.data?.owner, address) || sameAddr(owner.data?.manager, address)
+  const notYours = !checkingEdit && !canEditProfile && !isOwnerOrManager && owner.data !== undefined
+
+  const renewInfo = useRenewInfo(isEthSecondLevel(name) ? name : null)
+  const expired = renewInfo.data && (renewInfo.data.status === "grace" || renewInfo.data.status === "expired") ? renewInfo.data : null
+  const whoCanEdit = `only the owner${data?.capabilities?.roles ? ", or a wallet it allowed," : owner.data?.manager ? " or manager" : ""} can edit.`
+  const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: owner.data?.owner ? `owned by ${shortAddr(owner.data.owner)}` : "owned by another wallet", body: whoCanEdit, owner: owner.data?.owner ?? null }
+  const editBlock: EditBlock | null = expired
+    ? expired.status === "grace"
+      ? { kind: "expired", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: `extend it by ${fmtDate(expired.graceEnds!)} to keep it.` }
+      : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: "it is past its grace period." }
+    : !isConnected
+      ? { kind: "connect", art: "👛", tone: "info", title: "connect your wallet to edit" }
+      : notYours
+        ? ownerBlock
+        : data?.noResolver
+          ? { kind: "no-resolver", art: "🧩", tone: "info", title: `${name} has no resolver yet`, body: "set one in the ENS app, then add records here." }
+          : !profileWritable
+            ? { kind: "unsupported", art: "🔒", tone: "info", title: "this name's resolver can't be edited here" }
+            : checkingEdit
+              ? { kind: "checking", art: "⏳", tone: "wait", title: "checking permissions…" }
+              : !canEditProfile
+                ? ownerBlock
+                : null
+
+  const hasLinks = !!data?.capabilities?.links
+  const hasRoles = !!data?.capabilities?.roles
+  const isV2 = !!data?.capabilities && (data.capabilities.writeFlavour === "name" || data.capabilities.canModifyName || !!data.capabilities.roles)
+  const publisher = usePublisher(name, recordsChainId, data?.resolver, { data: data?.capabilities?.writeFlavour ?? "node", profile: data?.capabilities?.profileWrite ?? "node" })
+  const stateFor = (group: PublishGroup): PublishState => ({
+    sending: publisher.sending && publisher.active === group,
+    mining: publisher.mining && publisher.active === group,
+    blocked: publisher.busy && publisher.active !== group,
+    txHash: publisher.active === group ? publisher.txHash : undefined,
+    mined: publisher.active === group && publisher.mined,
+  })
+  const links = useResolverLinks(name, recordsChainId, data?.resolver, hasLinks)
+  const siblings = React.useMemo(() => siblingsOf(links.data?.rows, name), [links.data, name])
+  // on ENSv2 the profile may be shared and the indexer may lag a link: read values from the chain
+  const profile = useProfile(name, recordsChainId, Object.keys(drafts.records), { chainFirst: hasLinks, keyNames: siblings })
+  const canLink = hasLinks && !!linkAuthority.data?.canPublish
+  const defaultRecordId = links.data?.rows.find((r) => r.isDefault)?.recordId ?? "0"
+  const myRecordId = effectiveRecord(links.data?.rows.find((r) => !r.isDefault && r.name === name), defaultRecordId)
+  const resolverRoles = useResolverRoles(recordsChainId, data?.resolver, hasRoles)
+  // can the connected wallet administer the three record kinds the grant sheet offers?
+  const grantAdminNeeds = { adminBits: adminBitsFor({ account: "0x0000000000000000000000000000000000000000", resource: "0", roleBitmap: ((1n << 0n) | (1n << 4n) | (1n << 24n)).toString(), revoke: false, scope: "" }).toString() }
+  const adminAuthority = usePublishAuthority(name, recordsChainId, data?.resolver, data?.capabilities, address, owner.data?.owner, owner.data?.manager, grantAdminNeeds)
+  const canAdmin = hasRoles && !!adminAuthority.data?.canPublish
+
+  // wallets on the record: onchain rows merged with local drafts and removals
+  const walletRows: WalletRow[] = React.useMemo(() => {
+    if (!data) return []
+    const out: WalletRow[] = []
+    for (const ch of data.chains) {
+      for (const a of ch.accounts) {
+        const removing = drafts.removals.some((r) => r.chainId === a.chainId && sameAddr(r.account, a.account))
+        const draft = drafts.adds.find((d) => d.chainId === a.chainId && sameAddr(d.account, a.account))
+        out.push({
+          chainId: a.chainId,
+          account: a.account,
+          kind: draft?.kind ?? a.kind,
+          status: removing ? "removing" : draft ? "draft" : a.check.status,
+          reason: removing ? "removed on publish" : draft ? "signed · publish to write" : a.check.reason,
+          expiresAt: draft ? BigInt(draft.expiresAt) : a.check.expiresAt,
+          pending: removing ? "remove" : draft ? "add" : undefined,
+        })
+      }
+    }
+    for (const d of drafts.adds) {
+      if (out.some((r) => r.chainId === d.chainId && sameAddr(r.account, d.account))) continue
+      out.push({ chainId: d.chainId, account: d.account, kind: d.kind, status: "draft", reason: "signed · publish to write", expiresAt: BigInt(d.expiresAt), pending: "add" })
+    }
+    return out.sort((x, y) => x.chainId - y.chainId || x.account.localeCompare(y.account))
+  }, [data, drafts.adds, drafts.removals])
+
+  const onChain = React.useMemo(() => data?.chains.flatMap((c) => c.accounts) ?? [], [data])
+  const verified = React.useMemo(() => onChain.filter((a) => isOwned(a.check.status)), [onChain])
+  // payment address ↔ verified wallet, bound to the chain the consent names
+  const consentedKeys = React.useMemo(() => new Set(verified.map((a) => `${a.chainId}:${a.account.toLowerCase()}`)), [verified])
+  const consented = (coinType: number, addr: string) => {
+    // the default address stands for every EVM chain: a consent on any chain marks it
+    if (coinType === COIN_TYPE_DEFAULT) return verified.some((a) => a.account.toLowerCase() === addr.toLowerCase())
+    const chainId = coinType === 60 ? 1 : chainIdForCoinType(coinType)
+    return chainId !== null && consentedKeys.has(`${chainId}:${addr.toLowerCase()}`)
+  }
+  // does each payment address point back at this name as its primary, per chain?
+  const cardAddresses = React.useMemo(() => [...new Set((profile.data?.addresses ?? []).filter((a) => a.evm).map((a) => a.address.toLowerCase() as Address))], [profile.data])
+  const primaryQueries = usePrimaryNamesFor(cardAddresses, recordsChainId)
+  const primaryFor = (coinType: number, addr: string): string | null => {
+    const i = cardAddresses.indexOf(addr.toLowerCase() as Address)
+    const rows = i >= 0 ? primaryQueries[i]?.data : undefined
+    const target = targetForCoin(coinType, recordsChainId)
+    if (!rows || !target) return null
+    const row = rows.find((r) => r.target.kind === target.kind && r.target.chain.id === target.chain.id)
+    return row && row.name === name ? target.label : null
+  }
+  const nextExpiry = verified.map((a) => a.check.expiresAt!).sort((a, b) => (a < b ? -1 : 1))[0]
+  const chainCount = new Set(onChain.map((a) => a.chainId)).size
+  const summary: "verified" | "expiring" | "expired" | null = record.isLoading || onChain.length === 0 ? null : verified.length === onChain.length ? "verified" : verified.length > 0 ? "expiring" : "expired"
+
+  const refetchAll = () => {
+    qc.invalidateQueries({ queryKey: recordQueryKey(name, recordsChainId) })
+    qc.invalidateQueries({ queryKey: ["profile", recordsChainId, name] })
+    qc.invalidateQueries({ queryKey: ["resolver-roles", recordsChainId] })
+    qc.invalidateQueries({ queryKey: linksQueryKey(recordsChainId, data?.resolver) })
+    qc.invalidateQueries({ queryKey: ["history", recordsChainId, "name", name] })
+  }
+  const publishGroup = (group: PublishGroup, plan: PublishPlan) =>
+    publisher.publish(group, plan, () => {
+      drafts.clearGroup(group)
+      refetchAll()
+    })
+
+  function publishAccounts() {
+    if (!data || !data.resolver) return
+    const plan: PublishPlan = { listings: {}, proofs: [], removals: drafts.removals }
+    const chainIds = new Set<number>([...data.chains.map((c) => c.chainId), ...drafts.adds.map((d) => d.chainId)])
+    for (const chainId of chainIds) {
+      const existing = data.chains.find((c) => c.chainId === chainId)?.accounts.map((a) => a.account) ?? []
+      const kept = existing.filter((a) => !drafts.removals.some((r) => r.chainId === chainId && sameAddr(r.account, a)))
+      const added = drafts.adds.filter((d) => d.chainId === chainId).map((d) => d.account)
+      const merged: Address[] = [...kept]
+      for (const a of added) if (!merged.some((m) => sameAddr(m, a))) merged.push(a)
+      plan.listings[chainId] = merged
+    }
+    plan.proofs = drafts.adds.map((d) => ({ chainId: d.chainId, account: d.account, expiresAt: BigInt(d.expiresAt), signature: d.signature }))
+    if (drafts.accountCount === 0) plan.listings = {}
+    void publishGroup("accounts", plan)
+  }
+  const empty: PublishPlan = { listings: {}, proofs: [], removals: [] }
+  const publish: Record<PublishGroup, () => void> = {
+    accounts: publishAccounts,
+    records: () => void publishGroup("records", { ...empty, records: drafts.records }),
+    access: () => void publishGroup("access", { ...empty, access: drafts.access }),
+    links: () => void publishGroup("links", { ...empty, links: drafts.links }),
+  }
+
+  const pending: Record<PublishGroup, PendingRow[]> = {
+    accounts: [
+      ...drafts.adds.map((d) => ({ key: `a:${d.chainId}:${d.account}`, status: "draft" as const, label: shortAddr(d.account, 6), address: d.account, detail: `${chainById(d.chainId)?.label} · valid until ${fmtDate(BigInt(d.expiresAt))}`, tabular: true, onDiscard: () => drafts.dropDraft(d) })),
+      ...drafts.removals.map((r) => ({ key: `r:${r.chainId}:${r.account}`, status: "removing" as const, label: shortAddr(r.account, 6), address: r.account, detail: `${chainById(r.chainId)?.label} · remove`, tabular: true, onDiscard: () => drafts.unmarkRemoval(r) })),
+    ],
+    records: Object.entries(drafts.records).flatMap(([id, value]) => {
+      const def = defFromId(id)
+      if (!def) return []
+      const clearing = value === "" || value === "0x"
+      const label = def.kind === "address" ? `${addressLabel(def.arg as number, recordsChainId).label} address` : def.kind === "text" ? def.label : def.longName ?? def.label
+      const shown = clearing ? "clear" : decodeValue(def, value)
+      return [{ key: `rec:${id}`, status: clearing ? ("removing" as const) : ("draft" as const), label, detail: def.kind === "address" && !clearing && shown.length > 20 ? shortAddr(shown, 6) : shown, tabular: def.kind === "address", onDiscard: () => drafts.setRecord(id, null) }]
+    }),
+    access: drafts.access.map((c) => ({ key: `g:${c.account}:${c.resource}:${c.revoke}`, status: c.revoke ? ("removing" as const) : ("draft" as const), label: `${c.revoke ? "revoke" : "allow"} ${shortAddr(c.account, 6)}`, detail: c.scope, warn: c.warn, onDiscard: () => drafts.dropAccess(c) })),
+    links: drafts.links.map((l) => ({ key: `l:${l.sourceName}`, status: l.recordId === "0" ? ("removing" as const) : ("draft" as const), label: "link", detail: l.scope, onDiscard: () => drafts.dropLink(l) })),
+  }
+  /** may the connected wallet publish this group, and can the resolver take it at all */
+  const can: Record<PublishGroup, { allowed: boolean; checking: boolean; capable: boolean; incapable?: string }> = {
+    accounts: { allowed: canPublishAccounts, checking: accountsAuthority.isLoading, capable: !!data?.supportsData, incapable: "this name's resolver doesn't support ENSIP-28." },
+    records: { allowed: recordsAuthority.data?.canPublish ?? false, checking: recordsAuthority.isLoading, capable: profileWritable, incapable: data?.noResolver ? `${name} has no resolver.` : "this name's resolver can't be edited here." },
+    access: { allowed: accessAuthority.data?.canPublish ?? false, checking: accessAuthority.isLoading, capable: hasRoles },
+    links: { allowed: canLink, checking: linkAuthority.isLoading, capable: hasLinks },
+  }
+
+  return {
+    name,
+    recordsChain,
+    recordsChainId,
+    explorer,
+    address,
+    isConnected,
+    record,
+    data,
+    owner,
+    drafts,
+    profile,
+    links,
+    siblings,
+    resolverRoles,
+    renewInfo,
+    expired,
+    editBlock,
+    canEditProfile,
+    checkingEdit,
+    profileWritable,
+    isOwnerOrManager,
+    canAddAccount: !!data?.supportsData,
+    hasLinks,
+    hasRoles,
+    isV2,
+    canLink,
+    canAdmin,
+    defaultRecordId,
+    myRecordId,
+    stagedTextKeys,
+    walletRows,
+    onChain,
+    verified,
+    consented,
+    primaryFor,
+    cardAddresses,
+    nextExpiry,
+    chainCount,
+    summary,
+    publisher,
+    stateFor,
+    publish,
+    pending,
+    can,
+    refetchAll,
+  }
+}
+
+export type NameModel = ReturnType<typeof useNameModel>
+const Ctx = React.createContext<NameModel | null>(null)
+
+/** Provides the name model to every mini app under /:name. */
+function NameProvider({ name, children }: { name: string; children: React.ReactNode }) {
+  const model = useNameModel(name)
+  return <Ctx.Provider value={model}>{children}</Ctx.Provider>
+}
+
+/** The current name's shared state. Only inside /:name screens. */
+function useName(): NameModel {
+  const m = React.useContext(Ctx)
+  if (!m) throw new Error("useName() outside a name screen")
+  return m
+}
+
+export { NameProvider, useName }

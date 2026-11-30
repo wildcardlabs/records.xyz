@@ -1,0 +1,129 @@
+import { toast } from "sonner"
+import { useConnection } from "wagmi"
+import { Art, Avatar, Chip, Hero, Icon, Rail, Round, Screen, Shelf, Skel, Tile, TopBar } from "@/kit"
+import { daysUntil, fmtDate } from "@/lib/format"
+import { isEthSecondLevel } from "@/lib/ens/renew"
+import { hasBigName } from "@/lib/ens/bigname"
+import { useName } from "./model"
+import { useQuests } from "./quests"
+import { Link } from "react-router-dom"
+import { cn } from "cn"
+
+/** The name's home: who it is at a glance, the one thing to do next, and a tile per mini app. */
+export default function NameHub() {
+  const m = useName()
+  const { address } = useConnection()
+  const p = m.profile.data
+  const loading = m.record.isLoading || m.profile.isLoading
+  const renew = m.renewInfo.data
+  const days = renew?.expiry ? daysUntil(renew.expiry) : null
+  const eth2ld = isEthSecondLevel(m.name)
+  const counts = { records: m.pending.records.length, accounts: m.pending.accounts.length, access: m.pending.access.length, links: m.pending.links.length }
+  const staged = counts.records + counts.accounts + counts.access + counts.links
+  const mine = m.isOwnerOrManager
+  const walletOnRecord = !!address && m.onChain.some((a) => a.account.toLowerCase() === address.toLowerCase())
+  const isMyAddress = !!address && m.cardAddresses.includes(address.toLowerCase() as `0x${string}`)
+  const { quests, stars, ready } = useQuests(m)
+  const nextQuest = mine ? quests.find((q) => !q.done) : undefined
+  const copy = () => {
+    navigator.clipboard?.writeText(`${window.location.origin}/${m.name}`)
+    toast.success("Link copied")
+  }
+
+  // the one thing to do next, most urgent first
+  const hero = m.expired
+    ? { tone: "sun" as const, art: "⌛", title: `Extend ${m.name}`, sub: m.expired.status === "grace" ? `Expired · keep it by ${fmtDate(m.expired.graceEnds!)}` : "It expired and is past its grace period", to: `/renew/${m.name}` }
+    : staged > 0
+      ? { tone: "sun" as const, art: "📝", title: `${staged} ${staged === 1 ? "Change" : "Changes"} to Publish`, sub: "Review and publish them", to: `/${m.name}/${counts.records ? "profile" : counts.accounts ? "wallets" : counts.access ? "access" : "shared"}` }
+      : nextQuest && ready
+        ? { tone: "primary" as const, art: nextQuest.art, title: nextQuest.title, sub: `Next quest · ${stars} of ${quests.length} stars`, to: nextQuest.to }
+        : address && m.canAddAccount && !walletOnRecord && !m.record.isLoading
+          ? { tone: "mint" as const, art: "🤝", title: "Prove Your Wallet", sub: `Sign to show it belongs to ${m.name}`, to: `/${m.name}/wallets` }
+          : { tone: "primary" as const, art: "🪪", title: "See the Profile", sub: "Links, addresses and more", to: `/${m.name}/profile` }
+
+  return (
+    <Screen>
+      <TopBar
+        title={m.name}
+        back="/"
+        right={
+          <Round label="Copy link" size="sm" onClick={copy}>
+            <Icon name="link" className="text-[24px]" />
+          </Round>
+        }
+      />
+      <div className="col">
+        {/* who it is */}
+        <section className="card relative mt-1 overflow-hidden">
+          <div
+            className="h-24 sm:h-28"
+            style={
+              p?.header
+                ? { backgroundImage: `url("${/^https?:\/\//.test(p.header) ? p.header : `https://metadata.ens.domains/mainnet/header/${m.name}`}")`, backgroundSize: "cover", backgroundPosition: "center" }
+                : { background: `linear-gradient(120deg, ${p?.theme ?? "var(--lilac)"}, var(--butter))` }
+            }
+          />
+          <div className="-mt-12 flex flex-col items-center px-5 pb-6 text-center">
+            {loading ? <Skel className="!rounded-full ring-4 ring-white" style={{ width: 96, height: 96 }} /> : <Avatar src={p?.avatarUrl ?? null} name={m.name} size={96} ring />}
+            {p?.displayName && p.displayName !== m.name ? <div className="t-small mt-3 font-semibold">{p.displayName}</div> : null}
+            <h1 className="t-title mt-1 break-all">{m.name}</h1>
+            {loading ? (
+              <Skel className="mt-3 h-4 w-56" />
+            ) : p?.description ? (
+              <p className="t-body mt-2 line-clamp-3 max-w-[40ch]">{p.description}</p>
+            ) : null}
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {mine ? <Chip tone="info"><Art e="⭐" size={16} /> Yours</Chip> : null}
+              {m.isV2 ? <Chip tone="info">ENSv2</Chip> : null}
+              {m.expired ? (
+                <Chip tone="err"><Art e="⌛" size={16} /> Expired</Chip>
+              ) : days !== null ? (
+                <Chip tone={days < 30 ? "wait" : "ok"}><Art e="🗓️" size={16} /> {days < 1 ? "Expires today" : `${days.toLocaleString()} days left`}</Chip>
+              ) : null}
+              {m.summary ? (
+                <Chip tone={m.summary === "verified" ? "ok" : m.summary === "expiring" ? "wait" : "err"}>
+                  <Art e="🤝" size={16} /> {m.verified.length} {m.verified.length === 1 ? "wallet" : "wallets"} proven
+                </Chip>
+              ) : null}
+            </div>
+          </div>
+        </section>
+
+        {m.record.isError ? (
+          <div className="mt-4 rounded-[22px] bg-err-bg p-4 text-[15px] font-medium">
+            Couldn't reach {m.recordsChain.label} to read this name.{" "}
+            <button type="button" className="font-semibold text-primary underline" onClick={() => m.record.refetch()}>Try again</button>
+          </div>
+        ) : null}
+
+        <Hero className="mt-5" tone={hero.tone} art={hero.art} title={hero.title} sub={hero.sub} to={hero.to} />
+
+        {ready ? (
+          <Shelf title={mine ? "Your Quests" : "Name Power"} art="🏆" action={<span className="flex items-center gap-0.5">{quests.map((q) => <Art key={q.id} e="⭐" size={20} className={cn(!q.done && "grayscale opacity-30")} />)}</span>}>
+            <div className="no-scrollbar -mx-[var(--gut)] flex gap-2.5 overflow-x-auto px-[var(--gut)] pb-1">
+              {quests.map((q) => (
+                <Link key={q.id} to={q.to} className={cn("press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : "bg-white text-ink shadow-[var(--shadow)]")}>
+                  <Art e={q.done ? "✅" : q.art} size={24} />
+                  {q.title}
+                </Link>
+              ))}
+            </div>
+          </Shelf>
+        ) : null}
+
+        <Shelf title="Explore" art="🧭">
+          <Rail>
+            <Tile art="🪪" title="Profile" tint="lilac" to={`/${m.name}/profile`} badge={counts.records || undefined} hot={counts.records > 0} />
+            <Tile art="🤝" title="Wallets" tint="mint" to={`/${m.name}/wallets`} badge={counts.accounts || (m.onChain.length ? m.onChain.length : undefined)} hot={counts.accounts > 0} />
+            {hasBigName(m.recordsChainId) ? <Tile art="🕰️" title="History" tint="butter" to={`/${m.name}/history`} /> : null}
+            {eth2ld ? <Tile art="🗓️" title="Extend" tint="peach" to={`/renew/${m.name}`} sub={days !== null && !m.expired ? `${days.toLocaleString()} days` : undefined} /> : null}
+            {m.hasRoles ? <Tile art="🔑" title="Who Can Edit" tint="ice" to={`/${m.name}/access`} badge={counts.access || undefined} hot={counts.access > 0} /> : null}
+            {m.hasLinks ? <Tile art="🔗" title="Shared Profile" tint="aqua" to={`/${m.name}/shared`} badge={counts.links || undefined} hot={counts.links > 0} /> : null}
+            {isMyAddress ? <Tile art="⭐" title="Make Primary" tint="rose" to={`/primary?name=${encodeURIComponent(m.name)}`} /> : null}
+            <Tile art="📋" title="Copy Link" tint="sand" onClick={copy} />
+          </Rail>
+        </Shelf>
+      </div>
+    </Screen>
+  )
+}

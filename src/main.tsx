@@ -14,7 +14,7 @@ createRoot(document.getElementById("root")!).render(
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
         <App />
-        <Toaster position="bottom-right" />
+        <Toaster />
       </QueryClientProvider>
     </WagmiProvider>
   </StrictMode>

@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState } from "react"
+import { ChevronDown, X } from "lucide-react"
+import { cn } from "cn"
+import { Art, Btn, TxSteps } from "@/kit"
+import { award, cheer } from "@/game"
+import { type PublishGroup, useName } from "./model"
+
+const NOUN: Record<PublishGroup, [string, string]> = {
+  accounts: ["wallet change", "wallet changes"],
+  records: ["profile change", "profile changes"],
+  access: ["access change", "access changes"],
+  links: ["profile link", "profile links"],
+}
+
+/**
+ * Staged changes for one group, docked above the tab bar: how many, what they are (tap to see and
+ * discard each), and the publish button with its transaction progress. Celebrates when mined.
+ * Renders nothing while there is nothing staged and nothing in flight.
+ */
+function PublishDock({ group, className }: { group: PublishGroup; className?: string }) {
+  const m = useName()
+  const rows = m.pending[group]
+  const state = m.stateFor(group)
+  const can = m.can[group]
+  const [open, setOpen] = useState(false)
+  const [justDone, setJustDone] = useState<string | null>(null)
+  const ref = useRef<HTMLDivElement>(null)
+  const seen = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (state.mined && state.txHash && seen.current !== state.txHash) {
+      seen.current = state.txHash
+      setJustDone(state.txHash)
+      cheer(ref.current)
+      award("launch")
+      if (group === "access") award("keys")
+      if (group === "links") award("sharer")
+      const t = setTimeout(() => setJustDone(null), 6000)
+      return () => clearTimeout(t)
+    }
+  }, [state.mined, state.txHash, group])
+
+  const count = rows.length
+  const inFlight = state.sending || state.mining
+  if (count === 0 && !inFlight && !justDone) return null
+
+  const [one, many] = NOUN[group]
+  const phase = state.sending ? "sign" : state.mining ? "mining" : justDone ? "done" : "idle"
+  const reason = !can.capable
+    ? can.incapable ?? "this name's resolver can't be edited here."
+    : can.checking
+      ? "checking permissions…"
+      : !can.allowed
+        ? m.isConnected ? "only the owner's wallet can publish these." : "connect the owner's wallet to publish."
+        : state.blocked
+          ? "wait for the other transaction to finish."
+          : null
+
+  return (
+    <div ref={ref} className={cn("sticky bottom-[calc(var(--tabs)+env(safe-area-inset-bottom)+8px)] z-20 mt-6 animate-rise", className)}>
+      <div className="card overflow-hidden !shadow-[0_6px_0_rgba(42,37,80,.05),0_18px_44px_rgba(42,37,80,.2)] ring-4 ring-lilac">
+        {phase === "idle" ? (
+          <>
+            <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-3 px-4 pt-4 pb-2 text-left" aria-expanded={open}>
+              <Art e="📝" size={34} />
+              <span className="min-w-0 flex-1">
+                <span className="t-h3 block">{count} {count === 1 ? one : many} ready</span>
+                <span className="t-small block">{open ? "Tap × to discard one" : "Tap to review"}</span>
+              </span>
+              <ChevronDown className={cn("size-5 text-faint transition-transform", open && "rotate-180")} strokeWidth={2.6} />
+            </button>
+            {open ? (
+              <ul className="mx-4 mb-2 divide-y divide-line rounded-[18px] bg-paper">
+                {rows.map((r) => (
+                  <li key={r.key} className="flex items-center gap-3 px-3 py-2.5">
+                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[16px] font-bold text-white", r.status === "removing" ? "bg-red" : "bg-grass")}>{r.status === "removing" ? "−" : "+"}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("block truncate text-[15px] font-semibold", r.tabular && "mono")}>{r.label}</span>
+                      <span className={cn("block truncate text-[13px] text-soft", r.tabular && "tabular")}>{r.detail}</span>
+                      {r.warn ? <span className="mt-0.5 block text-[13px] font-semibold text-err">{r.warn}</span> : null}
+                    </span>
+                    <button type="button" onClick={r.onDiscard} aria-label={`discard ${r.label}`} className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-soft shadow-[var(--shadow)]">
+                      <X className="size-4" strokeWidth={3} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="px-4 pt-1 pb-4">
+              <Btn block size="lg" tone="sun" disabled={!!reason} onClick={m.publish[group]}>
+                <Art e="🚀" size={24} /> Publish {count === 1 ? "it" : `all ${count}`}
+              </Btn>
+              {reason ? <p className="mt-2.5 text-center text-[14px] font-medium text-soft">{reason}</p> : <p className="mt-2.5 text-center text-[13px] text-faint">One transaction on {m.recordsChain.label}</p>}
+            </div>
+          </>
+        ) : (
+          <div className="p-4">
+            {phase === "done" ? (
+              <div className="mb-3 flex items-center gap-2 px-1">
+                <span className="t-h3 flex-1">Published!</span>
+                <button type="button" className="t-small font-semibold" onClick={() => setJustDone(null)}>Close</button>
+              </div>
+            ) : null}
+            <TxSteps phase={phase} hash={state.txHash} explorer={m.explorer} />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export { PublishDock }

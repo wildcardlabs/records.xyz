@@ -1,0 +1,60 @@
+import { useEffect, useMemo, useState } from "react"
+import { Outlet, useLocation } from "react-router-dom"
+import { useConnection } from "wagmi"
+import { StickerPop } from "@/game/StickerPop"
+import { award, setStickerOwner } from "@/game"
+import { useMyNames } from "@/hooks/useMyNames"
+import { ShellProvider } from "./context"
+import { TabBar } from "./TabBar"
+import { SearchSheet } from "./SearchSheet"
+import { WalletSheet } from "./WalletSheet"
+
+/** Every screen sits in here: the tab bar along the bottom and the search and wallet sheets on call. */
+function AppShell() {
+  const [search, setSearch] = useState(false)
+  const [wallet, setWallet] = useState(false)
+  const { pathname } = useLocation()
+  const { address } = useConnection()
+  const mine = useMyNames(address)
+  const value = useMemo(() => ({ openSearch: () => setSearch(true), openWallet: () => setWallet(true) }), [])
+
+  // whose sticker book is open, and the stickers that come from just being here
+  useEffect(() => {
+    setStickerOwner(address)
+    if (address) award("hello")
+  }, [address])
+  useEffect(() => {
+    const names = mine.data?.names ?? []
+    if (names.length >= 5) award("collector")
+    if (names.some((n) => n.authority === "ens_v2")) award("upgraded")
+  }, [mine.data])
+
+  // a new screen starts at the top
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [pathname])
+  // "/" opens search from anywhere, like most apps
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) {
+        e.preventDefault()
+        setSearch(true)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
+
+  return (
+    <ShellProvider value={value}>
+      <Outlet />
+      <TabBar />
+      <SearchSheet open={search} onOpenChange={setSearch} />
+      <WalletSheet open={wallet} onOpenChange={setWallet} />
+      <StickerPop />
+    </ShellProvider>
+  )
+}
+
+export { AppShell }
