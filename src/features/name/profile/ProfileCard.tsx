@@ -37,10 +37,10 @@ type CardProps = {
  */
 function ProfileCard({ name, profile: p, loading, avatarSrc, headerSrc, compact, chips, className }: CardProps) {
   const avatar = avatarSrc !== undefined ? avatarSrc : p?.avatarUrl ?? null
-  const size = compact ? 88 : 116
+  const size = compact ? 72 : 116
   return (
     <section className={cn("card relative overflow-hidden", className)}>
-      {loading ? <Skel className={cn("!rounded-none", compact ? "h-20" : "h-28 sm:h-36")} /> : <Banner src={headerSrc ?? null} theme={p?.theme ?? null} className={compact ? "h-20" : "h-28 sm:h-36"} />}
+      {loading ? <Skel className={cn("!rounded-none", compact ? "h-24" : "h-28 sm:h-36")} /> : <Banner src={headerSrc ?? null} theme={p?.theme ?? null} className={compact ? "h-24" : "h-28 sm:h-36"} />}
       <div className="flex flex-col items-center px-5 pb-6 text-center" style={{ marginTop: -size / 2 }}>
         {loading ? (
           <Skel className="!rounded-full" style={{ width: size, height: size }} />

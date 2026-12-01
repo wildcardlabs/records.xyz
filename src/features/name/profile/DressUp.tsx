@@ -1,12 +1,12 @@
 import * as React from "react"
 import { Check, Plus, Search, X } from "lucide-react"
 import { cn } from "cn"
-import { Art, Avatar, Btn, Chip, Dots, Icon, Round, Skel, Tile, HScroll } from "@/kit"
+import { Art, Btn, Chip, Dots, Icon, Round, Skel, Tile, HScroll } from "@/kit"
 import { sfx } from "@/game"
 import { canonicalKey, withLabel } from "@/lib/ens/profile"
 import { COIN_TYPE_DEFAULT, type RecordDef, addressDef, contenthashDef, isEvmCoinType, searchDefs, textDef } from "@/lib/records"
 import type { NameModel } from "../model"
-import { ProfileCard, Banner } from "./ProfileCard"
+import { ProfileCard } from "./ProfileCard"
 import { ChainBadge, ContentMark, SocialMark, contentTint, socialTint } from "./marks"
 import { isHexColor, recordTitle, sentence, siteFor, siteKind } from "./site"
 import { STEPS, type StepId, type Wardrobe, addableIds, stepOf } from "./wardrobe"
@@ -269,17 +269,13 @@ function FieldMarkInline({ id }: { id: string }) {
   return ART[key] ? <Art e={ART[key]} size={20} /> : <SocialMark keyName={key} />
 }
 
-/** the picture step's own little mirror: banner and face as they will look */
-function PictureMirror({ w, name }: { w: Wardrobe; name: string }) {
+/** the live preview: the profile card as it will look, with a label so it isn't mistaken for the real one */
+function LivePreview({ w, name, className }: { w: Wardrobe; name: string; className?: string }) {
   const pv = w.preview
   return (
-    <div className="relative mb-1 overflow-hidden rounded-[22px] bg-paper">
-      <span className="chip info absolute top-2.5 left-2.5 z-10 shadow-[var(--shadow)]"><Art e="👀" size={16} /> Live preview</span>
-      <Banner src={pv?.headerSrc ?? null} theme={pv?.profile.theme ?? null} className="h-24" />
-      <div className="-mt-10 flex items-end gap-3 px-4 pb-3">
-        <Avatar key={pv?.avatarSrc ?? "none"} src={pv?.avatarSrc ?? null} name={name} size={80} className="animate-popin" />
-        <span className="t-h3 mb-1 min-w-0 truncate">{pv?.profile.displayName || name}</span>
-      </div>
+    <div className={cn("relative", className)}>
+      <span className="chip info absolute top-3 left-3 z-10 shadow-[var(--shadow)]"><Art e="👀" size={16} /> Live preview</span>
+      <ProfileCard compact name={name} profile={pv?.profile} loading={!w.ready} avatarSrc={pv?.avatarSrc ?? null} headerSrc={pv?.headerSrc ?? null} />
     </div>
   )
 }
@@ -296,7 +292,6 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
   const defs = w.idsFor(step)
   const shown = new Set(defs.map((d) => d.id))
   const addable = addableIds(step).filter((id) => !shown.has(id))
-  const pv = w.preview
 
   const go = (next: StepId) => {
     const bad = w.flush(defs.map((d) => d.id))
@@ -329,14 +324,11 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
 
   return (
     <>
-      {/* the live preview */}
-      <div className={cn("relative", step === "picture" && "hidden")}>
-        <span className="chip info absolute top-3 left-3 z-10 shadow-[var(--shadow)]"><Art e="👀" size={16} /> Live preview</span>
-        <ProfileCard compact name={m.name} profile={pv?.profile} loading={!w.ready} avatarSrc={pv?.avatarSrc ?? null} headerSrc={pv?.headerSrc ?? null} />
-      </div>
+      {/* the live preview (the picture step shows it inside its card, next to the picture fields) */}
+      {step === "picture" ? null : <LivePreview w={w} name={m.name} />}
 
       {/* the six steps */}
-      <HScroll role="tablist" aria-label="steps" className={cn("sm:!m-0 sm:!grid sm:grid-cols-6 sm:!overflow-visible sm:!p-0 sm:![mask-image:none] sm:after:!hidden", step === "picture" ? "mt-0" : "mt-3")}>
+      <HScroll role="tablist" aria-label="steps" className={cn("sm:!mx-0 sm:!mb-0 sm:!grid sm:grid-cols-6 sm:!overflow-visible sm:!px-0 sm:!pb-0 sm:![mask-image:none] sm:after:!hidden !pt-2", step === "picture" ? "mt-0" : "mt-3 sm:!mt-4")}>
         {STEPS.map((x) => {
           const n = w.stagedPer[x.id] ?? 0
           const on = x.id === step
@@ -379,7 +371,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
             </>
           ) : (
             <>
-              {step === "picture" ? <PictureMirror w={w} name={m.name} /> : null}
+              {step === "picture" ? <LivePreview w={w} name={m.name} className="[&_.card]:!shadow-none [&_.card]:border [&_.card]:border-sand" /> : null}
               {defs.map((d) => (
                 <RecordField key={d.id} def={d} w={w} m={m} focus={focusId === d.id} />
               ))}
