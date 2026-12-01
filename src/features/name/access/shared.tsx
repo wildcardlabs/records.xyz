@@ -132,7 +132,7 @@ export default function SharedProfile() {
                 ))}
                 {joining.map((s) => (
                   <div key={s.sourceName} className="row animate-popin !bg-ok-bg/60">
-                    <Avatar name={s.sourceName} size={48} ring />
+                    <Avatar name={s.sourceName} size={48} />
                     <span className="min-w-0 flex-1">
                       <span className="t-h3 block break-all">{s.sourceName}</span>
                       <span className="t-small block">Joins when you publish</span>
@@ -254,7 +254,7 @@ function TeamCard({ names, me, avatar, empty }: { names: string[]; me: string; a
           <Art e="🧩" size={52} className="animate-floaty opacity-70" />
         ) : (
           <>
-            <Avatar src={avatar ?? undefined} name={me} size={52} ring />
+            <Avatar src={avatar ?? undefined} name={me} size={52} />
             <span className="h-2 w-24 rounded-full bg-sand" />
             <span className="h-2 w-16 rounded-full bg-sand" />
           </>
@@ -264,7 +264,7 @@ function TeamCard({ names, me, avatar, empty }: { names: string[]; me: string; a
         <div className="absolute -bottom-4 left-1/2 z-[2] flex -translate-x-1/2 items-center">
           {shown.map((n, i) => (
             <span key={n} className={cn("animate-popin", i > 0 && "-ml-2.5")} style={{ animationDelay: `${120 + i * 70}ms` }} title={n}>
-              <Avatar name={n} size={36} ring className={cn(n === me && "outline-3 outline-primary")} />
+              <Avatar name={n} size={36} className={cn(n === me && "outline-3 outline-primary")} />
             </span>
           ))}
           {names.length > 5 ? <span className="-ml-2.5 grid size-9 place-items-center rounded-full bg-primary text-[13px] font-bold text-white ring-4 ring-white">+{names.length - 5}</span> : null}
@@ -279,7 +279,7 @@ function Member({ r, isMe, pending, canLink, othersCount, onLeave, onDetach, onD
   const viaDefault = r.recordId === "0"
   return (
     <div className={cn("row", pending && "!bg-err-bg/50")}>
-      <Avatar name={r.name} size={48} ring />
+      <Avatar name={r.name} size={48} />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5">
           {isMe ? <span className="t-h3 break-all">{r.name}</span> : <Link to={`/${r.name}`} className="t-h3 break-all hover:text-primary">{r.name}</Link>}

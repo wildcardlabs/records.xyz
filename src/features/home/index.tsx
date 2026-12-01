@@ -163,7 +163,7 @@ function NameTile({ n, tint, className }: { n: MyName; tint: Tint; className?: s
   return (
     <Link to={`/${n.name}`} className={cn("tile", className)} style={{ "--c": TINTS[tint] } as React.CSSProperties}>
       {days !== null && isSoon(days) ? <span className="tile-badge hot">!</span> : null}
-      <Avatar name={n.name} size={64} ring className="!size-[46cqw]" />
+      <Avatar name={n.name} size={64} className="!size-[46cqw]" />
       {/* two lines, wrapping after a dot; only really long names are shortened */}
       <span className="tile-title" title={n.name}>
         <NameText name={shortName(n.name, 22)} />

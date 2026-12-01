@@ -43,9 +43,9 @@ function ProfileCard({ name, profile: p, loading, avatarSrc, headerSrc, compact,
       {loading ? <Skel className={cn("!rounded-none", compact ? "h-20" : "h-28 sm:h-36")} /> : <Banner src={headerSrc ?? null} theme={p?.theme ?? null} className={compact ? "h-20" : "h-28 sm:h-36"} />}
       <div className="flex flex-col items-center px-5 pb-6 text-center" style={{ marginTop: -size / 2 }}>
         {loading ? (
-          <Skel className="!rounded-full ring-4 ring-white" style={{ width: size, height: size }} />
+          <Skel className="!rounded-full" style={{ width: size, height: size }} />
         ) : (
-          <Avatar key={avatar ?? "none"} src={avatar} name={name} size={size} ring className="animate-popin" />
+          <Avatar key={avatar ?? "none"} src={avatar} name={name} size={size} className="animate-popin" />
         )}
         {p?.displayName && p.displayName !== name ? <div className="t-h3 mt-3 max-w-full break-words text-soft">{p.displayName}</div> : null}
         <h1 className={cn("max-w-full break-all", compact ? "t-h2 mt-1.5" : "t-title mt-2", !(p?.displayName && p.displayName !== name) && "mt-3")}>{name}</h1>

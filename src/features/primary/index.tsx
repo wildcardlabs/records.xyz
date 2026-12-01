@@ -100,7 +100,7 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
           <div className="card p-4 animate-popin">
             <div className="flex items-center gap-4">
               <span className="relative shrink-0">
-                <Avatar name={name} size={64} ring />
+                <Avatar name={name} size={64} />
                 <Art e="⭐" size={30} className="absolute -top-2 -right-2 animate-popin drop-shadow-[0_3px_3px_rgba(42,37,80,.2)]" />
               </span>
               <div className="t-h2 min-w-0 flex-1 break-all">{name}</div>
@@ -161,7 +161,7 @@ function NameTile({ name, now, tint, onClick, className }: { name: string; now: 
   return (
     <button type="button" onClick={onClick} className={cn("tile", className)} style={{ "--c": `var(--${tint})` } as React.CSSProperties}>
       {now ? <span className="tile-badge !bg-white"><Art e="⭐" size="70%" /></span> : null}
-      <Avatar name={name} size={64} ring className="!size-[46cqw]" />
+      <Avatar name={name} size={64} className="!size-[46cqw]" />
       {/* long names break after a dot, not mid-label */}
       <span className="tile-title">{name.split(".").map((part, i, all) => (i < all.length - 1 ? <span key={i}>{part}.<wbr /></span> : part))}</span>
       {now ? <span className="tile-sub">Primary now</span> : null}

@@ -66,7 +66,7 @@ export const LEGEND: Status[] = ["verified", "expiring", "expired", "invalid", "
 export function WalletFace({ account, status, size = 48, className }: { account: string; status?: Status; size?: number; className?: string }) {
   return (
     <span className={cn("relative inline-grid shrink-0", className)} style={{ width: size, height: size }}>
-      <Avatar seed={account} size={size} className="ring-[3px] ring-white" />
+      <Avatar seed={account} size={size} />
       <span className="absolute -right-1 -bottom-1 grid place-items-center rounded-full bg-white p-[2px] shadow-[0_1px_3px_rgba(42,37,80,.18)]">
         <Art e={status ? STATUS[status].art : "👛"} size={Math.round(size * 0.4)} />
       </span>

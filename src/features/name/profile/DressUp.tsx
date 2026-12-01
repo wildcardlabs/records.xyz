@@ -277,7 +277,7 @@ function PictureMirror({ w, name }: { w: Wardrobe; name: string }) {
       <span className="chip info absolute top-2.5 left-2.5 z-10 shadow-[var(--shadow)]"><Art e="👀" size={16} /> Live preview</span>
       <Banner src={pv?.headerSrc ?? null} theme={pv?.profile.theme ?? null} className="h-24" />
       <div className="-mt-10 flex items-end gap-3 px-4 pb-3">
-        <Avatar key={pv?.avatarSrc ?? "none"} src={pv?.avatarSrc ?? null} name={name} size={80} ring className="animate-popin" />
+        <Avatar key={pv?.avatarSrc ?? "none"} src={pv?.avatarSrc ?? null} name={name} size={80} className="animate-popin" />
         <span className="t-h3 mb-1 min-w-0 truncate">{pv?.profile.displayName || name}</span>
       </div>
     </div>

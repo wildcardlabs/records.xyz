@@ -86,7 +86,7 @@ export default function NameHub() {
             }}
           />
           <div className="-mt-12 flex flex-col items-center px-5 pb-6 text-center">
-            {loading ? <Skel className="!rounded-full ring-4 ring-white" style={{ width: 96, height: 96 }} /> : <Avatar src={p?.avatarUrl ?? null} name={m.name} size={96} ring />}
+            {loading ? <Skel className="!rounded-full" style={{ width: 96, height: 96 }} /> : <Avatar src={p?.avatarUrl ?? null} name={m.name} size={96} />}
             {p?.displayName && p.displayName !== m.name ? <div className="t-small mt-3 font-semibold">{p.displayName}</div> : null}
             <h1 className="t-title mt-1">
               <NameText name={m.name} />

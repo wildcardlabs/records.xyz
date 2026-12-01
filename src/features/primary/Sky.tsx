@@ -28,7 +28,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
     <section className="relative mt-1 overflow-hidden rounded-[32px] px-4 pt-4 pb-5 shadow-[var(--shadow)] sm:px-6" style={{ background: "linear-gradient(170deg, var(--lilac), var(--ice) 75%)" }}>
 
       <div className="relative flex items-center gap-3">
-        <Avatar name={homeName} seed={address} size={44} ring />
+        <Avatar name={homeName} seed={address} size={44} />
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-semibold text-soft">Your wallet</div>
           <Addr value={address} chars={4} className="text-[15px]" />

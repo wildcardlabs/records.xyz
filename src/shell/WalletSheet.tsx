@@ -49,7 +49,7 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
     return (
       <Sheet open={open} onOpenChange={onOpenChange} title="Your Wallet" art="👛">
         <div className="flex flex-col items-center gap-3 pt-2 pb-4 text-center">
-          <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={96} ring />
+          <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={96} />
           <div className="t-title break-all">{primary.data ?? "No primary name"}</div>
           <Addr value={address} chars={6} className="text-[16px] text-soft" />
           {/* the wallet's own name (MetaMask, Rainbow…); the generic "Injected" means nothing to anyone */}

@@ -30,7 +30,7 @@ function Avatar({ src, name, seed, size = 48, className, ring }: { src?: string 
   const letter = name && !/^0x/i.test(name) ? [...name][0]?.toUpperCase() : ""
   return (
     <span
-      className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white", ring && "ring-4 ring-white shadow-[var(--shadow)]", className)}
+      className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white", ring && "ring-2 ring-white shadow-[var(--shadow)]", className)}
       style={{ width: size, height: size, background: avatarGradient(key), fontSize: size * 0.42 }}
     >
       {showImg ? (
