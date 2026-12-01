@@ -3,7 +3,7 @@ import { useConnection } from "wagmi"
 import { Art, Avatar, Chip, Empty, MoreButton, Sheet, Skel } from "@/kit"
 import { useMyNames } from "@/hooks/useMyNames"
 import { isEthSecondLevel } from "@/lib/ens/renew"
-import { daysUntil, isSoon } from "@/lib/format"
+import { daysUntil, isForever, isSoon } from "@/lib/format"
 import { cn } from "cn"
 
 const PAGE = 8
@@ -69,7 +69,7 @@ export function YourNames({ open, onOpenChange, current, onPick }: { open: boole
                   <Avatar name={n.name} size={44} />
                   <span className="t-h3 min-w-0 flex-1 truncate">{n.name}</span>
                   <Chip tone={days < 0 ? "err" : isSoon(days) ? "wait" : "white"} className="tabular">
-                    {days < 0 ? "Expired" : `${days.toLocaleString()} days`}
+                    {isForever(n.expiresAt) ? "Forever" : days < 0 ? "Expired" : `${days.toLocaleString()} days`}
                   </Chip>
                 </button>
               </li>

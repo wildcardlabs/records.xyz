@@ -1,4 +1,5 @@
 import { type Address, type Hex, type PublicClient, keccak256, labelhash, toBytes } from "viem"
+import { isForever } from "@/lib/format"
 import { EnsBudgetError, type Pricing, type Quote, type Solution, addresses, getPricing, prepareRenewal, priceOf, quoteRenewal, solve } from "ens-budget"
 
 /**
@@ -146,7 +147,8 @@ export const yearsToSeconds = (years: number) => BigInt(Math.round(years * Numbe
 
 // ---------------------------------------------------------------------------------- the name
 
-export type RenewStatus = "registered" | "grace" | "expired" | "unregistered" | "not-eth"
+/** "forever": registered until a date past the year 3000, so there's nothing to extend */
+export type RenewStatus = "registered" | "forever" | "grace" | "expired" | "unregistered" | "not-eth"
 export type RenewInfo = {
   label: string
   status: RenewStatus
@@ -183,6 +185,8 @@ export async function fetchRenewInfo(client: PublicClient, name: string): Promis
     }
   }
   if (!renewer || !expiry || !graceEnds) return { label, status: "unregistered", renewer: null, v2, expiry: null, graceEnds: null }
+  // the renewer refuses these (the new expiry would overflow), which isn't the same as unregistered
+  if (isForever(expiry)) return { label, status: "forever", renewer: null, v2, expiry, graceEnds }
   const renewable = await client.readContract({ address: renewer, abi: renewerAbi, functionName: "isRenewable", args: [label] }).catch(() => false)
   if (!renewable) return { label, status: now < graceEnds ? "unregistered" : "expired", renewer: null, v2, expiry, graceEnds }
   return { label, status: now < expiry ? "registered" : "grace", renewer, v2, expiry, graceEnds }

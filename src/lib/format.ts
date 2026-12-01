@@ -12,6 +12,14 @@ export function daysUntil(unixSeconds: bigint | number, now = Date.now()): numbe
   return Math.ceil((Number(unixSeconds) * 1000 - now) / 86_400_000)
 }
 
+/**
+ * An expiry past the year 3000 means the name never runs out: some names are registered until the
+ * largest date the contract can hold (etax.eth: 2^64 seconds less 90 days). Dates and day counts
+ * for those are nonsense, so they read as "Never expires".
+ */
+export const NEVER_EXPIRES_AFTER = 32_503_680_000n
+export const isForever = (unixSeconds: bigint | number | null | undefined) => unixSeconds !== null && unixSeconds !== undefined && BigInt(unixSeconds) >= NEVER_EXPIRES_AFTER
+
 /** A name expiring within this many days is "soon" everywhere (amber chips, the ! badge). */
 export const SOON_DAYS = 30
 export const isSoon = (days: number) => days <= SOON_DAYS

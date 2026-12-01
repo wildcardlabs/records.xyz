@@ -40,21 +40,23 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
   const qc = useQueryClient()
   const primary = usePrimaryNames(address, 1)
   const homeName = primary.data?.find((r) => r.target.kind === "home")?.name ?? null
-  // nothing asked for: start from the name Ethereum shows now, so the steps below are ready
-  const name = asked ?? (raw ? null : homeName)
   const mine = useMyNames(address)
   const [landed, setLanded] = useState<Record<string, string>>({})
   const rows = useMemo(() => (primary.data ? withLanded(primary.data, landed) : undefined), [primary.data, landed])
   const { shownOn } = useShown(address, rows)
-  const fwd = useQuery({ queryKey: ["primary-points-to", name], queryFn: () => fetchPointsTo(name!), enabled: !!name, staleTime: 60_000, retry: 1 })
-  const [picker, setPicker] = useState(false)
-  const [openKey, setOpenKey] = useState<string | null>(null)
-  const [signing, setSigning] = useState<string | null>(null)
-
+  const homeRow = rows?.find((r) => r.target.kind === "home")
+  const homeShown = !!homeRow?.name && shownOn(homeRow) === true
   const myNames = useMemo(() => {
     const list = [...new Set((mine.data?.names ?? []).filter((n) => n.chainId === 1).map((n) => n.name))]
     return homeName && list.includes(homeName) ? [homeName, ...list.filter((n) => n !== homeName)] : list
   }, [mine.data, homeName])
+  // nothing asked for: start from the name Ethereum has now, if apps show it or the wallet can fix it.
+  // A reverse record anyone could write (a name that doesn't point here and isn't yours) isn't a start.
+  const name = asked ?? (raw ? null : homeName && (homeShown || myNames.includes(homeName)) ? homeName : null)
+  const fwd = useQuery({ queryKey: ["primary-points-to", name], queryFn: () => fetchPointsTo(name!), enabled: !!name, staleTime: 60_000, retry: 1 })
+  const [picker, setPicker] = useState(false)
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const [signing, setSigning] = useState<string | null>(null)
 
   // the picked name may point to another wallet on Ethereum (often the owner's other wallet, where it's
   // already the primary name): say so by name instead of only "doesn't point to your wallet"
@@ -66,6 +68,8 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
   const back = (t: PrimaryTarget): boolean | undefined => (fwd.data ? sameAddr(fwd.data[targetKey(t)], address) : undefined)
   const rowFor = (t: PrimaryTarget) => rows?.find((r) => targetKey(r.target) === targetKey(t))
   const allSet = !!name && !!rows && rows.every((r) => r.name === name && back(r.target) !== false)
+  // it doesn't point here and this wallet can't change that: setting it would show nowhere
+  const stuck = !!name && back(homeTarget) === false && !mine.isLoading && !myNames.includes(name)
 
   const landedOn = (key: string) => (n: string) => {
     setLanded((p) => ({ ...p, [key]: n }))
@@ -95,11 +99,11 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
 
   return (
     <>
-      <Sky address={address} rows={rows} shownOn={shownOn} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name ? setOpenKey(key) : setPicker(true))} />
+      <Sky address={address} rows={rows} shownOn={shownOn} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name && !stuck ? setOpenKey(key) : setPicker(true))} />
       <WhyWarn rows={rows} shownOn={shownOn} mine={myNames} wallet={address} />
       {/* the same, in words: each chain's name, where it comes from, and whether it shows */}
       <div className="mt-3">
-        <Overview address={address} rows={rows} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name ? setOpenKey(key) : setPicker(true))} />
+        <Overview address={address} rows={rows} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name && !stuck ? setOpenKey(key) : setPicker(true))} />
       </div>
 
       <Step n={1} done={!!name} title="Pick a Name" art="🏷️">
@@ -108,7 +112,8 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
             <div className="flex items-center gap-4">
               <span className="relative shrink-0">
                 <Avatar name={name} size={64} />
-                <Art e="⭐" size={30} className="absolute -top-2 -right-2 animate-popin drop-shadow-[0_3px_3px_rgba(42,37,80,.2)]" />
+                {/* the star is for the name apps show now */}
+                {homeShown && homeRow?.name === name ? <Art e="⭐" size={30} className="absolute -top-2 -right-2 animate-popin drop-shadow-[0_3px_3px_rgba(42,37,80,.2)]" /> : null}
               </span>
               <div className="t-h2 min-w-0 flex-1 break-all">{name}</div>
               <Btn size="sm" tone="white" className="shrink-0" onClick={() => setPicker(true)}>Change</Btn>
@@ -147,12 +152,18 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
           </div>
         ) : (
           <div className="grid gap-3">
-            {(rows ?? []).some((r) => r.name === name && shownOn(r) === false) ? null : <PointsNote name={name} wallet={address} mine={myNames.includes(name)} error={fwd.isError} onRetry={() => fwd.refetch()} back={back} elsewhere={elsewhere} elsewherePrimary={elsewherePrimary} />}
-            <Mission {...missionProps(DEFAULT_TARGET)} />
-            {/* each chain's own setting: tap its row in the list at the top (their sheets live here) */}
-            {PLANETS.map((t) => (
-              <Mission key={targetKey(t)} {...missionProps(t)} sheetOnly />
-            ))}
+            {stuck ? (
+              <Stuck name={name} pointsTo={pointsTo} elsewherePrimary={elsewherePrimary} onPick={() => setPicker(true)} />
+            ) : (
+              <>
+                {(rows ?? []).some((r) => r.name === name && shownOn(r) === false) ? null : <PointsNote name={name} wallet={address} mine={myNames.includes(name)} error={fwd.isError} onRetry={() => fwd.refetch()} back={back} elsewhere={elsewhere} elsewherePrimary={elsewherePrimary} />}
+                <Mission {...missionProps(DEFAULT_TARGET)} />
+                {/* each chain's own setting: tap its row in the list at the top (their sheets live here) */}
+                {PLANETS.map((t) => (
+                  <Mission key={targetKey(t)} {...missionProps(t)} sheetOnly />
+                ))}
+              </>
+            )}
           </div>
         )}
       </Step>
@@ -202,7 +213,21 @@ function WhyWarn({ rows, shownOn, mine, wallet }: { rows?: PrimaryRow[]; shownOn
   const fix = names.length === 1 && mine.includes(name) ? <PointBackButton name={name} wallet={wallet} failing={mine1.map((r) => r.target)} /> : undefined
   return (
     <Note tone="wait" art="⚠️" className="mt-3" title={names.length === 1 ? `Why apps don't show ${name}` : "Why apps don't show your names"} action={fix}>
-      {names.length === 1 ? `${name} must point to your wallet. On ${where} it doesn't yet.` : "Each name must point to your wallet. On the ⚠️ chains it doesn't yet."}
+      {names.length === 1
+        ? mine.includes(name)
+          ? `${name} must point to your wallet. On ${where} it doesn't yet.`
+          : `${name} must point to your wallet, and on ${where} it doesn't. You don't own it, so only its owner can change that. Pick a name you own instead.`
+        : "Each name must point to your wallet. On the ⚠️ chains it doesn't yet."}
+    </Note>
+  )
+}
+
+/** A name that doesn't point to this wallet and isn't the wallet's to change: no transaction, just why and a way out. */
+function Stuck({ name, pointsTo, elsewherePrimary, onPick }: { name: string; pointsTo: Address | null; elsewherePrimary: boolean; onPick: () => void }) {
+  const other = pointsTo ? shortAddr(getAddress(pointsTo)) : null
+  return (
+    <Note tone="err" title={`${name} can't be your primary name`} action={<Btn size="sm" tone="white" onClick={onPick}>Pick another</Btn>}>
+      {other ? (elsewherePrimary ? `It's the primary name of ${other}.` : `It points to ${other}, not your wallet.`) : "It doesn't point to any wallet."} Only its owner can change that, so apps wouldn't show it for you.
     </Note>
   )
 }

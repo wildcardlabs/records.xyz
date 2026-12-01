@@ -1,6 +1,6 @@
 import { useConnection } from "wagmi"
 import { Art, Avatar, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton, HScroll } from "@/kit"
-import { daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
+import { daysUntil, fmtDate, isForever, isSoon, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
 import { useName } from "./model"
@@ -19,7 +19,8 @@ export default function NameHub() {
   const p = m.profile.data
   const loading = m.record.isLoading || m.profile.isLoading
   const renew = m.renewInfo.data
-  const days = renew?.expiry ? daysUntil(renew.expiry) : null
+  const forever = isForever(renew?.expiry)
+  const days = renew?.expiry && !forever ? daysUntil(renew.expiry) : null
   const eth2ld = isEthSecondLevel(m.name)
   const counts = { records: m.pending.records.length, accounts: m.pending.accounts.length, access: m.pending.access.length, links: m.pending.links.length }
   const staged = counts.records + counts.accounts + counts.access + counts.links
@@ -101,6 +102,8 @@ export default function NameHub() {
               {m.isV2 ? <Chip tone="info">ENSv2</Chip> : null}
               {m.expired ? (
                 <Chip tone="err"><Art e="⌛" size={16} /> Expired</Chip>
+              ) : forever ? (
+                <Chip tone="ok"><Art e="♾️" size={16} /> Never expires</Chip>
               ) : days !== null ? (
                 <Chip tone={isSoon(days) ? "wait" : "ok"}><Art e="🗓️" size={16} /> {days < 1 ? "Expires today" : `${days.toLocaleString()} days left`}</Chip>
               ) : null}
