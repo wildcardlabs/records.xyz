@@ -83,7 +83,7 @@ function Check({ state, title, sub, action }: { state: "idle" | "wait" | "ok" | 
         {art ? <Art key={state} e={art} size={30} className={cn("animate-popin", state === "wait" && "animate-pulse-soft")} /> : <span className="size-6 rounded-full border-[3px] border-dashed border-faint" />}
       </span>
       <span className="min-w-0 flex-1 pt-1">
-        <span className={cn("block text-[16px] leading-snug font-semibold break-words", state === "idle" && "text-faint")}>{title}</span>
+        <span className={cn("block text-[16px] leading-snug font-semibold break-words", state === "idle" && "text-soft")}>{title}</span>
         {sub ? <span className="t-small mt-0.5 block break-words">{sub}</span> : null}
         {action ? <span className="mt-2.5 block">{action}</span> : null}
       </span>

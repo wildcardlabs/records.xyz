@@ -55,7 +55,7 @@ function Note({ tone = "info", art, title, children, action, side, className }: 
  */
 function Danger({ title, children, action, className }: { title: React.ReactNode; children?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex items-start gap-3 rounded-[22px] bg-red p-4 text-white shadow-[0_6px_0_#d94848]", className)}>
+    <div className={cn("flex items-start gap-3 rounded-[22px] bg-alert p-4 text-white shadow-[0_6px_0_#a82828]", className)}>
       <Art e="⚠️" size={30} className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1 text-[15px] leading-snug [overflow-wrap:anywhere]">
         <div className="font-semibold">{title}</div>

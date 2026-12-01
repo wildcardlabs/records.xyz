@@ -117,7 +117,7 @@ function Body({ onClick, label, children }: { onClick?: () => void; label: strin
 function NameLine({ loading, name, via, on }: { loading: boolean; name: string | null; via?: boolean; on?: boolean }) {
   if (loading) return <Skel className="mt-1 h-3.5 w-14" />
   return (
-    <span className={cn("mt-0.5 flex max-w-full items-center justify-center gap-0.5 text-[12.5px] leading-tight", on ? "font-semibold text-ok" : name ? "font-medium text-ink" : "text-faint")}>
+    <span className={cn("mt-0.5 flex max-w-full items-center justify-center gap-0.5 text-[12.5px] leading-tight", on ? "font-semibold text-ok" : name ? "font-medium text-ink" : "text-soft")}>
       {via ? <Art e="☀️" size={13} className="shrink-0" /> : null}
       <span className="truncate">{name ?? "No name"}</span>
     </span>

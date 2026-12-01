@@ -52,7 +52,7 @@ function Overview({ address, rows, loading, error, onRetry, onTap }: { address: 
                   <div className="t-small [overflow-wrap:normal]">{isDefault ? "Your default" : !r?.name ? "Not set" : r.viaDefault ? "Uses your default" : "Set here"}</div>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-                  <span className={cn("max-w-[9.5rem] truncate font-semibold", !r?.name && "text-faint")}>{r?.name ?? "No name"}</span>
+                  <span className={cn("max-w-[9.5rem] truncate font-semibold", !r?.name && "text-soft")}>{r?.name ?? "No name"}</span>
                   {r?.name ? (
                     ok === undefined ? <Chip className="!text-[12px]">Checking…</Chip>
                     : ok ? <Chip tone="ok" className="!text-[12px]"><Art e="✅" size={13} /> Shown</Chip>

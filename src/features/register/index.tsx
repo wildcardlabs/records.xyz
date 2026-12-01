@@ -136,7 +136,7 @@ export default function RegisterApp() {
               className="min-w-0 flex-1 bg-transparent text-[clamp(19px,5.4vw,24px)] font-semibold outline-none placeholder:font-medium placeholder:text-faint"
             />
             {typed && !busy ? (
-              <button type="button" onClick={() => setTyped("")} aria-label="clear" className="grid size-10 shrink-0 place-items-center rounded-full text-faint hover:bg-sand hover:text-ink">
+              <button type="button" onClick={() => setTyped("")} aria-label="clear" className="grid size-11 shrink-0 place-items-center rounded-full text-faint hover:bg-sand hover:text-ink">
                 <Icon name="close" className="text-[22px]" />
               </button>
             ) : null}

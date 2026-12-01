@@ -310,7 +310,7 @@ function HolderCard({ h, tint, you, hcaOwner, you2, canAdmin, revoking, onTake, 
               `${h.keys.some((k) => k.admin.length > 0) ? "Can change and give keys" : "Can change, can't give keys"}${h.keys.length > 1 ? ` · ${h.keys.length} keys` : ""}`
             )}
           </div>
-          <Addr value={h.address} className="t-small !text-faint" />
+          <Addr value={h.address} className="t-small" />
         </div>
       </div>
       <div className="grid gap-2 px-4 pb-4">

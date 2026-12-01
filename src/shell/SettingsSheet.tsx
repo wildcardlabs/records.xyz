@@ -43,7 +43,7 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           </div>
           <Btn size="sm" tone="white" onClick={() => { forgetRecent(); toast("Recent names cleared") }}>Clear</Btn>
         </div>
-        <p className="mt-3 text-center text-[13px] font-medium text-faint">© NamePass LLC</p>
+        <p className="mt-3 text-center text-[13px] font-medium text-soft">© NamePass LLC</p>
       </div>
     </Sheet>
   )

@@ -117,7 +117,7 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
                 setDraft(usdText)
                 setEditing(true)
               }}
-              className="group mt-0.5 block max-w-full text-left"
+              className="hit group mt-0.5 block max-w-full text-left"
               title="Tap to type an amount"
             >
               <span className="tabular block truncate border-b-[3px] border-dashed border-line font-semibold leading-[1.1] text-ink transition-colors group-hover:border-primary" style={{ fontSize: amountSize(budget !== null ? fmtDollars(budget, decimals) : "$—") }}>
@@ -157,7 +157,7 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
                 setUsd(dollars(c))
               }}
               aria-label={`${tiers[i].years} years for ${fmtDollars(c, decimals)}`}
-              className={cn("absolute z-[1] -translate-x-1/2", raised ? "top-[30px]" : "-top-6")}
+              className={cn("hit absolute z-[1] -translate-x-1/2", raised ? "top-[30px]" : "-top-6")}
               style={{ left: `calc(${THUMB / 2}px + (100% - ${THUMB}px) * ${v})` }}
             >
               <span className="relative block">
@@ -243,7 +243,7 @@ export function DurationPanel({ years, setYears, durKind, setDurKind, untilDate,
       <div className="flex items-center gap-[clamp(12px,4vw,28px)]">
         {/* a calendar page with the number of years on it */}
         <div className="w-[clamp(104px,30vw,150px)] shrink-0 overflow-hidden rounded-[24px] bg-white text-center shadow-[var(--shadow-lg)] animate-floaty">
-          <div className="relative bg-red py-[7%] text-[clamp(12px,3.4vw,15px)] font-semibold text-white">
+          <div className="relative bg-alert py-[7%] text-[clamp(12px,3.4vw,15px)] font-semibold text-white">
             <span className="absolute top-[-6px] left-[26%] h-4 w-2 rounded-full bg-soft" />
             <span className="absolute top-[-6px] right-[26%] h-4 w-2 rounded-full bg-soft" />
             {unit === "year" ? "YEAR" : "YEARS"}
@@ -276,7 +276,7 @@ export function DurationPanel({ years, setYears, durKind, setDurKind, untilDate,
         </div>
       </div>
 
-      <div className="my-4 flex items-center gap-3 text-[14px] font-semibold text-faint">
+      <div className="my-4 flex items-center gap-3 text-[14px] font-semibold text-soft">
         <span className="h-0.5 flex-1 rounded-full bg-sand" />
         or pick the new expiry date
         <span className="h-0.5 flex-1 rounded-full bg-sand" />
@@ -294,7 +294,7 @@ export function DurationPanel({ years, setYears, durKind, setDurKind, untilDate,
             setUntilDate(e.target.value)
           }}
           onFocus={() => setDurKind("date")}
-          className={cn("tabular min-w-0 flex-1 bg-transparent text-[18px] font-medium outline-none", durKind !== "date" && "text-faint")}
+          className={cn("tabular min-w-0 flex-1 bg-transparent text-[18px] font-medium outline-none", durKind !== "date" && "text-soft")}
         />
       </label>
       {dateError ? <div className="mt-2 px-1 text-[14px] font-medium text-err">{dateError}</div> : null}
@@ -327,7 +327,7 @@ export function Treasures({ items, active, onPick, busy }: { items: { years: num
             {t.off ? <span className={cn("absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.5 text-[12px] font-bold whitespace-nowrap tabular", on ? "bg-primary text-white" : "bg-white text-primary-d shadow-[var(--shadow)]")}>−{t.off}%</span> : null}
             <Art e={tierArt(t.years)} size="clamp(34px, 10vw, 48px)" className={cn("mt-1", on && "animate-[hop_0.5s_ease-in-out_1]")} />
             <span className="text-[clamp(14px,4vw,17px)] font-semibold leading-tight">{t.years} {t.years === 1 ? "year" : "years"}</span>
-            {t.sub ? <span className="tabular text-[13px] font-medium text-soft">{t.sub}</span> : null}
+            {t.sub ? <span className="tabular text-[13px] font-semibold text-ink">{t.sub}</span> : null}
           </button>
         )
       })}

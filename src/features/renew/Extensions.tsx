@@ -109,7 +109,7 @@ export function Extensions({ name, fresh }: { name: string; fresh: FreshExtensio
       )}
       {rows.length > SHOWN ? (
         <div className="mt-3 text-center text-[15px] font-semibold">
-          <Link className="text-primary" to={`/${name}/history`}>See all in History</Link>
+          <Link className="hit text-primary" to={`/${name}/history`}>See all in History</Link>
         </div>
       ) : null}
     </Shelf>

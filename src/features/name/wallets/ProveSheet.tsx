@@ -337,7 +337,7 @@ function SignSteps({ chains, phase, className }: { chains: number[]; phase: Reco
                 <Art e={PHASE[p].art} size={20} className={p === "done" || p === "failed" ? "animate-popin" : undefined} />
               </span>
             </span>
-            <span className={cn("text-[13px] font-semibold leading-tight", lit ? "text-ink" : "text-faint")}>{chainLook(id).title}</span>
+            <span className={cn("text-[13px] font-semibold leading-tight", lit ? "text-ink" : "text-soft")}>{chainLook(id).title}</span>
             <span className={cn("text-[12px] leading-tight", p === "failed" ? "font-semibold text-err" : p === "done" ? "font-semibold text-ok" : "text-soft")}>{PHASE[p].label}</span>
           </li>
         )

@@ -23,13 +23,17 @@
 :root {
   /* ---- palette (Bazoo) ---- */
   --ink: #2a2550;
-  --soft: #736e93;
-  --faint: #a9a5c2;
+  /* secondary text: 4.5:1 or more on white (5.8), cream (5.4) and sand (4.7) */
+  --soft: #666283;
+  /* icons, placeholders and disabled only (3:1 on white, cream and sand), never text to read */
+  --faint: #837da7;
   --paper: #fff6e8;
   --cloud: #ffffff;
   --primary: #5b5bd6;
   --primary-d: #4343b4;
   --red: #ff6b6b;
+  /* red with white text on it (badges, danger): 4.7:1; --red stays for decoration */
+  --alert: #d43838;
   --orange: #ff9f43;
   --sun: #ffd23f;
   --grass: #62cf5c;
@@ -49,11 +53,11 @@
   --sand: #efe6d6;
 
   /* ---- status: text on its own tint ---- */
-  --ok: #2b8a3e;
+  --ok: #267a37;
   --ok-bg: #dcf8dc;
-  --wait: #a56a00;
+  --wait: #956000;
   --wait-bg: #fff0c2;
-  --err: #d93a3a;
+  --err: #c62626;
   --err-bg: #ffe1e1;
 
   /* ---- shape ---- */
@@ -105,6 +109,7 @@
   --color-primary-d: var(--primary-d);
   --color-primary-foreground: var(--cloud);
   --color-red: var(--red);
+  --color-alert: var(--alert);
   --color-orange: var(--orange);
   --color-sun: var(--sun);
   --color-grass: var(--grass);
@@ -209,7 +214,7 @@
   .t-h3 { font-size: 17px; font-weight: 600; line-height: 1.2; }
   .t-body { font-size: 15px; line-height: 1.45; color: var(--soft); }
   .t-small { font-size: 13px; line-height: 1.35; color: var(--soft); }
-  .t-tiny { font-size: 12px; line-height: 1.3; color: var(--faint); font-weight: 500; }
+  .t-tiny { font-size: 12px; line-height: 1.3; color: var(--soft); font-weight: 500; }
   .mono { font-family: var(--font-code); font-size: 0.88em; letter-spacing: -0.01em; }
   .tabular { font-variant-numeric: tabular-nums; }
   .t-hello, .t-title, .t-h2, .t-h3, .t-body, .t-small { overflow-wrap: anywhere; }
@@ -237,7 +242,7 @@
   .btn.sun { --face: var(--sun); --ledge: #e0ad12; --txt: var(--ink); --glow: rgba(255, 210, 63, 0.3); }
   .btn.pink { --face: #ffc2dc; --ledge: #ec87b2; --txt: var(--ink); --glow: rgba(255, 126, 182, 0.2); }
   .btn.white { --face: #fff; --ledge: #dedbea; --txt: var(--primary); --glow: rgba(42, 37, 80, 0.08); }
-  .btn.danger { --face: var(--red); --ledge: #d94848; --txt: #fff; --glow: rgba(255, 107, 107, 0.3); }
+  .btn.danger { --face: var(--alert); --ledge: #a82828; --txt: #fff; --glow: rgba(212, 56, 56, 0.3); }
   .btn.soft-danger { --face: #ffc2c2; --ledge: #e58c8c; --txt: var(--ink); --glow: rgba(229, 140, 140, 0.18); }
 
   .round {
@@ -247,8 +252,14 @@
     transition: transform 0.08s;
   }
   .round:active { transform: scale(0.92); }
-  .round.sm { width: 42px; height: 42px; font-size: 19px; }
+  .round.sm { width: 44px; height: 44px; font-size: 19px; }
   .round.lg { width: 64px; height: 64px; font-size: 30px; }
+
+  /* ---------- tap areas: small controls reach at least 44 x 44 without looking bigger ---------- */
+  .hit, a.chip, button.chip, .chip.press, .shelf-action a, .shelf-action button { position: relative; }
+  .hit::before, .btn.sm::before, a.chip::before, button.chip::before, .chip.press::before, .shelf-action a::before, .shelf-action button::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+  }
 
   .pill {
     display: inline-flex; align-items: center; gap: 0.4em; white-space: nowrap;
@@ -313,7 +324,7 @@
     position: absolute; top: 7cqw; right: 7cqw; min-width: 22cqw; height: 22cqw; max-height: 30px; padding: 0 0.4em;
     border-radius: 999px; background: #fff; display: grid; place-items: center; font-size: clamp(11px, 11cqw, 15px); font-weight: 700;
   }
-  .tile-badge.hot { background: var(--red); color: #fff; animation: popin 0.38s var(--spring) both; }
+  .tile-badge.hot { background: var(--alert); color: #fff; animation: popin 0.38s var(--spring) both; }
   .tile-words { display: contents; }
   /* a tile left alone on the last row lies across it instead (Rail picks columns to avoid this) */
   @media (max-width: 639.98px) {
@@ -351,7 +362,7 @@
   textarea.field { padding: 14px 18px; min-height: 110px; resize: vertical; line-height: 1.4; }
 
   /* ---------- range slider ---------- */
-  .slider { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; cursor: pointer; }
+  .slider { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer; }
   .slider::-webkit-slider-runnable-track { height: 14px; border-radius: 14px; background: linear-gradient(to right, var(--primary) var(--fill, 0%), #e9e4f5 var(--fill, 0%)); }
   .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -10px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 3px 0 #dedbea, 0 6px 14px rgba(42, 37, 80, 0.2); }
   .slider::-moz-range-track { height: 14px; border-radius: 14px; background: #e9e4f5; }
@@ -376,7 +387,7 @@
     background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border-radius: 26px 26px 0 0; box-shadow: 0 -6px 24px rgba(42, 37, 80, 0.09);
   }
-  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; color: var(--faint); font-size: 12px; font-weight: 600; transition: color 0.15s, transform 0.1s; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; color: var(--soft); font-size: 12px; font-weight: 600; transition: color 0.15s, transform 0.1s; }
   .tab-ico { font-size: 28px; }
   .tab[aria-current="page"], .tab.active { color: var(--primary); }
   .tab:active { transform: scale(0.9); }

@@ -30,7 +30,7 @@ function QuestCard({ quests, stars, linkFor, skip, className }: { quests: Quest[
       {todo.length > 0 ? (
         <HScroll wrapWide track className="relative mt-3">
           {todo.map((q) => (
-            <Link key={q.id} to={linkFor(q)} className="press flex shrink-0 items-center gap-2 rounded-full bg-white py-1.5 pr-3 pl-2 text-[15px] font-semibold text-primary-d">
+            <Link key={q.id} to={linkFor(q)} className="hit press flex shrink-0 items-center gap-2 rounded-full bg-white py-1.5 pr-3 pl-2 text-[15px] font-semibold text-primary-d">
               <Art e={q.art} size={24} />
               {q.title}
               <ChevronRight className="size-4" strokeWidth={3} />

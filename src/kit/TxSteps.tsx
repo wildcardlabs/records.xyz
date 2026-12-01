@@ -35,7 +35,7 @@ function TxSteps({ phase, hash, explorer, error, approveLabel, className }: { ph
               <span className={cn("grid size-14 place-items-center rounded-full transition-all duration-300", on ? "bg-white shadow-[var(--shadow)]" : "bg-sand", now && "animate-pulse-soft")}>
                 <Art e={s.art} size={30} className={cn("transition-[filter] duration-300", !on && "grayscale opacity-40")} />
               </span>
-              <span className={cn("text-[13px] font-semibold leading-tight", on ? "text-ink" : "text-faint")}>
+              <span className={cn("text-[13px] font-semibold leading-tight", on ? "text-ink" : "text-soft")}>
                 {i === 0 && phase === "approve" ? approveLabel ?? "Approve in your wallet" : s.label}
               </span>
             </li>

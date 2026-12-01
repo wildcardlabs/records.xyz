@@ -197,8 +197,8 @@ export default function ContractNamesApp() {
               ) : null}
               <Facts
                 items={[
-                  { label: "Ethereum", value: current.isLoading ? "…" : homeNow ? <span className={cn(alreadyNamed && "text-ok")}>{homeNow}</span> : <span className="font-medium text-faint">No name</span> },
-                  { label: "Other chains", value: current.isLoading ? "…" : defaultNow ? defaultNow : <span className="font-medium text-faint">No name</span> },
+                  { label: "Ethereum", value: current.isLoading ? "…" : homeNow ? <span className={cn(alreadyNamed && "text-ok")}>{homeNow}</span> : <span className="font-medium text-soft">No name</span> },
+                  { label: "Other chains", value: current.isLoading ? "…" : defaultNow ? defaultNow : <span className="font-medium text-soft">No name</span> },
                 ]}
               />
             </div>

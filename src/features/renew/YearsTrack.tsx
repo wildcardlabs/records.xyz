@@ -43,7 +43,7 @@ export function YearsTrack({ seconds, from, tiers, onPick, className }: { second
                   style={{ height: `${fill * 100}%`, transitionDelay: `${k * 45}ms` }}
                 />
               </span>
-              <span className={cn("relative z-[1] mt-[14%] text-[clamp(15px,4.6vw,22px)] font-semibold tabular transition-colors", fill >= 0.5 ? "text-ink" : "text-faint")}>{last ? `+${extra}` : i}</span>
+              <span className={cn("relative z-[1] mt-[14%] text-[clamp(15px,4.6vw,22px)] font-semibold tabular transition-colors", fill >= 0.5 ? "text-ink" : "text-soft")}>{last ? `+${extra}` : i}</span>
               {tier ? (
                 <span className={cn("absolute -top-3.5 -right-2 z-[2] grid place-items-center transition-[filter,opacity] duration-300", reached ? "animate-popin" : "grayscale opacity-45")} key={reached ? "on" : "off"}>
                   <Art e={tierArt(tier.years)} size="clamp(22px, 6.4vw, 30px)" className={cn(reached && "drop-shadow-[0_3px_3px_rgba(42,37,80,.25)]")} />

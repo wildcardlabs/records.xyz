@@ -65,7 +65,7 @@ export default function Home() {
               <Round label={alerts ? `Notifications: ${alerts}` : "Notifications"} size="sm" onClick={() => { sfx.pop(); setBell(true) }}>
                 <Art e="🔔" size={24} />
                 {alerts ? (
-                  <span className="absolute -top-1 -right-1 grid h-5 min-w-5 animate-popin place-items-center rounded-full bg-red px-1 text-[12px] font-bold text-white">{alerts}</span>
+                  <span className="absolute -top-1 -right-1 grid h-5 min-w-5 animate-popin place-items-center rounded-full bg-alert px-1 text-[12px] font-bold text-white">{alerts}</span>
                 ) : null}
               </Round>
             ) : null}

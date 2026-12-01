@@ -51,7 +51,7 @@ function Shelf({ title, art, action, children, className }: { title: React.React
       <h2 className="shelf-title">
         {art ? <Art e={art} size="1.3em" /> : null}
         <span className="min-w-0 flex-1">{title}</span>
-        {action ? <span className="text-[15px] font-semibold">{action}</span> : null}
+        {action ? <span className="shelf-action text-[15px] font-semibold">{action}</span> : null}
       </h2>
       {children}
     </section>
