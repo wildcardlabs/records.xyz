@@ -15,16 +15,20 @@ export function avatarGradient(seed: string) {
 
 /**
  * A round avatar. `src` is the name's avatar url when known; when it's missing or fails to load the
- * avatar becomes a gradient with the first letter of `name` (or nothing for a bare address).
+ * avatar is a generated one for the name (DiceBear), or a gradient with its first letter if that fails too
+ * (nothing for a bare address).
  * Pass `name` for ENS names so the metadata service is tried when `src` is unknown.
  */
 function Avatar({ src, name, seed, size = 48, className, ring }: { src?: string | null; name?: string | null; seed?: string; size?: number; className?: string; ring?: boolean }) {
   // the name's own avatar url first; if it fails (or none was given) the ENS metadata service, which
-  // resolves avatar records (NFTs, ipfs, offchain names) itself
-  const meta = name && !/^0x/i.test(name) ? `https://metadata.ens.domains/mainnet/avatar/${name}` : null
+  // resolves avatar records (NFTs, ipfs, offchain names) itself; a name with no avatar at all gets a
+  // generated one (DiceBear "waves", seeded with the name, so it's always the same for that name)
+  const ens = name && !/^0x/i.test(name) ? name : null
+  const meta = ens ? `https://metadata.ens.domains/mainnet/avatar/${ens}` : null
+  const dice = ens ? `https://api.dicebear.com/11.x/waves/svg?seed=${encodeURIComponent(ens)}` : null
   const [broken, setBroken] = useState<string[]>([])
-  const candidates = [src === undefined ? null : src, src === null ? null : meta].filter((u): u is string => !!u && !broken.includes(u))
-  const url = src === undefined ? (meta && !broken.includes(meta) ? meta : null) : candidates[0] ?? null
+  const candidates = (src === undefined ? [meta, dice] : src === null ? [dice] : [src, meta, dice]).filter((u): u is string => !!u && !broken.includes(u))
+  const url = candidates[0] ?? null
   const key = seed ?? name ?? "?"
   const showImg = !!url
   const letter = name && !/^0x/i.test(name) ? [...name][0]?.toUpperCase() : ""
