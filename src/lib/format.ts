@@ -13,9 +13,9 @@ export function daysUntil(unixSeconds: bigint | number, now = Date.now()): numbe
 }
 
 /**
- * An expiry past the year 3000 means the name never runs out: some names are registered until the
- * largest date the contract can hold (etax.eth: 2^64 seconds less 90 days). Dates and day counts
- * for those are nonsense, so they read as "Never expires".
+ * An expiry past the year 3000 isn't a real one. On the old (v1) registrar, ENSv2 holds names that
+ * aren't registered until the largest date the contract can store, less the grace period
+ * (etax.eth: 2^64 seconds less 90 days), so nobody can register them there.
  */
 export const NEVER_EXPIRES_AFTER = 32_503_680_000n
 export const isForever = (unixSeconds: bigint | number | null | undefined) => unixSeconds !== null && unixSeconds !== undefined && BigInt(unixSeconds) >= NEVER_EXPIRES_AFTER

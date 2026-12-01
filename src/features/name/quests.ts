@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { award, type StickerId } from "@/game"
-import { daysUntil, isForever } from "@/lib/format"
+import { daysUntil } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { COIN_TYPE_DEFAULT } from "@/lib/records"
 import type { NameModel } from "./model"
@@ -19,9 +19,7 @@ export const questHeadline = (title: string) => title.split(" ").map((w, i) => (
 export function useQuests(m: NameModel): { quests: Quest[]; stars: number; ready: boolean } {
   const p = m.profile.data
   const ready = !!p && !m.record.isLoading
-  const expiry = m.renewInfo.data?.expiry
-  const forever = isForever(expiry)
-  const days = expiry ? (forever ? Infinity : daysUntil(expiry)) : null
+  const days = m.renewInfo.data?.expiry ? daysUntil(m.renewInfo.data.expiry) : null
   const isPrimary = (p?.addresses ?? []).some((a) => a.evm && (a.coinType === 60 || a.coinType === COIN_TYPE_DEFAULT) && m.primaryFor(a.coinType, a.address) !== null)
   const quests: Quest[] = [
     { id: "picture", art: "🖼️", title: "Add a picture", doneTitle: "Has a picture", missingTitle: "No picture", done: !!p?.avatar, to: `/${m.name}/profile` },
@@ -29,7 +27,7 @@ export function useQuests(m: NameModel): { quests: Quest[]; stars: number; ready
     { id: "linked", art: "🔗", title: "Add a link", doneTitle: "Has links", missingTitle: "No links", done: !!p && (p.socials.length > 0 || !!p.url), to: `/${m.name}/profile` },
     { id: "handshake", art: "🤝", title: "Prove a wallet", doneTitle: "Has a proven wallet", missingTitle: "No proven wallet", done: m.verified.length > 0, to: `/${m.name}/wallets` },
     { id: "primary", art: "⭐", title: "Set as primary", doneTitle: "Is a primary name", missingTitle: "Not a primary name", done: isPrimary, to: `/primary?name=${encodeURIComponent(m.name)}` },
-    ...(isEthSecondLevel(m.name) ? [{ id: "extender" as const, art: "🗓️", title: "Extend for a year", doneTitle: forever ? "Never expires" : "Safe for a year", missingTitle: "Under a year left", done: days !== null && days >= 365, to: `/renew/${m.name}` }] : []),
+    ...(isEthSecondLevel(m.name) ? [{ id: "extender" as const, art: "🗓️", title: "Extend for a year", doneTitle: "Safe for a year", missingTitle: "Under a year left", done: days !== null && days >= 365, to: `/renew/${m.name}` }] : []),
   ]
   const stars = quests.filter((q) => q.done).length
 

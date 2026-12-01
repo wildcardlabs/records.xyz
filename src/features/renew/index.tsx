@@ -424,13 +424,6 @@ function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name
       </div>
     )
   }
-  if (d.status === "forever")
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip tone="ok"><Art e="♾️" size={16} /> Never expires</Chip>
-        {v2}
-      </div>
-    )
   if (d.status === "grace")
     return (
       <div className="flex flex-wrap items-center gap-2">
@@ -451,8 +444,6 @@ function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name
 function Sleeping({ name, status }: { name: string | null; status?: string }) {
   const why: { title: string; body?: string } = !name
     ? { title: "Then set a budget or pick the years" }
-    : status === "forever"
-      ? { title: "No need to extend it", body: "It's registered for good. It never expires." }
     : status === "expired"
       ? { title: "Too late to extend", body: "Once it's released, anyone can register it." }
       : status === "unregistered"

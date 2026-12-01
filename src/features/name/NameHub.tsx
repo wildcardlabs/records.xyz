@@ -1,6 +1,6 @@
 import { useConnection } from "wagmi"
 import { Art, Avatar, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton, HScroll } from "@/kit"
-import { daysUntil, fmtDate, isForever, isSoon, shortName } from "@/lib/format"
+import { daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
 import { useName } from "./model"
@@ -19,8 +19,8 @@ export default function NameHub() {
   const p = m.profile.data
   const loading = m.record.isLoading || m.profile.isLoading
   const renew = m.renewInfo.data
-  const forever = isForever(renew?.expiry)
-  const days = renew?.expiry && !forever ? daysUntil(renew.expiry) : null
+  // only a registered name has days left (an unregistered one can carry a placeholder expiry)
+  const days = renew?.expiry && renew.status === "registered" ? daysUntil(renew.expiry) : null
   const eth2ld = isEthSecondLevel(m.name)
   const counts = { records: m.pending.records.length, accounts: m.pending.accounts.length, access: m.pending.access.length, links: m.pending.links.length }
   const staged = counts.records + counts.accounts + counts.access + counts.links
@@ -48,8 +48,11 @@ export default function NameHub() {
           ? { tone: "mint" as const, art: "🤝", title: "Prove Your Wallet", sub: `Sign to verify it belongs to ${m.name}`, to: `/${m.name}/wallets` }
           : null
 
-  // nobody owns it: no owner, no resolver and (for .eth) not registered. Nothing to show but how to get it.
-  const available = !m.record.isLoading && m.owner.data !== undefined && !m.owner.data.owner && !!m.data?.noResolver && (!eth2ld || m.renewInfo.data?.status === "unregistered")
+  // nobody owns it: a .eth name that isn't registered (the old registry may still list a holder,
+  // such as ENSv2's placeholder), or another name with no owner and no resolver. Nothing to show but how to get it.
+  const available = eth2ld
+    ? m.renewInfo.data?.status === "unregistered"
+    : !m.record.isLoading && m.owner.data !== undefined && !m.owner.data.owner && !!m.data?.noResolver
   if (available) {
     return (
       <Screen>
@@ -102,8 +105,6 @@ export default function NameHub() {
               {m.isV2 ? <Chip tone="info">ENSv2</Chip> : null}
               {m.expired ? (
                 <Chip tone="err"><Art e="⌛" size={16} /> Expired</Chip>
-              ) : forever ? (
-                <Chip tone="ok"><Art e="♾️" size={16} /> Never expires</Chip>
               ) : days !== null ? (
                 <Chip tone={isSoon(days) ? "wait" : "ok"}><Art e="🗓️" size={16} /> {days < 1 ? "Expires today" : `${days.toLocaleString()} days left`}</Chip>
               ) : null}

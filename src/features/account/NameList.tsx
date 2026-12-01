@@ -149,7 +149,7 @@ function NoIndex({ className }: { className?: string }) {
 /** How long a name has left, in words and colour. */
 function lifeOf(n: MyName): { art: string; text: string; tone: "ok" | "wait" | "err" | "plain" } | null {
   if (n.expiresAt === null) return null
-  if (isForever(n.expiresAt)) return { art: "♾️", text: "Never expires", tone: "plain" }
+  if (isForever(n.expiresAt)) return null
   const days = daysUntil(n.expiresAt)
   if (days < 0) {
     const canRenew = n.renewBy !== null && daysUntil(n.renewBy) >= 0

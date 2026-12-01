@@ -121,7 +121,10 @@ function useNameModel(name: string) {
   const expired = renewInfo.data && (renewInfo.data.status === "grace" || renewInfo.data.status === "expired") ? renewInfo.data : null
   const whoCanEdit = `Only the owner${data?.capabilities?.roles ? " or a wallet with a key" : owner.data?.manager ? " or manager" : ""} can edit.`
   const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: ownerAddr ? `Owned by ${shortAddr(ownerAddr)}` : "Owned by another wallet", body: whoCanEdit, owner: ownerAddr }
-  const editBlock: EditBlock | null = expired
+  const unregistered = renewInfo.data?.status === "unregistered"
+  const editBlock: EditBlock | null = unregistered
+    ? { kind: "gone", art: "🌱", tone: "info", title: `${name} isn't registered`, body: "Anyone can register it in the ENS App." }
+    : expired
     ? expired.status === "grace"
       ? { kind: "expired", art: "⌛", tone: "err", title: `Expired · extend by ${fmtDate(expired.graceEnds!).replace(/ /g, "\u00a0")}`, body: `It expired on ${fmtDate(expired.expiry!).replace(/ /g, "\u00a0")}.` }
       : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: "It's too late to extend it." }

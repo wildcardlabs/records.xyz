@@ -69,7 +69,7 @@ export function YourNames({ open, onOpenChange, current, onPick }: { open: boole
                   <Avatar name={n.name} size={44} />
                   <span className="t-h3 min-w-0 flex-1 truncate">{n.name}</span>
                   <Chip tone={days < 0 ? "err" : isSoon(days) ? "wait" : "white"} className="tabular">
-                    {isForever(n.expiresAt) ? "Forever" : days < 0 ? "Expired" : `${days.toLocaleString()} days`}
+                    {isForever(n.expiresAt) ? "Not registered" : days < 0 ? "Expired" : `${days.toLocaleString()} days`}
                   </Chip>
                 </button>
               </li>
