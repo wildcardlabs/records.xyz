@@ -321,7 +321,7 @@ function Progress({ name, flow, setup, onRegister, onRecommit, onRetrySetup, onA
   if (flow.kind === "done") {
     return (
       <section ref={card} className="card relative mt-5 overflow-hidden px-5 pt-7 pb-6 text-center animate-popin">
-        <div aria-hidden className="pointer-events-none absolute inset-[-60%] animate-[spin_18s_linear_infinite] bg-[repeating-conic-gradient(var(--ok-bg)_0_15deg,var(--cloud)_15deg_30deg)] opacity-80" />
+        <div aria-hidden className="pointer-events-none absolute inset-[-60%] animate-[spin_18s_linear_2] bg-[repeating-conic-gradient(var(--ok-bg)_0_15deg,var(--cloud)_15deg_30deg)] opacity-80" />
         <div className="relative">
           <Mascot size={120} mood="happy" className="mx-auto" />
           <div className="mt-3 text-body font-semibold text-purple">It's yours!</div>

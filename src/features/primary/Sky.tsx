@@ -60,7 +60,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
               if (!on) return null
               return (
                 <line key={targetKey(t)} x1="50" y1="0" x2={x} y2="30" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeWidth={4} strokeDasharray="2 9" style={{ stroke: "var(--sun)" }}>
-                  {motion ? <animate attributeName="stroke-dashoffset" from="0" to="-22" dur="1.1s" repeatCount="indefinite" /> : null}
+                  {motion ? <animate attributeName="stroke-dashoffset" from="0" to="-22" dur="1.1s" repeatCount="5" /> : null}
                 </line>
               )
             })}
@@ -91,7 +91,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
             <div className="relative mt-3 flex justify-center gap-0.5" aria-hidden>
               {/* a score: one star per place that shows your name, filled from the left */}
               {rows.map((r, i) => (
-                <Art key={targetKey(r.target)} e="⭐" size={22} className={cn("transition-[filter,opacity] duration-500", i >= shown && "opacity-25 grayscale")} />
+                <Art key={targetKey(r.target)} e="⭐" size={20} className={cn("transition-[filter,opacity] duration-500", i >= shown && "opacity-25 grayscale")} />
               ))}
             </div>
           ) : null}

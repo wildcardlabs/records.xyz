@@ -41,7 +41,7 @@ function Sun({ lit, star, warn, size = 84, className }: { lit?: boolean; star?: 
       {lit ? (
         <span
           aria-hidden
-          className="absolute inset-[-34%] animate-[spin_16s_linear_infinite] rounded-full opacity-80"
+          className="absolute inset-[-34%] animate-[spin_16s_linear_2] rounded-full opacity-80"
           style={{
             background: "repeating-conic-gradient(color-mix(in srgb, var(--sun) 55%, transparent) 0 10deg, transparent 10deg 24deg)",
             mask: "radial-gradient(circle, #000 30%, transparent 70%)",

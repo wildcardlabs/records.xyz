@@ -1,13 +1,12 @@
 import * as React from "react"
-import { Art } from "./Art"
 import { Rows, Row } from "./Rows"
 import { Shelf } from "./Screen"
 
 export type FaqItem = { art: string; q: string; a: React.ReactNode }
 
 /**
- * "Good to Know": short questions, each with its own picture, that open in place to a short
- * answer. Every mini app's help list is this one shelf.
+ * "Good to Know": short questions that open in place to a short answer. Every mini app's help list
+ * is this one shelf. (Items still carry an `art`; the list reads better as plain questions.)
  */
 function Faq({ items, className }: { items: FaqItem[]; className?: string }) {
   if (!items.length) return null
@@ -15,7 +14,7 @@ function Faq({ items, className }: { items: FaqItem[]; className?: string }) {
     <Shelf title="Good to Know" art="💡" className={className}>
       <Rows>
         {items.map((it) => (
-          <Row key={it.q} lead={<Art e={it.art} size={30} />} title={<span className="text-body">{it.q}</span>} more={<div className="t-body !text-ink/80">{it.a}</div>} />
+          <Row key={it.q} title={<span className="text-body">{it.q}</span>} more={<div className="t-body !text-ink/80">{it.a}</div>} />
         ))}
       </Rows>
     </Shelf>

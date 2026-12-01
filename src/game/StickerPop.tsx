@@ -30,7 +30,7 @@ function StickerPop() {
       {/* cheering, peeking over the card's corner */}
       <Mascot size={80} mood="happy" className="pointer-events-none absolute -top-14 -left-3 z-10 drop-shadow-[0_6px_8px_rgba(42,37,80,.25)]" />
       <div ref={card} className="relative w-[min(380px,92vw)] overflow-hidden rounded-card bg-white px-6 pt-8 pb-6 text-center shadow-[0_12px_0_var(--sun)]">
-        <div className="pointer-events-none absolute inset-[-60%] animate-[spin_14s_linear_infinite] bg-[repeating-conic-gradient(#fff3bf_0_15deg,#fff_15deg_30deg)]" />
+        <div className="pointer-events-none absolute inset-[-60%] animate-[spin_14s_linear_2] bg-[repeating-conic-gradient(#fff3bf_0_15deg,#fff_15deg_30deg)]" />
         <div className="relative">
           <div className="text-body font-semibold text-purple">{one ? "New sticker!" : `${batch.length} new stickers!`}</div>
           {one ? (

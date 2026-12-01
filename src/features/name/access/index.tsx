@@ -243,7 +243,7 @@ function KeyRing({ count }: { count: number }) {
       {spread.map((deg, i) => (
         <span
           key={i}
-          className="acc-swing absolute top-[50px] left-1/2 -ml-[30px] flex h-[96px] w-[60px] origin-top justify-center animate-[acc-swing_3.2s_ease-in-out_infinite]"
+          className="acc-swing absolute top-[50px] left-1/2 -ml-[30px] flex h-[96px] w-[60px] origin-top justify-center animate-[acc-swing_3.2s_ease-in-out_3]"
           style={{ "--rot": `${deg}deg`, transform: `rotate(${deg}deg)`, animationDelay: `${i * -0.7}s` } as React.CSSProperties}
         >
           <Art e="🔑" size={60} className="-mt-1 -rotate-45 drop-shadow-[0_3px_2px_rgba(42,37,80,.18)]" />

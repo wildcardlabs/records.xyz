@@ -78,7 +78,7 @@ export function Piggy({ fill, happy, sleepy, className }: { fill: number; happy?
         <g clipPath={`url(#${id}-belly)`}>
           <g style={{ transform: `translateY(${top}px)`, transition: "transform .6s var(--spring)" }}>
             <path d="M0 6 Q 13 0 26 6 T 52 6 T 78 6 T 104 6 T 130 6 T 156 6 T 182 6 T 208 6 T 234 6 T 260 6 V 140 H 0 Z" style={{ fill: `url(#${id}-gold)` }}>
-              {f > 0 && f < 1 && !reduced() ? <animateTransform attributeName="transform" type="translate" from="-26 0" to="0 0" dur="1.6s" repeatCount="indefinite" /> : null}
+              {f > 0 && f < 1 && !reduced() ? <animateTransform attributeName="transform" type="translate" from="-26 0" to="0 0" dur="1.6s" repeatCount="3" /> : null}
             </path>
             {COINS.map(([x, y], i) => (
               <g key={i} opacity={y > 40 ? 0.55 : 1}>
@@ -117,7 +117,7 @@ export function Piggy({ fill, happy, sleepy, className }: { fill: number; happy?
         ) : (
           <g>
             <ellipse cx="148" cy="84" rx="6" ry="7" style={{ fill: "var(--ink)" }}>
-              {!reduced() ? <animate attributeName="ry" values="7;7;0.8;7" keyTimes="0;0.94;0.97;1" dur="4.5s" repeatCount="indefinite" /> : null}
+              {!reduced() ? <animate attributeName="ry" values="7;7;0.8;7" keyTimes="0;0.94;0.97;1" dur="4.5s" repeatCount="3" /> : null}
             </ellipse>
             <circle cx="150" cy="81" r="2" style={{ fill: "var(--cloud)" }} />
           </g>

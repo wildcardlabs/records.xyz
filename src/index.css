@@ -183,9 +183,9 @@
   --radius-3xl: 36px;
 
   --animate-popin: popin 0.38s var(--spring) both;
-  --animate-floaty: floaty 3s ease-in-out infinite;
+  --animate-floaty: floaty 3s ease-in-out 3;
   --animate-wobble: wobble 0.5s;
-  --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 1.6s ease-in-out 5;
   --animate-rise: rise 0.42s var(--ease) both;
 }
 
@@ -317,7 +317,7 @@
   .hero-go {
     flex: none; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%;
     background: #fff; color: var(--primary); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14); font-size: 28px;
-    animation: nudge 1.8s ease-in-out infinite;
+    animation: nudge 1.8s ease-in-out 3;
   }
 
   /* ---------- shelves of tiles ---------- */
@@ -459,20 +459,20 @@
 }
 
 /* ---------- the mascot ---------- */
-.mascot .m-body { transform-origin: 100px 200px; animation: m-breathe 2.8s ease-in-out infinite; }
-.mascot .m-eyes { transform-origin: 100px 110px; animation: m-blink 4.6s infinite; }
+.mascot .m-body { transform-origin: 100px 200px; animation: m-breathe 2.8s ease-in-out 4; }
+.mascot .m-eyes { transform-origin: 100px 110px; animation: m-blink 4.6s 3; }
 .mascot .m-arm-r { transform-origin: 152px 128px; }
 .mascot .m-arm-l { transform-origin: 48px 128px; }
-.mascot.m-wave .m-arm-r { animation: m-wave 1.4s ease-in-out infinite; }
-.mascot.m-happy .m-body { animation: m-hop 0.5s ease-in-out infinite; }
-.mascot.m-happy .m-arm-l { animation: m-flap-l 0.25s ease-in-out infinite alternate; }
-.mascot.m-happy .m-arm-r { animation: m-flap-r 0.25s ease-in-out infinite alternate; }
-.mascot.m-happy .m-shadow { animation: m-shadow 0.5s ease-in-out infinite; transform-origin: 100px 207px; }
+.mascot.m-wave .m-arm-r { animation: m-wave 1.4s ease-in-out 3; }
+.mascot.m-happy .m-body { animation: m-hop 0.5s ease-in-out 6; }
+.mascot.m-happy .m-arm-l { animation: m-flap-l 0.25s ease-in-out 12 alternate; }
+.mascot.m-happy .m-arm-r { animation: m-flap-r 0.25s ease-in-out 12 alternate; }
+.mascot.m-happy .m-shadow { animation: m-shadow 0.5s ease-in-out 6; transform-origin: 100px 207px; }
 .mascot.m-sleep .m-body { animation-duration: 4s; }
 .mascot.m-sleep .m-eyes, .mascot.m-happy .m-eyes { animation: none; }
-.mascot.m-sleep .m-z { animation: m-z 2.4s ease-in-out infinite; }
-.mascot.m-think .m-pupils { animation: m-look 3s ease-in-out infinite; }
-.mascot.m-point .m-arm-r { animation: m-poke 1.2s ease-in-out infinite; }
+.mascot.m-sleep .m-z { animation: m-z 2.4s ease-in-out 3; }
+.mascot.m-think .m-pupils { animation: m-look 3s ease-in-out 3; }
+.mascot.m-point .m-arm-r { animation: m-poke 1.2s ease-in-out 4; }
 .mascot.m-sad .m-body { animation-duration: 4.2s; }
 .mascot.m-still * { animation: none !important; }
 @keyframes m-breathe { 50% { transform: scale(1.025, 0.975); } }

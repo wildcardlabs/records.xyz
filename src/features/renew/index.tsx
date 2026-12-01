@@ -524,7 +524,7 @@ function Receipt({ done, onAgain }: { done: Done; onAgain: () => void }) {
   const until = done.from ? done.from + done.seconds : null
   return (
     <section ref={card} className="card relative mt-5 overflow-hidden px-5 pt-7 pb-6 text-center animate-popin">
-      <div aria-hidden className="pointer-events-none absolute inset-[-60%] animate-[spin_18s_linear_infinite] bg-[repeating-conic-gradient(var(--wait-bg)_0_15deg,var(--cloud)_15deg_30deg)] opacity-80" />
+      <div aria-hidden className="pointer-events-none absolute inset-[-60%] animate-[spin_18s_linear_2] bg-[repeating-conic-gradient(var(--wait-bg)_0_15deg,var(--cloud)_15deg_30deg)] opacity-80" />
       <div className="relative">
         <Piggy fill={1} happy className="mx-auto w-[min(50vw,200px)]" />
         <div className="mt-3 text-body font-semibold text-purple">Yay! Extended!</div>
