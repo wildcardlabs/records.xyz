@@ -62,7 +62,7 @@ export default function NameHub() {
             mood="wave"
             title={`Nobody owns ${m.name} yet`}
             body={eth2ld ? "Anyone can register it." : "Its parent name hasn't created it."}
-            action={eth2ld ? <Btn href={`https://app.ens.domains/${m.name}/register`}>Register in the ENS App</Btn> : <Btn tone="white" to={`/${m.name.split(".").slice(1).join(".")}`}>Open {m.name.split(".").slice(1).join(".")}</Btn>}
+            action={eth2ld ? <Btn to={`/register/${m.name}`}><Art e="✨" size={22} /> Register it</Btn> : <Btn tone="white" to={`/${m.name.split(".").slice(1).join(".")}`}>Open {m.name.split(".").slice(1).join(".")}</Btn>}
           />
         </div>
       </Screen>

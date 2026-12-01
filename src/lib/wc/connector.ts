@@ -88,6 +88,8 @@ export function walletConnectLite() {
           switchTo(Number((params as [{ chainId: string }])[0].chainId))
           return null
         }
+        if (method === "wallet_getCapabilities") return wc.capabilities(chainId)
+        if (method === "wallet_getCallsStatus") return wc.quietRequest(chainId, method, params)
         if (wc.WALLET_METHODS.includes(method)) return wc.walletRequest(chainId, method, params)
         if (method.startsWith("wallet_")) throw Object.assign(new Error(`${method} isn't available over WalletConnect.`), { code: 4200 })
         return wc.readRequest(chainId, method, params)
@@ -132,6 +134,8 @@ export function walletConnectLite() {
           // the pairing screen was closed first
           if (!s) throw new UserRejectedRequestError(new Error("Pairing closed"))
           setPairing(null)
+          // while the wallet is still in front: can it batch? (asked once, kept for later)
+          void wc.learnCapabilities().catch(() => {})
         }
         adopt(s, params.chainId)
         const accounts = params.withCapabilities ? [{ address: s.address, capabilities: {} }] : [s.address]

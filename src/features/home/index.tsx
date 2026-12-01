@@ -10,6 +10,7 @@ import { SOON_DAYS, daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import type { MyName } from "@/lib/ens/names"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { bySoonest } from "@/features/account/sort"
+import { type Pending, usePendingRegistrations } from "@/features/register/store"
 
 const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; body: string[] }[] = [
   { art: "⭐", title: "Primary Name", tint: "butter", body: ["Apps show your primary name instead of 0x…", "Each wallet sets its own. The name must point to that wallet."] },
@@ -30,6 +31,9 @@ export default function Home() {
   const [bell, setBell] = useState(false)
   // names that can still be extended here and run out soon (already in soonest-first order)
   const soon = useMemo(() => names.filter((n) => n.expiresAt !== null && isEthSecondLevel(n.name) && isSoon(daysUntil(n.expiresAt)) && !(n.renewBy !== null && daysUntil(n.renewBy) < 0)), [names])
+  // registrations started on this device and not finished
+  const registering = usePendingRegistrations(isConnected ? address : undefined)
+  const alerts = soon.length + registering.length
   // the big card: your name if you have one, else picking one (when you own names), else looking one up
   const heroIs: "name" | "primary" | "lookup" = primary.data ? "name" : isConnected && !primary.isLoading && names.length > 0 ? "primary" : "lookup"
   const book = useStickers()
@@ -63,10 +67,10 @@ export default function Home() {
           <div className="flex shrink-0 items-center gap-2">
             {/* names running out live behind the bell, with a count */}
             {isConnected ? (
-              <Round label={soon.length ? `Notifications: ${soon.length}` : "Notifications"} size="sm" onClick={() => { sfx.pop(); setBell(true) }}>
+              <Round label={alerts ? `Notifications: ${alerts}` : "Notifications"} size="sm" onClick={() => { sfx.pop(); setBell(true) }}>
                 <Art e="🔔" size={24} />
-                {soon.length ? (
-                  <span className="absolute -top-1 -right-1 grid h-5 min-w-5 animate-popin place-items-center rounded-full bg-red px-1 text-[12px] font-bold text-white">{soon.length}</span>
+                {alerts ? (
+                  <span className="absolute -top-1 -right-1 grid h-5 min-w-5 animate-popin place-items-center rounded-full bg-red px-1 text-[12px] font-bold text-white">{alerts}</span>
                 ) : null}
               </Round>
             ) : null}
@@ -123,7 +127,7 @@ export default function Home() {
       </div>
 
       <Sheet open={bell} onOpenChange={setBell} title="Notifications" art="🔔">
-        <Notifications names={soon} />
+        <Notifications names={soon} registering={registering} />
       </Sheet>
 
       <Sheet open={lesson !== null} onOpenChange={(o) => !o && setLesson(null)} title={lesson !== null && lesson >= 0 ? LESSONS[lesson].title : "Learn"} art={lesson !== null && lesson >= 0 ? LESSONS[lesson].art : "💡"}>
@@ -152,8 +156,8 @@ export default function Home() {
 }
 
 /** What the bell holds: names that have expired (and can still be extended), then names running out soon. */
-function Notifications({ names }: { names: MyName[] }) {
-  if (!names.length) {
+function Notifications({ names, registering }: { names: MyName[]; registering: Pending[] }) {
+  if (!names.length && !registering.length) {
     return (
       <div className="flex flex-col items-center pt-2 pb-6 text-center">
         <Mascot size={110} mood="happy" />
@@ -177,10 +181,29 @@ function Notifications({ names }: { names: MyName[] }) {
     ) : null
   return (
     <div className="grid gap-5 pb-4">
+      {registering.length ? (
+        <div>
+          <p className="mb-2 flex items-center gap-2 px-1 text-[15px] font-semibold"><Art e="✨" size={20} /> Finish registering</p>
+          <Rows className="!shadow-none !bg-paper">
+            {registering.map((p) => (
+              <Row key={p.name} lead={<Avatar name={p.name} size={44} />} title={<NameText name={shortName(p.name, 24)} />} sub={reservedLine(p)} end={<Btn size="sm" tone="green" to={`/register/${p.name}`}>Finish</Btn>} />
+            ))}
+          </Rows>
+        </div>
+      ) : null}
       {group("Expired", "⌛", expired)}
       {group("Expiring soon", "⏰", expiring)}
     </div>
   )
+}
+
+/** a reservation lasts a day from its commit (the registrar's MAX_COMMITMENT_AGE) */
+function reservedLine(p: Pending) {
+  if (!p.committedAt) return "Started on this device. Pick it up where you left off."
+  const left = Number(p.committedAt) + 86_400 - Date.now() / 1000
+  if (left <= 0) return "The reservation ran out. Reserve it again; nothing was paid."
+  const h = Math.floor(left / 3600)
+  return h >= 1 ? `Reserved. Register it in the next ${h} ${h === 1 ? "hour" : "hours"}.` : "Reserved. Register it within the hour."
 }
 
 /** How long a name has left, the same words as its row in Your Names. */

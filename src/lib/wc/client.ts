@@ -1,6 +1,6 @@
 import type UniversalProvider from "@walletconnect/universal-provider"
 import { toast } from "sonner"
-import { type Address, getAddress } from "viem"
+import { type Address, getAddress, numberToHex } from "viem"
 import { publicClient, rpcUrls } from "@/lib/ens/clients"
 import { WC_CHAINS, WC_PROJECT_ID } from "./config"
 
@@ -16,9 +16,12 @@ import { WC_CHAINS, WC_PROJECT_ID } from "./config"
 const caip = (id: number) => `eip155:${id}`
 /**
  * What the wallet itself is asked to do. Reads go to our own nodes; chain switches are answered here.
- * personal_sign is the sign-in message picture uploads ask for.
+ * personal_sign is the sign-in message picture uploads ask for; wallet_sendCalls sends several calls
+ * as one batch (EIP-5792), where the wallet can.
  */
-export const WALLET_METHODS = ["eth_sendTransaction", "eth_signTypedData_v4", "personal_sign"]
+export const WALLET_METHODS = ["eth_sendTransaction", "eth_signTypedData_v4", "personal_sign", "wallet_sendCalls"]
+/** Asked of the wallet without bringing it forward: what it can do, and how a batch went. */
+export const QUIET_METHODS = ["wallet_getCapabilities", "wallet_getCallsStatus"]
 
 type Struct = NonNullable<UniversalProvider["session"]>
 
@@ -250,7 +253,7 @@ export async function pair(onUri: (uri: string) => void): Promise<Session | null
       optionalNamespaces: {
         eip155: {
           chains: WC_CHAINS.map(caip),
-          methods: WALLET_METHODS,
+          methods: [...WALLET_METHODS, ...QUIET_METHODS],
           events: ["accountsChanged", "chainChanged"],
           rpcMap: Object.fromEntries(WC_CHAINS.map((id) => [caip(id), rpcUrls(id)[0]])),
         },
@@ -368,4 +371,106 @@ export async function watchSession(onChange: (s: Session | null) => void) {
   const update = () => onChange(p.session ? describe(p.session) : null)
   p.on("session_update", update)
   p.on("session_event", update)
+}
+
+const approved = (session: Struct, method: string) => !!session.namespaces.eip155?.methods.includes(method)
+
+/** Ask the wallet something that needs no approval, without bringing it forward. */
+export async function quietRequest(chainId: number, method: string, params: unknown): Promise<unknown> {
+  const p = await client()
+  const session = p.session
+  if (!session || !approved(session, method)) throw Object.assign(new Error(`${method} isn't available over WalletConnect.`), { code: 4200 })
+  return p.client.request({ topic: session.topic, chainId: caip(chainId), request: { method, params: params as unknown[] } })
+}
+
+type Caps = Record<string, unknown>
+/** Wallet answers to `wallet_getCapabilities`, by session and chain, while one is on its way. */
+const asked = new Map<string, Promise<Caps | null>>()
+/** Answers that came back, kept across reloads (they're about the wallet, not the person). */
+const CAPS = (topic: string, chainId: number) => `records.xyz:walletconnect-capabilities:${topic}:${chainId}`
+function answered(topic: string, chainId: number): Caps | null {
+  try {
+    return JSON.parse(localStorage.getItem(CAPS(topic, chainId)) ?? "null") as Caps | null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * What the wallet can do on `chainId` for its account (EIP-5792), without bringing it forward and
+ * without waiting, as ens.codes does: a change's first wallet request has to go out right after the
+ * tap, or a phone browser asks before opening the wallet app. So this uses what the wallet listed
+ * with the session, or what it answered earlier. With neither, it is asked now for next time.
+ */
+export async function capabilities(chainId: number): Promise<Record<string, Caps>> {
+  const p = await client()
+  const session = p.session
+  const address = session ? accountOf(session) : null
+  if (!session || !address || !approved(session, "wallet_sendCalls")) return {}
+  const id = numberToHex(chainId)
+  const listed = advertised(session, address, chainId)
+  if (Object.keys(listed).length) return { [id]: listed }
+  if (!approved(session, "wallet_getCapabilities")) return {}
+  const known = answered(session.topic, chainId)
+  if (known) return { [id]: known }
+  void ask(p, session, address, chainId)
+  return {}
+}
+
+function ask(p: UniversalProvider, session: Struct, address: Address, chainId: number): Promise<Caps | null> {
+  const key = `${session.topic}:${chainId}`
+  let answer = asked.get(key)
+  if (!answer) {
+    answer = p.client
+      .request<Record<string, Caps>>({ topic: session.topic, chainId: caip(chainId), request: { method: "wallet_getCapabilities", params: [address, [numberToHex(chainId)]] } })
+      .then((all) => {
+        const caps: Caps = {}
+        for (const [id, c] of Object.entries(all ?? {})) if (Number(id) === 0 || Number(id) === chainId) Object.assign(caps, c)
+        try {
+          localStorage.setItem(CAPS(session.topic, chainId), JSON.stringify(caps))
+        } catch {
+          // storage is unavailable: it is asked again next visit
+        }
+        return caps
+      })
+      .catch(() => {
+        asked.delete(key)
+        return null
+      })
+    asked.set(key, answer)
+  }
+  return answer
+}
+
+/**
+ * Capabilities the wallet listed with the session: in its session properties, or in its properties
+ * for the chain and for the account on it. Values may come as JSON text.
+ */
+function advertised(session: Struct, address: Address, chainId: number): Caps {
+  const KNOWN = ["atomic", "atomicBatch", "paymasterService", "flow-control", "auxiliaryFunds"]
+  const pick = (from: unknown): Caps => {
+    const out: Caps = {}
+    for (const [k, v] of Object.entries((from ?? {}) as Record<string, unknown>)) {
+      if (!KNOWN.includes(k)) continue
+      try {
+        out[k] = typeof v === "string" ? JSON.parse(v) : v
+      } catch {
+        // not JSON: not a capability we can read
+      }
+    }
+    return out
+  }
+  const scoped = (session.scopedProperties as Record<string, Record<string, unknown>> | undefined)?.[caip(chainId)]
+  const account = Object.entries(scoped ?? {}).find(([k]) => k.toLowerCase() === `${caip(chainId)}:${address}`.toLowerCase())?.[1]
+  return { ...pick(session.sessionProperties), ...pick(scoped), ...pick(account) }
+}
+
+/** Right after pairing, while the wallet is still in front, ask what it can do on mainnet for next time. */
+export async function learnCapabilities() {
+  const p = await client()
+  const session = p.session
+  const address = session ? accountOf(session) : null
+  if (!session || !address || !approved(session, "wallet_getCapabilities") || !approved(session, "wallet_sendCalls")) return
+  if (Object.keys(advertised(session, address, 1)).length || answered(session.topic, 1)) return
+  void ask(p, session, address, 1)
 }

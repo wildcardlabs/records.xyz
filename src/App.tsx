@@ -10,6 +10,7 @@ import NotFound from "@/features/NotFound"
 // each mini app loads when first opened, so the first screen arrives fast on a phone
 const AccountApp = lazy(() => import("@/features/account"))
 const RenewApp = lazy(() => import("@/features/renew"))
+const RegisterApp = lazy(() => import("@/features/register"))
 const PrimaryApp = lazy(() => import("@/features/primary"))
 const ContractNamesApp = lazy(() => import("@/features/contract"))
 const StickerBook = lazy(() => import("@/features/stickers"))
@@ -37,6 +38,8 @@ export default function App() {
           <Route path="names" element={L(<AccountApp />)} />
           <Route path="renew" element={L(<RenewApp />)} />
           <Route path="renew/:name" element={L(<RenewApp />)} />
+          <Route path="register" element={L(<RegisterApp />)} />
+          <Route path="register/:name" element={L(<RegisterApp />)} />
           <Route path="primary" element={L(<PrimaryApp />)} />
           <Route path="contract-names" element={L(<ContractNamesApp />)} />
           <Route path="stickers" element={L(<StickerBook />)} />
