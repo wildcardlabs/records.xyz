@@ -54,7 +54,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="go"
-            className="field !bg-paper !pl-14 !pr-12 !text-[20px] !shadow-none"
+            className="field !bg-paper !pl-14 !pr-12 !text-title3 !shadow-none"
           />
           {q ? (
             <button type="button" aria-label="Clear" onClick={() => setQ("")} className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-sand text-soft">
@@ -67,7 +67,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
             Open <span className="clamp-1 max-w-[60vw]">{target.label.startsWith("0x") ? `${target.label.slice(0, 8)}…${target.label.slice(-4)}` : target.label}</span>
           </Btn>
         ) : q ? (
-          <p className="mt-3 px-1 text-[15px] font-medium text-soft">Type a name like alice.eth, or an address.</p>
+          <p className="mt-3 px-1 text-sub font-medium text-soft">Type a name like alice.eth, or an address.</p>
         ) : null}
       </form>
 
@@ -89,7 +89,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
         <Group art="🌟" title="Try One">
           <div className="flex flex-wrap gap-2 p-1">
             {FAMOUS.map((n) => (
-              <button key={n} type="button" onClick={() => go(`/${n}`)} className="pill press !py-2 text-[16px]">
+              <button key={n} type="button" onClick={() => go(`/${n}`)} className="pill press !py-2 text-body">
                 <Avatar name={n} size={26} /> {n}
               </button>
             ))}
@@ -103,7 +103,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
 function Group({ art, title, children }: { art: string; title: string; children: React.ReactNode }) {
   return (
     <section className="mt-4">
-      <h3 className="mb-2 flex items-center gap-2 px-1 text-[16px] font-semibold text-soft">
+      <h3 className="mb-2 flex items-center gap-2 px-1 text-body font-semibold text-soft">
         <Art e={art} size={22} /> {title}
       </h3>
       {Array.isArray(children) ? <Rows className="!shadow-none !bg-paper">{children}</Rows> : children}

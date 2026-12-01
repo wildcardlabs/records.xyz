@@ -180,14 +180,14 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
                     type="button"
                     onClick={() => toggle(id)}
                     aria-pressed={on}
-                    className={cn("press relative flex flex-col items-center gap-1.5 rounded-[24px] px-3 pt-4 pb-3 text-center transition-[background,box-shadow] duration-200", on ? "bg-lilac ring-4 ring-primary" : "bg-paper ring-2 ring-sand")}
+                    className={cn("press relative flex flex-col items-center gap-1.5 rounded-inner px-3 pt-4 pb-3 text-center transition-[background,box-shadow] duration-200", on ? "bg-lilac ring-4 ring-primary" : "bg-paper ring-2 ring-sand")}
                   >
                     <span className={cn("absolute top-2.5 right-2.5 grid size-7 place-items-center rounded-full transition-all", on ? "scale-100 bg-primary text-white" : "scale-90 bg-white text-transparent ring-2 ring-sand")}>
                       <Check className="size-4" strokeWidth={3.4} />
                     </span>
                     <Art e={chainLook(id).art} size={48} className={cn("transition-transform duration-200", on && "scale-110")} />
                     <span className="t-h3">{chainLook(id).title}</span>
-                    {row ? <Chip tone={STATUS[row.status].tone} className="!text-[12px]">{STATUS[row.status].chip}</Chip> : <span className="t-small">Not yet</span>}
+                    {row ? <Chip tone={STATUS[row.status].tone} className="!text-caption">{STATUS[row.status].chip}</Chip> : <span className="t-small">Not yet</span>}
                   </button>
                 )
               })}
@@ -212,9 +212,9 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
                       sfx.pop()
                       setPreset(i)
                     }}
-                    className={cn("press relative flex flex-col items-center gap-1 rounded-[24px] px-3 pt-4 pb-3 text-center transition-[background,box-shadow] duration-200", on ? "bg-mint ring-4 ring-grass" : "bg-paper ring-2 ring-sand")}
+                    className={cn("press relative flex flex-col items-center gap-1 rounded-inner px-3 pt-4 pb-3 text-center transition-[background,box-shadow] duration-200", on ? "bg-mint ring-4 ring-grass" : "bg-paper ring-2 ring-sand")}
                   >
-                    {p.max ? <span className="absolute top-2 right-2 rounded-full bg-sun px-2 text-[12px] font-bold leading-5">Max</span> : null}
+                    {p.max ? <span className="absolute top-2 right-2 rounded-full bg-sun px-2 text-caption font-bold leading-5">Max</span> : null}
                     <Art e={p.art} size={44} className={cn("transition-transform duration-200", on && "scale-110")} />
                     <span className="t-h3">{p.title}</span>
                     <span className="t-small tabular">until {until(i)}</span>
@@ -274,7 +274,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
               <p className="t-h2 mt-2">{shortAddr(address)} signed for {m.name}</p>
               <p className="t-body mt-1">On {listChains(signed.map((d) => d.chainId))}, until {signed[0] ? niceDate(BigInt(signed[0].expiresAt)) : ""}.</p>
             </div>
-            <div className="mt-5 flex items-center gap-3 rounded-[22px] bg-butter p-4">
+            <div className="mt-5 flex items-center gap-3 rounded-inner bg-butter p-4">
               <Art e="🚀" size={34} />
               <div className="min-w-0 flex-1">
                 <div className="t-h3">{m.can.accounts.allowed ? "Last step: publish it" : "Next: the owner publishes it"}</div>
@@ -304,11 +304,11 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
 /** The wallet that will sign, as a friendly face. */
 function WhoSigns({ address }: { address: Address }) {
   return (
-    <div className="flex items-center gap-3 rounded-[22px] bg-paper p-3">
+    <div className="flex items-center gap-3 rounded-inner bg-paper p-3">
       <WalletFace account={address} size={44} />
       <div className="min-w-0 flex-1">
         <div className="t-small">Signing with</div>
-        <Addr value={address} explorer={false} chars={6} className="text-[16px]" />
+        <Addr value={address} explorer={false} chars={6} className="text-body" />
       </div>
     </div>
   )
@@ -325,7 +325,7 @@ const PHASE: Record<Phase, { art: string; label: string }> = {
 /** One bubble per chain lighting up in turn: sign in the wallet → checked → done. */
 function SignSteps({ chains, phase, className }: { chains: number[]; phase: Record<number, Phase>; className?: string }) {
   return (
-    <ol className={cn("flex flex-wrap justify-center gap-x-3 gap-y-3 rounded-[24px] bg-paper p-4", className)}>
+    <ol className={cn("flex flex-wrap justify-center gap-x-3 gap-y-3 rounded-inner bg-paper p-4", className)}>
       {chains.map((id) => {
         const p = phase[id] ?? "wait"
         const lit = p !== "wait"
@@ -337,8 +337,8 @@ function SignSteps({ chains, phase, className }: { chains: number[]; phase: Reco
                 <Art e={PHASE[p].art} size={20} className={p === "done" || p === "failed" ? "animate-popin" : undefined} />
               </span>
             </span>
-            <span className={cn("text-[13px] font-semibold leading-tight", lit ? "text-ink" : "text-soft")}>{chainLook(id).title}</span>
-            <span className={cn("text-[12px] leading-tight", p === "failed" ? "font-semibold text-err" : p === "done" ? "font-semibold text-ok" : "text-soft")}>{PHASE[p].label}</span>
+            <span className={cn("text-footnote font-semibold leading-tight", lit ? "text-ink" : "text-soft")}>{chainLook(id).title}</span>
+            <span className={cn("text-caption leading-tight", p === "failed" ? "font-semibold text-err" : p === "done" ? "font-semibold text-ok" : "text-soft")}>{PHASE[p].label}</span>
           </li>
         )
       })}

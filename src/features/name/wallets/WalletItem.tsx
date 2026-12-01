@@ -37,14 +37,14 @@ function WalletItem({ row: r, me, canRemove, onRemove, onUndo, onResign }: Props
       title={
         <span className="flex min-w-0 items-center gap-2">
           <span className={cn("mono truncate", r.pending === "remove" && "line-through decoration-2")}>{shortAddr(r.account, 4)}</span>
-          {mine ? <Chip tone="info" className="!px-2 !py-0 !text-[12px]">You</Chip> : null}
+          {mine ? <Chip tone="info" className="!px-2 !py-0 !text-caption">You</Chip> : null}
         </span>
       }
       sub={sub}
       end={<Chip tone={s.tone}>{s.chip}</Chip>}
       more={
         <div className="grid gap-3">
-          <div className={cn("flex items-start gap-2.5 rounded-[18px] p-3 text-[15px] leading-snug", s.tone === "ok" ? "bg-ok-bg" : s.tone === "wait" ? "bg-wait-bg" : s.tone === "err" ? "bg-err-bg" : s.tone === "info" ? "bg-lilac" : "bg-sand")}>
+          <div className={cn("flex items-start gap-2.5 rounded-inner p-3 text-sub leading-snug", s.tone === "ok" ? "bg-ok-bg" : s.tone === "wait" ? "bg-wait-bg" : s.tone === "err" ? "bg-err-bg" : s.tone === "info" ? "bg-lilac" : "bg-sand")}>
             <Art e={s.art} size={24} className="mt-px shrink-0" />
             <span className="font-medium">{reason}</span>
           </div>

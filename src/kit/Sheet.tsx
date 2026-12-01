@@ -27,10 +27,10 @@ function Sheet({ open, onOpenChange, title, art, sub, children, tall, className 
         <D.Backdrop className="fixed inset-0 z-[70] bg-ink/40 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <D.Popup
           className={cn(
-            "fixed z-[71] flex flex-col bg-white text-ink outline-none",
-            "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[30px] pb-[max(20px,env(safe-area-inset-bottom))]",
+            "sheet fixed z-[71] flex flex-col bg-white text-ink outline-none",
+            "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-card pb-[max(20px,env(safe-area-inset-bottom))]",
             "transition-transform duration-300 ease-[cubic-bezier(.22,.8,.24,1)] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full",
-            "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[min(560px,calc(100vw-32px))] sm:max-h-[86dvh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[30px] sm:pb-6 sm:shadow-[0_24px_60px_rgba(42,37,80,.25)]",
+            "sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[min(560px,calc(100vw-32px))] sm:max-h-[86dvh] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card sm:pb-6 sm:shadow-[0_24px_60px_rgba(42,37,80,.25)]",
             "sm:data-[ending-style]:translate-y-[-46%] sm:data-[starting-style]:translate-y-[-46%] sm:data-[ending-style]:opacity-0 sm:data-[starting-style]:opacity-0 sm:transition-[transform,opacity]",
             tall && "h-[92dvh] sm:h-[80dvh]",
             className

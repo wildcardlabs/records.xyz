@@ -72,14 +72,14 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
               <ChevronDown className={cn("size-5 text-faint transition-transform", open && "rotate-180")} strokeWidth={2.6} />
             </button>
             {open ? (
-              <ul className="mx-4 mb-2 divide-y divide-line rounded-[18px] bg-paper">
+              <ul className="mx-4 mb-2 divide-y divide-line rounded-inner bg-paper">
                 {rows.map((r) => (
                   <li key={r.key} className="flex items-center gap-3 px-3 py-2.5">
-                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[16px] font-bold text-white", r.status === "removing" ? "bg-alert" : "bg-ok")}>{r.status === "removing" ? "−" : "+"}</span>
+                    <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-body font-bold text-white", r.status === "removing" ? "bg-alert" : "bg-ok")}>{r.status === "removing" ? "−" : "+"}</span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn("block truncate text-[15px] font-semibold", r.tabular && "mono")}>{r.tabular ? r.label : cap(r.label)}</span>
-                      <span className={cn("block truncate text-[13px] text-soft", r.tabular && "tabular")}>{cap(r.detail)}</span>
-                      {r.warn ? <span className="mt-0.5 block text-[13px] font-semibold text-err">{r.warn}</span> : null}
+                      <span className={cn("block truncate text-sub font-semibold", r.tabular && "mono")}>{r.tabular ? r.label : cap(r.label)}</span>
+                      <span className={cn("block truncate text-footnote text-soft", r.tabular && "tabular")}>{cap(r.detail)}</span>
+                      {r.warn ? <span className="mt-0.5 block text-footnote font-semibold text-err">{r.warn}</span> : null}
                     </span>
                     <button type="button" onClick={r.onDiscard} aria-label={`Discard ${r.label}`} className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-soft shadow-[var(--shadow)]">
                       <X className="size-4" strokeWidth={3} />
@@ -92,7 +92,7 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
               <Btn block size="lg" tone="sun" disabled={!!reason} onClick={m.publish[group]}>
                 <Art e="🚀" size={24} /> Publish {count === 1 ? "it" : `all ${count}`}
               </Btn>
-              {reason ? <p className="mt-2.5 text-center text-[14px] font-medium text-soft">{reason}</p> : <p className="mt-2.5 text-center text-[13px] text-soft">One transaction on {m.writeChain.label === "base" ? "Base" : m.writeChain.label === "mainnet" ? "Ethereum" : m.writeChain.label}</p>}
+              {reason ? <p className="mt-2.5 text-center text-sub font-medium text-soft">{reason}</p> : <p className="mt-2.5 text-center text-footnote text-soft">One transaction on {m.writeChain.label === "base" ? "Base" : m.writeChain.label === "mainnet" ? "Ethereum" : m.writeChain.label}</p>}
             </div>
           </>
         ) : (

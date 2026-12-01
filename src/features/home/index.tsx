@@ -53,7 +53,7 @@ export default function Home() {
               {isConnected ? (
                 <span className="t-body block">What do you want to do?</span>
               ) : (
-                <span className="flex items-center gap-1 text-[17px] font-semibold text-primary">
+                <span className="flex items-center gap-1 text-body font-semibold text-primary">
                   <Icon name="wallet" className="text-[20px]" /> Connect wallet
                 </span>
               )}
@@ -65,7 +65,7 @@ export default function Home() {
               <Round label={alerts ? `Notifications: ${alerts}` : "Notifications"} size="sm" onClick={() => { sfx.pop(); setBell(true) }}>
                 <Art e="🔔" size={24} />
                 {alerts ? (
-                  <span className="absolute -top-1 -right-1 grid h-5 min-w-5 animate-popin place-items-center rounded-full bg-alert px-1 text-[12px] font-bold text-white">{alerts}</span>
+                  <span className="absolute -top-1 -right-1 grid h-5 min-w-5 animate-popin place-items-center rounded-full bg-alert px-1 text-caption font-bold text-white">{alerts}</span>
                 ) : null}
               </Round>
             ) : null}
@@ -89,7 +89,7 @@ export default function Home() {
           <Link to="/stickers" onClick={() => sfx.pop()} className="hero sun press !min-h-0 flex-row !justify-start !gap-3 !py-3 sm:!min-h-[128px] sm:!flex-col sm:!justify-center sm:!gap-2 sm:!text-center">
             <Art e="📒" size="clamp(44px, 12vw, 64px)" />
             <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-full sm:flex-none">
-              <b className="text-[18px] font-semibold leading-tight">Sticker Book <span className="font-medium whitespace-nowrap text-soft">{got} of {STICKERS.length}</span></b>
+              <b className="text-body font-semibold leading-tight">Sticker Book <span className="font-medium whitespace-nowrap text-soft">{got} of {STICKERS.length}</span></b>
               <Meter value={got} max={STICKERS.length} />
             </span>
           </Link>
@@ -140,7 +140,7 @@ function Notifications({ names, registering }: { names: MyName[]; registering: P
   const group = (title: string, art: string, list: MyName[]) =>
     list.length ? (
       <div>
-        <p className="mb-2 flex items-center gap-2 px-1 text-[15px] font-semibold"><Art e={art} size={20} /> {title}</p>
+        <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e={art} size={20} /> {title}</p>
         <Rows className="!shadow-none !bg-paper">
           {list.map((n) => (
             <Row key={`${n.chainId}:${n.name}`} lead={<Avatar name={n.name} size={44} />} title={<NameText name={shortName(n.name, 24)} />} sub={lifeLine(n)} end={<Btn size="sm" tone="sun" to={`/renew/${n.name}`}>Extend</Btn>} />
@@ -152,7 +152,7 @@ function Notifications({ names, registering }: { names: MyName[]; registering: P
     <div className="grid gap-5 pb-4">
       {registering.length ? (
         <div>
-          <p className="mb-2 flex items-center gap-2 px-1 text-[15px] font-semibold"><Art e="✨" size={20} /> Finish registering</p>
+          <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e="✨" size={20} /> Finish registering</p>
           <Rows className="!shadow-none !bg-paper">
             {registering.map((p) => (
               <Row key={p.name} lead={<Avatar name={p.name} size={44} />} title={<NameText name={shortName(p.name, 24)} />} sub={reservedLine(p)} end={<Btn size="sm" tone="green" to={`/register/${p.name}`}>Finish</Btn>} />

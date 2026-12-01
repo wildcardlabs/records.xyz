@@ -16,12 +16,12 @@ function LinkCard({ s }: { s: Social }) {
   const [copied, setCopied] = useState(false)
   const inner = (
     <>
-      <span className="grid size-12 shrink-0 place-items-center rounded-full text-[24px]" style={{ background: socialTint(s.key) }}>
+      <span className="grid size-12 shrink-0 place-items-center rounded-full text-title2" style={{ background: socialTint(s.key) }}>
         <SocialMark keyName={s.key} />
       </span>
       <span className="min-w-0 flex-1 text-left">
         <span className="t-small block">{recordTitle(textDef(s.key), 1)}</span>
-        <span className="block truncate text-[16px] font-semibold">{s.value}</span>
+        <span className="block truncate text-body font-semibold">{s.value}</span>
       </span>
       {s.href ? <ChevronRight className="size-5 shrink-0 text-faint" strokeWidth={2.6} /> : copied ? <Check className="size-5 shrink-0 text-ok" strokeWidth={3} /> : <Copy className="size-[18px] shrink-0 text-faint" strokeWidth={2.4} />}
     </>
@@ -80,7 +80,7 @@ function SiteShelf({ p, name }: { p: Profile; name: string }) {
     <Shelf title="Onchain Site" art="🪐">
       <div className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5">
         <div className="flex min-w-0 flex-1 items-center gap-3">
-          <span className="grid size-14 shrink-0 place-items-center rounded-full text-[28px]" style={{ background: contentTint(ch) }}>
+          <span className="grid size-14 shrink-0 place-items-center rounded-full text-title1" style={{ background: contentTint(ch) }}>
             <ContentMark contenthash={ch} />
           </span>
           <div className="min-w-0 flex-1">
@@ -133,7 +133,7 @@ function PayShelf({ p, m }: { p: Profile; m: NameModel }) {
               }
               sub={
                 <>
-                  <Addr value={a.address} explorer={a.explorer ?? (a.evm ? m.explorer : false)} chars={a.evm ? 4 : 6} className="text-[15px] text-ink" />
+                  <Addr value={a.address} explorer={a.explorer ?? (a.evm ? m.explorer : false)} chars={a.evm ? 4 : 6} className="text-sub text-ink" />
                   {a.isDefault && p.fallbackChains.length ? <span className="block">Also used on {p.fallbackChains.map((c) => targetTitle(c)).join(", ")}</span> : null}
                 </>
               }
@@ -177,11 +177,11 @@ function SectionsSkeleton() {
     <div className="mt-7">
       <Skel className="mb-3 h-6 w-36" />
       <div className="grid gap-3 sm:grid-cols-2">
-        <Skel className="h-[72px] !rounded-[28px]" />
-        <Skel className="h-[72px] !rounded-[28px]" />
+        <Skel className="h-[72px] !rounded-card" />
+        <Skel className="h-[72px] !rounded-card" />
       </div>
       <Skel className="mt-7 mb-3 h-6 w-40" />
-      <Skel className={cn("h-[150px] !rounded-[28px]")} />
+      <Skel className={cn("h-[150px] !rounded-card")} />
     </div>
   )
 }

@@ -118,7 +118,7 @@ export default function NameHub() {
         </section>
 
         {m.record.isError ? (
-          <div className="mt-4 rounded-[22px] bg-err-bg p-4 text-[15px] font-medium">
+          <div className="mt-4 rounded-inner bg-err-bg p-4 text-sub font-medium">
             Couldn't reach {chainName(m.recordsChain.label)} to read this name.{" "}
             <button type="button" className="font-semibold text-primary underline" onClick={() => m.record.refetch()}>Try again</button>
           </div>
@@ -143,7 +143,7 @@ export default function NameHub() {
             <HScroll wrapWide track>
               {/* the quest the big card already offers isn't repeated here */}
               {quests.filter((q) => !(hero && "quest" in hero && q.id === nextQuest?.id)).map((q) => (
-                <Link key={q.id} to={q.to} className={cn("hit press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-[15px] font-semibold", q.done ? "bg-ok-bg text-ok" : mine ? "bg-white text-ink" : "bg-white/50 text-soft")}>
+                <Link key={q.id} to={q.to} className={cn("hit press flex shrink-0 items-center gap-2 rounded-full py-2 pr-4 pl-2.5 text-sub font-semibold", q.done ? "bg-ok-bg text-ok" : mine ? "bg-white text-ink" : "bg-white/50 text-soft")}>
                   <Art e={q.done ? "✅" : q.art} size={24} className={cn(!q.done && !mine && "grayscale opacity-50")} />
                   {q.done ? q.doneTitle : mine ? q.title : q.missingTitle}
                 </Link>

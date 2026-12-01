@@ -160,14 +160,14 @@ function WalletList({ uri, android, onOpen }: { uri: string | null; android: boo
     <div className="flex flex-col gap-2">
       <label className="relative block">
         <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-faint" strokeWidth={2.6} />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search wallets" aria-label="Search wallets" className="h-12 w-full rounded-[18px] bg-paper pr-4 pl-11 text-[16px] font-medium outline-none focus:ring-2 focus:ring-primary" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search wallets" aria-label="Search wallets" className="h-12 w-full rounded-inner bg-paper pr-4 pl-11 text-body font-medium outline-none focus:ring-2 focus:ring-primary" />
       </label>
       <div className={android ? "max-h-[32dvh] overflow-y-auto" : "max-h-[42dvh] overflow-y-auto"}>
         {!uri || !shown ? (
           failed ? (
             <p className="t-small px-1 py-3">The wallet list didn't load. Copy the link into your wallet instead.</p>
           ) : (
-            <div className="flex flex-col gap-2 py-1">{[0, 1, 2, 3].map((i) => <Skel key={i} className="h-12 !rounded-[16px]" />)}</div>
+            <div className="flex flex-col gap-2 py-1">{[0, 1, 2, 3].map((i) => <Skel key={i} className="h-12 !rounded-inner" />)}</div>
           )
         ) : shown.length === 0 ? (
           <p className="t-small px-1 py-3">No wallet by that name. Copy the link into your wallet instead.</p>
@@ -181,9 +181,9 @@ function WalletList({ uri, android, onOpen }: { uri: string | null; android: boo
                   rememberWallet(w)
                   onOpen(w)
                 }}
-                className="press flex h-14 items-center gap-3 rounded-[16px] px-2 text-[16px] font-semibold hover:bg-paper"
+                className="press flex h-14 items-center gap-3 rounded-inner px-2 text-body font-semibold hover:bg-paper"
               >
-                {w.image_url?.sm ? <img src={w.image_url.sm} alt="" className="size-9 rounded-[10px]" /> : <Art e="📱" size={32} />}
+                {w.image_url?.sm ? <img src={w.image_url.sm} alt="" className="size-9 rounded-inner" /> : <Art e="📱" size={32} />}
                 <span className="min-w-0 flex-1 truncate">{w.name}</span>
                 {w.id === last?.id && !search.trim() ? <span className="t-small">Last used</span> : null}
               </a>
@@ -222,8 +222,8 @@ function WalletConnectView({ pairing, onRetry }: { pairing: Pairing; onRetry: ()
   if (!phone) {
     return (
       <div className="flex flex-col gap-3 pb-2">
-        <div className="mx-auto size-[232px] rounded-[24px] bg-white p-3.5 shadow-[var(--shadow)]">
-          {uri ? <Qr value={uri} /> : <Skel className="size-full !rounded-[12px]" />}
+        <div className="mx-auto size-[232px] rounded-box bg-white p-3.5 shadow-[var(--shadow)]">
+          {uri ? <Qr value={uri} /> : <Skel className="size-full !rounded-inner" />}
         </div>
         <p className="t-small text-center">Scan with your phone's wallet app.</p>
         <CopyLink uri={uri} />
@@ -240,7 +240,7 @@ function WalletConnectView({ pairing, onRetry }: { pairing: Pairing; onRetry: ()
             <Art e="📱" size={24} /> {opened ? "Open wallet again" : "Open wallet"}
           </a>
         ) : (
-          <Skel className="h-14 !rounded-[22px]" />
+          <Skel className="h-14 !rounded-inner" />
         )}
         {back}
         {/* Android's list only has wallets that take WalletConnect links (Rabby, for one, doesn't) */}

@@ -103,8 +103,8 @@ export default function ProfileApp() {
         <div className="col">
           {block && block.kind === "checking" ? (
             <div className="mt-1 grid gap-4">
-              <Skel className="h-[260px] !rounded-[28px]" />
-              <Skel className="h-[120px] !rounded-[28px]" />
+              <Skel className="h-[260px] !rounded-card" />
+              <Skel className="h-[120px] !rounded-card" />
             </div>
           ) : block ? (
             <>
@@ -161,11 +161,11 @@ export default function ProfileApp() {
             to={editAt(nextProfileQuest ? QUEST_STEP[nextProfileQuest.id]! : "picture")}
           />
         ) : m.checkingEdit && m.isConnected && !loading ? (
-          <Skel className="mt-5 h-[128px] !rounded-[32px]" />
+          <Skel className="mt-5 h-[128px] !rounded-card" />
         ) : null}
 
         {isMyAddress && !loading ? (
-          <Link to={`/primary?name=${encodeURIComponent(m.name)}`} className="press mt-4 flex items-center gap-3 rounded-[24px] bg-butter p-4">
+          <Link to={`/primary?name=${encodeURIComponent(m.name)}`} className="press mt-4 flex items-center gap-3 rounded-box bg-butter p-4">
             <Art e="⭐" size={44} />
             <span className="min-w-0 flex-1">
               <span className="t-h3 block">{primaryOn ? "It's your primary name" : "Set it as your primary name"}</span>

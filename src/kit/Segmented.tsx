@@ -22,14 +22,14 @@ function Segmented<T extends string>({ options, value, onChange, className, scro
             aria-selected={on}
             onClick={() => onChange(o.value)}
             className={cn(
-              "flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap transition-[background,color,box-shadow] duration-200",
+              "flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sub font-semibold whitespace-nowrap transition-[background,color,box-shadow] duration-200",
               scroll ? "shrink-0" : "flex-1",
               on ? "bg-white text-ink shadow-[0_2px_0_rgba(42,37,80,.06),0_6px_14px_rgba(42,37,80,.1)]" : "text-soft"
             )}
           >
             {o.art ? <Art e={o.art} size={20} /> : null}
             {o.label}
-            {o.count ? <span className={cn("rounded-full px-1.5 text-[12px] leading-5", on ? "bg-lilac text-primary-d" : "bg-white/70")}>{o.count}</span> : null}
+            {o.count ? <span className={cn("rounded-full px-1.5 text-caption leading-5", on ? "bg-lilac text-primary-d" : "bg-white/70")}>{o.count}</span> : null}
           </button>
         )
       })}

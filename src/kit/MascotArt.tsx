@@ -12,7 +12,7 @@ function MascotArt({ mood }: { mood: string }) {
         {MOODS.map((m) => (
           <figure key={m} className="m-0 flex flex-col items-center gap-2">
             <Mascot size={220} mood={m} label={m === "idle" ? "hi!" : undefined} />
-            <figcaption className="text-[15px] font-semibold text-soft">{m}</figcaption>
+            <figcaption className="text-sub font-semibold text-soft">{m}</figcaption>
           </figure>
         ))}
       </div>

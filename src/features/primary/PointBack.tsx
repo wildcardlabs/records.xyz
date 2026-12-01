@@ -118,7 +118,7 @@ function Body({ wallet, failing, onClose, here }: { wallet: Address; failing: Pr
           <Btn block size="lg" tone="sun" disabled={!!reason || !can.allowed || phase !== "idle"} onClick={m.publish.records}>
             <Art e="🔁" size={24} /> {here ? "Point it here" : "Point it back"}
           </Btn>
-          {reason ? <p className="text-center text-[14px] font-medium text-soft">{reason}</p> : can.allowed ? <p className="text-center text-[13px] text-soft">One transaction on {m.writeChain.chain.name === "Base" ? "Base" : "Ethereum"}</p> : null}
+          {reason ? <p className="text-center text-sub font-medium text-soft">{reason}</p> : can.allowed ? <p className="text-center text-footnote text-soft">One transaction on {m.writeChain.chain.name === "Base" ? "Base" : "Ethereum"}</p> : null}
         </>
       )}
     </div>

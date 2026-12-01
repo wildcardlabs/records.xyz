@@ -33,7 +33,7 @@ export function Choice({ art, title, sub, on, disabled, onClick, className, chil
         onClick()
       }}
       className={cn(
-        "press relative flex w-full items-center gap-3 rounded-[22px] border-[3px] p-3 text-left transition-[background,border-color] duration-150",
+        "press relative flex w-full items-center gap-3 rounded-inner border-[3px] p-3 text-left transition-[background,border-color] duration-150",
         on ? "border-primary bg-lilac" : "border-transparent bg-paper",
         disabled && "cursor-not-allowed opacity-45",
         className
@@ -41,7 +41,7 @@ export function Choice({ art, title, sub, on, disabled, onClick, className, chil
     >
       {typeof art === "string" ? <Art e={art} size={36} className="shrink-0" /> : art}
       <span className="min-w-0 flex-1">
-        <span className="block text-[16px] font-semibold leading-tight">{title}</span>
+        <span className="block text-body font-semibold leading-tight">{title}</span>
         {sub ? <span className="t-small mt-0.5 block">{sub}</span> : null}
         {children}
       </span>
@@ -62,7 +62,7 @@ export function Pick({ on, onClick, children }: { on: boolean; onClick: () => vo
         sfx.pop()
         onClick()
       }}
-      className={cn("press inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-[15px] font-semibold transition-colors", on ? "bg-primary text-white shadow-[0_3px_0_var(--primary-d)]" : "bg-white text-ink shadow-[var(--shadow)]")}
+      className={cn("press inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sub font-semibold transition-colors", on ? "bg-primary text-white shadow-[0_3px_0_var(--primary-d)]" : "bg-white text-ink shadow-[var(--shadow)]")}
     >
       {children}
     </button>

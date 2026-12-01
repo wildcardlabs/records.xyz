@@ -59,7 +59,7 @@ function Said({ text, address }: { text: string; address?: string }) {
 function NameChip({ name, own, big }: { name: string; own: MomentContext["own"]; big?: boolean }) {
   if (isReverseName(name)) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 py-0.5 pr-2.5 pl-1 text-[14px] font-semibold text-soft">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 py-0.5 pr-2.5 pl-1 text-sub font-semibold text-soft">
         <Art e="⭐" size={18} /> {reverseLabel(name, own)}
       </span>
     )
@@ -68,7 +68,7 @@ function NameChip({ name, own, big }: { name: string; own: MomentContext["own"];
     <Link
       to={`/${name}`}
       onClick={(e) => e.stopPropagation()}
-      className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 font-semibold transition-colors hover:text-primary", big ? "bg-white/80 text-[15px]" : "bg-paper text-[14px]")}
+      className={cn("inline-flex max-w-full items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 font-semibold transition-colors hover:text-primary", big ? "bg-white/80 text-sub" : "bg-paper text-sub")}
     >
       <Avatar name={name} size={22} />
       <span className="truncate">{name}</span>
@@ -88,7 +88,7 @@ function Names({ a, ctx, big }: { a: HistoryAction; ctx: MomentContext; big?: bo
   }
   if (!a.names.length && a.resolver) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-paper py-0.5 pr-2.5 pl-1.5 text-[14px] font-semibold text-soft">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-paper py-0.5 pr-2.5 pl-1.5 text-sub font-semibold text-soft">
         <Art e={a.recordId ? "🧩" : "⚙️"} size={18} /> {a.recordId ? `profile #${a.recordId} on ` : ""}<span className="mono">{shortAddr(a.resolver, 4)}</span>
       </span>
     )
@@ -99,7 +99,7 @@ function Names({ a, ctx, big }: { a: HistoryAction; ctx: MomentContext; big?: bo
 /** The ENS App runs a smart account for each of its users: say whose it is. */
 function HcaChip({ owner }: { owner: string }) {
   return (
-    <Chip tone="info" className="!px-2 !py-0 !text-[12px]" title={`Made by the ENS App for ${shortAddr(owner, 4)}`}>
+    <Chip tone="info" className="!px-2 !py-0 !text-caption" title={`Made by the ENS App for ${shortAddr(owner, 4)}`}>
       ENS App
     </Chip>
   )
@@ -108,7 +108,7 @@ function HcaChip({ owner }: { owner: string }) {
 /** The indexer's events behind an action, for anyone who wants to look under the hood. */
 function EventList({ events, big }: { events: HistoryRow[]; big?: boolean }) {
   return (
-    <ul className={cn("divide-y divide-line rounded-[18px] px-4 py-1", big ? "bg-white/70" : "bg-paper")}>
+    <ul className={cn("divide-y divide-line rounded-inner px-4 py-1", big ? "bg-white/70" : "bg-paper")}>
       {events.map((r) => (
         <EventItem key={r.id} r={r} />
       ))}
@@ -120,7 +120,7 @@ function EventItem({ r }: { r: HistoryRow }) {
   const [full, setFull] = React.useState(false)
   const more = !!r.full && r.full !== r.detail
   return (
-    <li className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2 text-[14px]">
+    <li className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 py-2 text-sub">
       <span className="font-semibold">{r.label}</span>
       {more ? (
         <button type="button" onClick={() => setFull((f) => !f)} className={cn("min-w-0 text-left text-soft underline decoration-dotted underline-offset-2", full && "mono break-all")} title={full ? "show less" : "show all"}>
@@ -129,7 +129,7 @@ function EventItem({ r }: { r: HistoryRow }) {
       ) : r.detail ? (
         <span className="min-w-0 break-words text-soft">{r.detail}</span>
       ) : null}
-      {r.address ? <Addr value={r.address} chars={4} className="text-[13px]" /> : null}
+      {r.address ? <Addr value={r.address} chars={4} className="text-footnote" /> : null}
     </li>
   )
 }
@@ -141,14 +141,14 @@ function Details({ a, ctx, hcaOwner, big }: { a: HistoryAction; ctx: MomentConte
     { label: "Transaction", value: <Addr value={a.tx} kind="tx" explorer={ctx.explorer} chars={8} className="-my-1" /> },
   ]
   if (a.address) items.push({ label: "Wallet", value: <Addr value={a.address} chars={6} explorer={ctx.explorer} className="-my-1" /> })
-  if (hcaOwner) items.push({ label: "ENS App", value: <span className="text-[15px] font-medium text-soft">Made for <span className="mono font-semibold text-ink">{shortAddr(hcaOwner, 4)}</span></span> })
+  if (hcaOwner) items.push({ label: "ENS App", value: <span className="text-sub font-medium text-soft">Made for <span className="mono font-semibold text-ink">{shortAddr(hcaOwner, 4)}</span></span> })
   return (
     <div className="animate-rise space-y-3 px-4 pb-4" onClick={(e) => e.stopPropagation()}>
-      <dl className={cn("grid grid-cols-1 gap-x-4 gap-y-3 rounded-[18px] p-4 sm:grid-cols-2", big ? "bg-white/70" : "bg-paper")}>
+      <dl className={cn("grid grid-cols-1 gap-x-4 gap-y-3 rounded-inner p-4 sm:grid-cols-2", big ? "bg-white/70" : "bg-paper")}>
         {items.map((it, i) => (
           <div key={i} className="min-w-0">
             <dt className="t-small font-medium">{it.label}</dt>
-            <dd className="m-0 mt-0.5 min-w-0 text-[15px] font-semibold break-words">{it.value}</dd>
+            <dd className="m-0 mt-0.5 min-w-0 text-sub font-semibold break-words">{it.value}</dd>
           </div>
         ))}
       </dl>
@@ -196,7 +196,7 @@ function Moment({ a, kind, ctx, open, onToggle, hcaOwner, delay = 0 }: MomentPro
   if (kind.big) {
     return (
       <li className="relative z-10 animate-rise" style={style}>
-        <div className="relative isolate overflow-clip rounded-[30px]" style={{ background: TINTS[kind.tint] }}>
+        <div className="relative isolate overflow-clip rounded-card" style={{ background: TINTS[kind.tint] }}>
           <span aria-hidden className="absolute -top-16 -right-12 -z-10 size-48 rounded-full bg-white/35" />
           <span aria-hidden className="absolute -bottom-20 -left-10 -z-10 size-36 rounded-full bg-white/30" />
           <div role="button" tabIndex={0} aria-expanded={open} onClick={toggle} onKeyDown={onKey} className="flex cursor-pointer items-center gap-4 p-5 text-left">
@@ -204,9 +204,9 @@ function Moment({ a, kind, ctx, open, onToggle, hcaOwner, delay = 0 }: MomentPro
             <div className="min-w-0 flex-1">
               <div className="t-small font-semibold !text-ink/60">{dayLabel(a.at)}</div>
               {hasNames ? <div className="mt-1">{names}</div> : null}
-              <div className="mt-1 text-[clamp(19px,5vw,23px)] leading-tight font-semibold"><Said text={first} address={a.address} /></div>
+              <div className="mt-1 text-title3 leading-tight font-semibold"><Said text={first} address={a.address} /></div>
               {rest.map((p) => (
-                <div key={p} className="mt-1 text-[15px] leading-snug text-ink/75"><Said text={p} address={a.address} /></div>
+                <div key={p} className="mt-1 text-sub leading-snug text-ink/75"><Said text={p} address={a.address} /></div>
               ))}
               {hcaOwner ? <div className="mt-2"><HcaChip owner={hcaOwner} /></div> : null}
             </div>
@@ -232,11 +232,11 @@ function Moment({ a, kind, ctx, open, onToggle, hcaOwner, delay = 0 }: MomentPro
                 <span className="t-small shrink-0 font-semibold">{dayLabel(a.at)}</span>
               </div>
             ) : null}
-            <div className="text-[16px] leading-snug font-semibold break-words"><Said text={first} address={a.address} /></div>
+            <div className="text-body leading-snug font-semibold break-words"><Said text={first} address={a.address} /></div>
             {rest.map((p) => (
-              <div key={p} className="mt-0.5 text-[14px] leading-snug break-words text-soft"><Said text={p} address={a.address} /></div>
+              <div key={p} className="mt-0.5 text-sub leading-snug break-words text-soft"><Said text={p} address={a.address} /></div>
             ))}
-            {value ? <div className="mono mt-1 truncate text-[13px] text-soft" title={value}>{value}</div> : null}
+            {value ? <div className="mono mt-1 truncate text-footnote text-soft" title={value}>{value}</div> : null}
             {hasNames && !ctx.address ? <div className="mt-2">{names}</div> : null}
             {!ctx.address || hcaOwner ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">

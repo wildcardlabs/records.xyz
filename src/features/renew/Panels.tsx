@@ -22,23 +22,23 @@ export function DurationTipCard({ tip, decimals, busy, onPick }: { tip: Duration
         sfx.pop()
         onPick(years)
       }}
-      className="btn sun mt-4 !flex !h-auto w-full !justify-start !gap-3 !whitespace-normal !rounded-[22px] !py-3 !pr-4 !pl-3 text-left animate-popin"
+      className="btn sun mt-4 !flex !h-auto w-full !justify-start !gap-3 !whitespace-normal !rounded-box !py-3 !pr-4 !pl-3 text-left animate-popin"
     >
       <Art e={tierArt(years)} size={40} className="shrink-0 animate-[wobble_1s_ease-in-out_1]" />
       <span className="min-w-0 flex-1">
         {tip.kind === "longer-cheaper" ? (
           <>
-            <span className="block text-[17px] leading-tight font-semibold">{years} years costs less!</span>
-            <span className="mt-0.5 block text-[14px] font-medium leading-tight text-ink/70">
+            <span className="block text-body leading-tight font-semibold">{years} years costs less!</span>
+            <span className="mt-0.5 block text-sub font-medium leading-tight text-ink/70">
               {fmtDollars(tip.tierPrice, decimals)} for {years} years, instead of ${fmtPrice(tip.price, decimals)}
             </span>
           </>
         ) : (
           <>
-            <span className="block text-[17px] leading-tight font-semibold">
+            <span className="block text-body leading-tight font-semibold">
               Add {fmtDollars(tip.offer.extraAmount, decimals)} for {years} years
             </span>
-            <span className="mt-0.5 block text-[14px] font-medium leading-tight text-ink/70">
+            <span className="mt-0.5 block text-sub font-medium leading-tight text-ink/70">
               {fmtGain(tip.offer.extraDuration)} · {tip.offer.off}% off
             </span>
           </>
@@ -85,13 +85,13 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
         <div className="flex w-[clamp(132px,40vw,220px)] shrink-0 flex-col items-center">
           <Piggy fill={pig} happy={full} className="w-full" />
           {best > 0n ? (
-            <span className={cn("-mt-1 rounded-full px-2.5 py-0.5 text-[13px] font-semibold whitespace-nowrap tabular", full ? "bg-ok-bg text-ok" : "bg-sand text-soft")}>
+            <span className={cn("-mt-1 rounded-full px-2.5 py-0.5 text-footnote font-semibold whitespace-nowrap tabular", full ? "bg-ok-bg text-ok" : "bg-sand text-soft")}>
               {full ? `Best rate: ${tiers[tiers.length - 1]?.off}% off` : `Best rate at ${fmtDollars(best, decimals)}`}
             </span>
           ) : null}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-semibold text-soft">Your budget</div>
+          <div className="text-sub font-semibold text-soft">Your budget</div>
           {editing ? (
             <div className="mt-0.5 flex items-baseline">
               <span className="text-[clamp(34px,10vw,52px)] font-semibold leading-none text-faint">$</span>
@@ -125,7 +125,7 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
               </span>
             </button>
           )}
-          <div className="mt-2 text-[15px] leading-snug text-soft">
+          <div className="mt-2 text-sub leading-snug text-soft">
             {seconds > 0n ? (
               <>
                 buys <b className="font-semibold text-ink">{fmtDuration(seconds)}</b>
@@ -162,7 +162,7 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
             >
               <span className="relative block">
                 <Art e={tierArt(tiers[i].years)} size={24} className={cn("block transition-[filter,opacity,transform] duration-300", on ? "scale-110" : "grayscale opacity-40")} />
-                <span className={cn("absolute -right-2 -bottom-1 grid h-4 min-w-4 place-items-center rounded-full px-0.5 text-[10px] leading-none font-bold tabular shadow-[var(--shadow)]", on ? "bg-white text-ink" : "bg-sand text-soft")}>{tiers[i].years}y</span>
+                <span className={cn("absolute -right-2 -bottom-1 grid h-4 min-w-4 place-items-center rounded-full px-0.5 text-caption leading-none font-bold tabular shadow-[var(--shadow)]", on ? "bg-white text-ink" : "bg-sand text-soft")}>{tiers[i].years}y</span>
               </span>
             </button>
           )
@@ -194,14 +194,14 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
             sfx.pop()
             setUsd(dollars(offer.cost))
           }}
-          className="btn sun mt-4 !flex !h-auto w-full !justify-start !gap-3 !whitespace-normal !rounded-[22px] !py-3 !pr-4 !pl-3 text-left animate-popin"
+          className="btn sun mt-4 !flex !h-auto w-full !justify-start !gap-3 !whitespace-normal !rounded-box !py-3 !pr-4 !pl-3 text-left animate-popin"
         >
           <Art e={tierArt(offer.years)} size={40} className="shrink-0 animate-[wobble_1s_ease-in-out_1]" />
           <span className="min-w-0 flex-1">
-            <span className="block text-[17px] leading-tight font-semibold">
+            <span className="block text-body leading-tight font-semibold">
               Add {fmtDollars(offer.cost - (budget ?? 0n), decimals)} for {offer.years} years
             </span>
-            <span className="mt-0.5 block text-[14px] font-medium leading-tight text-ink/70">
+            <span className="mt-0.5 block text-sub font-medium leading-tight text-ink/70">
               {fmtGain(offer.extraDuration)} · {offer.off}% off
             </span>
           </span>
@@ -242,8 +242,8 @@ export function DurationPanel({ years, setYears, durKind, setDurKind, untilDate,
     <section className="card px-5 pt-5 pb-6">
       <div className="flex items-center gap-[clamp(12px,4vw,28px)]">
         {/* a calendar page with the number of years on it */}
-        <div className="w-[clamp(104px,30vw,150px)] shrink-0 overflow-hidden rounded-[24px] bg-white text-center shadow-[var(--shadow-lg)] animate-floaty">
-          <div className="relative bg-alert py-[7%] text-[clamp(12px,3.4vw,15px)] font-semibold text-white">
+        <div className="w-[clamp(104px,30vw,150px)] shrink-0 overflow-hidden rounded-box bg-white text-center shadow-[var(--shadow-lg)] animate-floaty">
+          <div className="relative bg-alert py-[7%] text-footnote sm:text-sub font-semibold text-white">
             <span className="absolute top-[-6px] left-[26%] h-4 w-2 rounded-full bg-soft" />
             <span className="absolute top-[-6px] right-[26%] h-4 w-2 rounded-full bg-soft" />
             {unit === "year" ? "YEAR" : "YEARS"}
@@ -251,10 +251,10 @@ export function DurationPanel({ years, setYears, durKind, setDurKind, untilDate,
           <div key={shown} className="tabular py-[6%] text-[clamp(40px,12vw,64px)] leading-none font-semibold animate-popin">{shown || "?"}</div>
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-semibold text-soft">How long?</div>
+          <div className="text-sub font-semibold text-soft">How long?</div>
           <div className="mt-2 flex items-center gap-2">
             <Round label="One year less" size="sm" onClick={() => step(-1)} disabled={busy || !(y > 1)} className="disabled:opacity-40">
-              <span className="text-[26px] leading-none font-semibold">−</span>
+              <span className="text-title2 leading-none font-semibold">−</span>
             </Round>
             <input
               inputMode="decimal"
@@ -267,21 +267,21 @@ export function DurationPanel({ years, setYears, durKind, setDurKind, untilDate,
               }}
               onFocus={() => setDurKind("years")}
               aria-invalid={durKind === "years" && seconds === 0n}
-              className={cn("field tabular !min-h-[48px] w-0 min-w-0 flex-1 !px-2 text-center !text-[22px] !font-semibold", durKind === "date" && "text-soft")}
+              className={cn("field tabular !min-h-[48px] w-0 min-w-0 flex-1 !px-2 text-center !text-title3 !font-semibold", durKind === "date" && "text-soft")}
             />
             <Round label="One year more" size="sm" onClick={() => step(1)} disabled={busy || y >= 100}>
-              <span className="text-[26px] leading-none font-semibold">+</span>
+              <span className="text-title2 leading-none font-semibold">+</span>
             </Round>
           </div>
         </div>
       </div>
 
-      <div className="my-4 flex items-center gap-3 text-[14px] font-semibold text-soft">
+      <div className="my-4 flex items-center gap-3 text-sub font-semibold text-soft">
         <span className="h-0.5 flex-1 rounded-full bg-sand" />
         or pick the new expiry date
         <span className="h-0.5 flex-1 rounded-full bg-sand" />
       </div>
-      <label className={cn("flex min-h-[56px] items-center gap-3 rounded-[20px] border-[3px] bg-white px-4 shadow-[var(--shadow)]", dateError ? "border-err/60" : durKind === "date" ? "border-primary/55" : "border-transparent")}>
+      <label className={cn("flex min-h-[56px] items-center gap-3 rounded-inner border-[3px] bg-white px-4 shadow-[var(--shadow)]", dateError ? "border-err/60" : durKind === "date" ? "border-primary/55" : "border-transparent")}>
         <Art e="🗓️" size={28} />
         <input
           type="date"
@@ -294,10 +294,10 @@ export function DurationPanel({ years, setYears, durKind, setDurKind, untilDate,
             setUntilDate(e.target.value)
           }}
           onFocus={() => setDurKind("date")}
-          className={cn("tabular min-w-0 flex-1 bg-transparent text-[18px] font-medium outline-none", durKind !== "date" && "text-soft")}
+          className={cn("tabular min-w-0 flex-1 bg-transparent text-body font-medium outline-none", durKind !== "date" && "text-soft")}
         />
       </label>
-      {dateError ? <div className="mt-2 px-1 text-[14px] font-medium text-err">{dateError}</div> : null}
+      {dateError ? <div className="mt-2 px-1 text-sub font-medium text-err">{dateError}</div> : null}
     </section>
   )
 }
@@ -320,14 +320,14 @@ export function Treasures({ items, active, onPick, busy }: { items: { years: num
               onPick(t.years)
             }}
             className={cn(
-              "press relative flex min-w-0 flex-col items-center gap-1 rounded-[22px] px-1 pt-3 pb-3 text-center transition-[background,box-shadow] duration-200",
+              "press relative flex min-w-0 flex-col items-center gap-1 rounded-box px-1 pt-3 pb-3 text-center transition-[background,box-shadow] duration-200",
               on ? "bg-white shadow-[0_0_0_3px_var(--primary),var(--shadow)]" : t.years >= 6 ? "bg-lilac" : t.years >= 3 ? "bg-butter" : t.years >= 2 ? "bg-peach" : "bg-sand"
             )}
           >
-            {t.off ? <span className={cn("absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.5 text-[12px] font-bold whitespace-nowrap tabular", on ? "bg-primary text-white" : "bg-white text-primary-d shadow-[var(--shadow)]")}>−{t.off}%</span> : null}
+            {t.off ? <span className={cn("absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full px-2 py-0.5 text-caption font-bold whitespace-nowrap tabular", on ? "bg-primary text-white" : "bg-white text-primary-d shadow-[var(--shadow)]")}>−{t.off}%</span> : null}
             <Art e={tierArt(t.years)} size="clamp(34px, 10vw, 48px)" className={cn("mt-1", on && "animate-[hop_0.5s_ease-in-out_1]")} />
-            <span className="text-[clamp(14px,4vw,17px)] font-semibold leading-tight">{t.years} {t.years === 1 ? "year" : "years"}</span>
-            {t.sub ? <span className="tabular text-[13px] font-semibold text-ink">{t.sub}</span> : null}
+            <span className="text-sub sm:text-body font-semibold leading-tight">{t.years} {t.years === 1 ? "year" : "years"}</span>
+            {t.sub ? <span className="tabular text-footnote font-semibold text-ink">{t.sub}</span> : null}
           </button>
         )
       })}

@@ -186,7 +186,7 @@ function Scoreboard() {
                 <WalletFace account={r.account} status={r.status} size={60} />
               </span>
             ))}
-            {extra > 0 ? <span className="-ml-3 grid size-[60px] place-items-center rounded-full bg-white text-[18px] font-bold text-primary ring-[3px] ring-white">+{extra}</span> : null}
+            {extra > 0 ? <span className="-ml-3 grid size-[60px] place-items-center rounded-full bg-white text-body font-bold text-primary ring-[3px] ring-white">+{extra}</span> : null}
           </div>
         )}
       </div>
@@ -202,7 +202,7 @@ function Scoreboard() {
             {live.length > 0 ? (
               <>
                 <div className="mt-4 text-left">
-                  <div className="mb-1.5 flex items-baseline justify-between px-1 text-[13px] font-semibold">
+                  <div className="mb-1.5 flex items-baseline justify-between px-1 text-footnote font-semibold">
                     <span>{proven} of {live.length} valid</span>
                     {live.length > proven ? <span className="text-soft">{live.length - proven} must sign again</span> : <span className="text-ok">All valid</span>}
                   </div>
@@ -225,10 +225,10 @@ function Scoreboard() {
 
 function Stat({ n, label, hint, tint }: { n: React.ReactNode; label: string; hint?: string; tint: string }) {
   return (
-    <div className={cn("flex flex-col items-center rounded-[20px] px-2 pt-3.5 pb-3", tint)}>
-      <span className="text-[26px] leading-none font-semibold tabular">{typeof n === "number" ? n.toLocaleString() : n}</span>
-      <span className="mt-1 text-[12px] leading-tight font-medium text-ink/70">{label}</span>
-      {hint ? <span className="mt-0.5 text-[11px] leading-tight text-ink/50 tabular">{hint}</span> : null}
+    <div className={cn("flex flex-col items-center rounded-inner px-2 pt-3.5 pb-3", tint)}>
+      <span className="text-title2 leading-none font-semibold tabular">{typeof n === "number" ? n.toLocaleString() : n}</span>
+      <span className="mt-1 text-caption leading-tight font-medium text-ink/70">{label}</span>
+      {hint ? <span className="mt-0.5 text-caption leading-tight text-ink/50 tabular">{hint}</span> : null}
     </div>
   )
 }
@@ -250,7 +250,7 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
   if (proven.length > 0 || staged.length > 0) {
     const list = proven.length > 0 ? proven : staged
     return (
-      <div className="mt-5 flex items-center gap-3 rounded-[24px] bg-ok-bg p-4">
+      <div className="mt-5 flex items-center gap-3 rounded-box bg-ok-bg p-4">
         <Art e={proven.length > 0 ? "🏅" : "✍️"} size={44} className="shrink-0 animate-floaty" />
         <div className="min-w-0 flex-1">
           <div className="t-h3">{proven.length > 0 ? "Your wallet is proven" : "Your wallet signed"}</div>

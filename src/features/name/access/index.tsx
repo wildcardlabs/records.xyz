@@ -210,7 +210,7 @@ export default function WhoCanEdit() {
       <Sheet open={!!taking} onOpenChange={(o) => !o && setTaking(null)} title="Take the Key Back?" art="🔑">
         {taking ? (
           <div className="grid gap-4 pb-4">
-            <div className="flex items-center gap-3 rounded-[22px] bg-paper p-3">
+            <div className="flex items-center gap-3 rounded-inner bg-paper p-3">
               <Bubble art={taking.hcaOwner ? "📱" : "🔑"} tint="rose" size={52} />
               <div className="min-w-0 flex-1">
                 <div className="t-h3">{taking.hcaOwner ? "ENS App" : <HolderName address={taking.holder.address} />}</div>
@@ -318,10 +318,10 @@ function HolderCard({ h, tint, you, hcaOwner, you2, canAdmin, revoking, onTake, 
           const going = revoking(k)
           const adminOnly = k.admin.filter((p) => !k.powers.includes(p))
           return (
-            <div key={k.resource} className={cn("rounded-[20px] p-3", going ? "bg-err-bg" : "bg-[color-mix(in_srgb,var(--paper)_70%,#fff)]")}>
+            <div key={k.resource} className={cn("rounded-inner p-3", going ? "bg-err-bg" : "bg-[color-mix(in_srgb,var(--paper)_70%,#fff)]")}>
               <div className="mb-2 flex items-center gap-2">
                 <Art e={going ? "🔓" : k.scope.root ? "🗃️" : "🏷️"} size={20} />
-                <span className={cn("flex-1 text-[15px] font-semibold", going && "text-err")}>{going ? "Taken back when you publish" : k.scope.label}</span>
+                <span className={cn("flex-1 text-sub font-semibold", going && "text-err")}>{going ? "Taken back when you publish" : k.scope.label}</span>
                 {going ? <Btn size="sm" tone="white" onClick={() => onUndo(k)}>Undo</Btn> : null}
               </div>
               <div className={cn(going && "opacity-50")}>

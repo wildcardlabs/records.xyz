@@ -32,7 +32,7 @@ function HScroll({ className, wrapWide, track, children, ...props }: { wrapWide?
       {children}
     </div>
   )
-  return track ? <div className={cn("overflow-hidden rounded-[26px] bg-sand p-1.5", className)}>{row}</div> : row
+  return track ? <div className={cn("overflow-hidden rounded-full bg-sand p-1.5", className)}>{row}</div> : row
 }
 
 export { HScroll }

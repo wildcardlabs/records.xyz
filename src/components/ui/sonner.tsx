@@ -11,8 +11,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       style={{ fontFamily: "var(--font-round)" } as React.CSSProperties}
       toastOptions={{
         classNames: {
-          toast: "!rounded-[22px] !border-0 !bg-white !px-4 !py-3 !text-[15px] !font-semibold !text-ink !shadow-[0_4px_0_rgba(42,37,80,.06),0_14px_34px_rgba(42,37,80,.16)]",
-          description: "!text-[13px] !font-medium !text-soft",
+          toast: "!rounded-box !border-0 !bg-white !px-4 !py-3 !text-sub !font-semibold !text-ink !shadow-[0_4px_0_rgba(42,37,80,.06),0_14px_34px_rgba(42,37,80,.16)]",
+          description: "!text-footnote !font-medium !text-soft",
           error: "!bg-err-bg",
           success: "!bg-ok-bg",
         },

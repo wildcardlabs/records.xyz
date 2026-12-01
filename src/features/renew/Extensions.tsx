@@ -93,13 +93,13 @@ export function Extensions({ name, fresh }: { name: string; fresh: FreshExtensio
                     {r.pending ? <Chip tone="ok" className="!py-0">Just now</Chip> : null}
                   </span>
                   {r.until ? (
-                    <span className="mt-0.5 block text-[15px] text-soft">
+                    <span className="mt-0.5 block text-sub text-soft">
                       until <b className="font-semibold text-ink">{r.until}</b>
                     </span>
                   ) : null}
                   <span className="t-small flex flex-wrap items-center gap-x-1.5">
                     {r.pending ? null : <span className="tabular">{niceDate(r.at)} ·</span>}
-                    <Addr value={r.tx} kind="tx" chars={3} className="-my-1 text-[13px]" />
+                    <Addr value={r.tx} kind="tx" chars={3} className="-my-1 text-footnote" />
                   </span>
                 </span>
               </li>
@@ -108,7 +108,7 @@ export function Extensions({ name, fresh }: { name: string; fresh: FreshExtensio
         </ol>
       )}
       {rows.length > SHOWN ? (
-        <div className="mt-3 text-center text-[15px] font-semibold">
+        <div className="mt-3 text-center text-sub font-semibold">
           <Link className="hit text-primary" to={`/${name}/history`}>See all in History</Link>
         </div>
       ) : null}

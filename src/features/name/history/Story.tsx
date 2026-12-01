@@ -94,7 +94,7 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
   return (
     <div>
       {/* the cover */}
-      <div className="relative isolate mt-1 flex items-center gap-4 overflow-clip rounded-[32px] p-5 sm:p-6" style={{ background: "linear-gradient(125deg, var(--butter), var(--peach))" }}>
+      <div className="relative isolate mt-1 flex items-center gap-4 overflow-clip rounded-card p-5 sm:p-6" style={{ background: "linear-gradient(125deg, var(--butter), var(--peach))" }}>
         <span aria-hidden className="absolute -top-20 -right-14 -z-10 size-56 rounded-full bg-white/35" />
         <span aria-hidden className="absolute -bottom-24 left-1/3 -z-10 size-40 rounded-full bg-white/25" />
         <span className="relative shrink-0">
@@ -102,8 +102,8 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
           {badge ? <span className="absolute -right-1 -bottom-1">{badge}</span> : null}
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-[clamp(22px,6vw,30px)] leading-[1.05] font-semibold break-words">{title}</h2>
-          <p className="mt-1.5 flex items-center gap-2 text-[15px] font-medium text-ink/70">
+          <h2 className="text-title2 sm:text-title1 leading-[1.05] font-semibold break-words">{title}</h2>
+          <p className="mt-1.5 flex items-center gap-2 text-sub font-medium text-ink/70">
             {streaming || q.isLoading ? <span className="size-2.5 shrink-0 animate-pulse-soft rounded-full bg-primary" /> : null}
             <span className="min-w-0">{sub}</span>
           </p>
@@ -130,7 +130,7 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
             <section key={c.key} className="relative">
               {c.newYear ? (
                 <div className={cn("relative z-10 mb-3", ci > 0 && "mt-8")}>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-sun py-1.5 pr-5 pl-3 text-[24px] leading-none font-semibold shadow-[0_4px_0_color-mix(in_srgb,var(--sun)_70%,var(--ink))]">
+                  <span className="inline-flex items-center gap-2 rounded-full bg-sun py-1.5 pr-5 pl-3 text-title2 leading-none font-semibold shadow-[0_4px_0_color-mix(in_srgb,var(--sun)_70%,var(--ink))]">
                     <Art e="✨" size={26} /> {c.year}
                   </span>
                 </div>
@@ -207,7 +207,7 @@ function Reading() {
 /** the last page of a finished story */
 function TheBeginning({ at }: { at: number }) {
   return (
-    <div className="relative z-10 mt-8 flex flex-col items-center rounded-[30px] bg-white px-6 py-7 text-center shadow-[var(--shadow)]">
+    <div className="relative z-10 mt-8 flex flex-col items-center rounded-card bg-white px-6 py-7 text-center shadow-[var(--shadow)]">
       <Art e="🐣" size={72} className="animate-floaty" />
       <div className="t-h2 mt-2">The Beginning</div>
       <p className="t-body mt-1">{monthYear(at)}</p>

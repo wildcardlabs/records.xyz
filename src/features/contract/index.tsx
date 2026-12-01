@@ -121,15 +121,15 @@ export default function ContractNamesApp() {
       <TopBar title="Contract Names" art="🏗️" sub="Name a contract you own" />
       <div className="col">
         {/* the building site: the sign shows the name as you type, the building appears when it's named */}
-        <section ref={stage} className="relative mt-1 overflow-hidden rounded-[32px] px-5 pt-4 pb-6 text-center shadow-[var(--shadow)]" style={{ background: "linear-gradient(175deg, var(--ice), var(--mint) 90%)" }}>
+        <section ref={stage} className="relative mt-1 overflow-hidden rounded-card px-5 pt-4 pb-6 text-center shadow-[var(--shadow)]" style={{ background: "linear-gradient(175deg, var(--ice), var(--mint) 90%)" }}>
           <div className="flex items-center justify-between">
             <Dots total={4} at={at} done={at} />
-            <span className="text-[14px] font-semibold text-soft">{done ? "Named!" : alreadyNamed ? "Already named" : `Step ${at + 1} of 4`}</span>
+            <span className="text-sub font-semibold text-soft">{done ? "Named!" : alreadyNamed ? "Already named" : `Step ${at + 1} of 4`}</span>
           </div>
           <div className="relative mt-4 flex flex-col items-center">
-            <div className={cn("relative z-[1] inline-flex max-w-full items-center gap-2 rounded-[18px] bg-white px-4 py-2 shadow-[0_5px_0_rgba(42,37,80,.08)] ring-4 transition-[box-shadow,color] duration-300", finished ? "ring-sun" : "ring-white/60")}>
+            <div className={cn("relative z-[1] inline-flex max-w-full items-center gap-2 rounded-inner bg-white px-4 py-2 shadow-[0_5px_0_rgba(42,37,80,.08)] ring-4 transition-[box-shadow,color] duration-300", finished ? "ring-sun" : "ring-white/60")}>
               <Art e="🏷️" size={24} className="shrink-0" />
-              <span className={cn("truncate text-[clamp(18px,5vw,22px)] font-semibold", !trimmed && "text-faint")}>{trimmed || "your-name.eth"}</span>
+              <span className={cn("truncate text-title3 font-semibold", !trimmed && "text-faint")}>{trimmed || "your-name.eth"}</span>
               {finished ? <Art key="star" e="⭐" size={22} className="shrink-0 animate-popin" /> : null}
             </div>
             <div className="h-5 w-2 rounded-b-full bg-white/80" />
@@ -148,7 +148,7 @@ export default function ContractNamesApp() {
             autoCorrect="off"
             autoFocus
             aria-label="contract address"
-            inputClassName="mono !text-[16px]"
+            inputClassName="mono !text-body"
             error={contractText && !contract ? "That's not an address. Use 0x and 40 more characters." : undefined}
           />
         </Step>
@@ -221,14 +221,14 @@ export default function ContractNamesApp() {
                   className="mb-4"
                   items={[
                     viaSafe
-                      ? { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>Its Safe</span><Addr value={owner} chars={4} className="text-[14px] text-soft" /></span> }
-                      : { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-[14px] text-soft" /></span> },
-                    ...(viaSafe ? [{ label: "Then calls", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-[14px] text-soft" /></span> }] : []),
+                      ? { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>Its Safe</span><Addr value={owner} chars={4} className="text-sub text-soft" /></span> }
+                      : { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-sub text-soft" /></span> },
+                    ...(viaSafe ? [{ label: "Then calls", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-sub text-soft" /></span> }] : []),
                     { label: "Writes", value: <span className="mono break-all">setNameForAddr</span> },
                     { label: "Contract", value: <Addr value={contract} chars={4} /> },
                     { label: "Name", value: trimmed || "…" },
                     { label: "Owner", value: <Addr value={owner} chars={4} /> },
-                    { label: "Name saved in", value: <span className="inline-flex flex-col items-end"><span>Default ENS contract</span><Addr value={data.resolver} chars={4} className="text-[14px] text-soft" /></span> },
+                    { label: "Name saved in", value: <span className="inline-flex flex-col items-end"><span>Default ENS contract</span><Addr value={data.resolver} chars={4} className="text-sub text-soft" /></span> },
                     ...(viaSafe ? [{ label: "Safe approval", value: "Yours, sent with it" }] : []),
                     { label: "Cost", value: "Gas only, in ETH on Ethereum" },
                   ]}

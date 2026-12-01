@@ -22,7 +22,7 @@ function TxSteps({ phase, hash, explorer, error, approveLabel, className }: { ph
   // the mascot keeps you company: wondering while you sign, waiting while it's written, cheering when it lands
   const mood: MascotMood = phase === "done" ? "happy" : phase === "failed" ? "sad" : phase === "mining" ? "idle" : phase === "idle" ? "idle" : "think"
   return (
-    <div className={cn("rounded-[24px] bg-paper p-4", className)}>
+    <div className={cn("rounded-inner bg-paper p-4", className)}>
       <div className="mb-2 flex justify-center">
         <Mascot size={72} mood={mood} />
       </div>
@@ -35,7 +35,7 @@ function TxSteps({ phase, hash, explorer, error, approveLabel, className }: { ph
               <span className={cn("grid size-14 place-items-center rounded-full transition-all duration-300", on ? "bg-white shadow-[var(--shadow)]" : "bg-sand", now && "animate-pulse-soft")}>
                 <Art e={s.art} size={30} className={cn("transition-[filter] duration-300", !on && "grayscale opacity-40")} />
               </span>
-              <span className={cn("text-[13px] font-semibold leading-tight", on ? "text-ink" : "text-soft")}>
+              <span className={cn("text-footnote font-semibold leading-tight", on ? "text-ink" : "text-soft")}>
                 {i === 0 && phase === "approve" ? approveLabel ?? "Approve in your wallet" : s.label}
               </span>
             </li>
@@ -44,11 +44,11 @@ function TxSteps({ phase, hash, explorer, error, approveLabel, className }: { ph
       </ol>
       {/* the row is baseline-aligned: the label and the hash use different fonts */}
       {hash ? (
-        <div className="mt-3 flex items-baseline justify-center gap-1.5 text-[14px] text-soft">
+        <div className="mt-3 flex items-baseline justify-center gap-1.5 text-sub text-soft">
           Transaction <Addr value={hash} kind="tx" explorer={explorer} chars={6} />
         </div>
       ) : null}
-      {phase === "failed" && error ? <div className="mt-3 text-center text-[14px] font-medium text-err">{error}</div> : null}
+      {phase === "failed" && error ? <div className="mt-3 text-center text-sub font-medium text-err">{error}</div> : null}
     </div>
   )
 }

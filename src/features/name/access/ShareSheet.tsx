@@ -101,7 +101,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
         </div>
 
         <div role="radiogroup" aria-label="whose profile to keep" className="grid gap-2">
-          <div className="px-1 text-[15px] font-semibold">Which profile do both show?</div>
+          <div className="px-1 text-sub font-semibold">Which profile do both show?</div>
           <Choice
             art={<Avatar name={m.name} size={40} />}
             title={`${m.name}'s profile`}

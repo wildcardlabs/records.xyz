@@ -37,7 +37,7 @@ function FieldMark({ def, title }: { def: RecordDef; title: string }) {
   if (def.kind === "address") return <ChainBadge coinType={def.arg as number} size={30} label={title} />
   if (def.kind === "contenthash") {
     return (
-      <span className="grid size-[30px] place-items-center rounded-full text-[16px]" style={{ background: "var(--aqua)" }}>
+      <span className="grid size-[30px] place-items-center rounded-full text-body" style={{ background: "var(--aqua)" }}>
         <Art e="🪐" />
       </span>
     )
@@ -48,7 +48,7 @@ function FieldMark({ def, title }: { def: RecordDef; title: string }) {
     if (art) return <Art e={art} size={28} />
     if (["url", "email"].includes(key) || key.includes(".")) {
       return (
-        <span className="grid size-[30px] place-items-center rounded-full text-[16px]" style={{ background: socialTint(key) }}>
+        <span className="grid size-[30px] place-items-center rounded-full text-body" style={{ background: socialTint(key) }}>
           <SocialMark keyName={key} />
         </span>
       )
@@ -97,7 +97,7 @@ function RecordField({ def, w, m, focus, onUploaded }: { def: RecordDef; w: Ward
   const upload: ImageKind | null = id === "text:avatar" ? "avatar" : id === "text:header" ? "header" : null
   const mono = def.kind !== "text" || (key !== null && !canon && def.label === key)
   const wraps = def.kind === "address" || def.kind === "contenthash" || def.kind === "interface"
-  const inputCls = cn("field", mono && "mono !text-[16px]", err && "animate-[wobble_.4s]")
+  const inputCls = cn("field", mono && "mono !text-body", err && "animate-[wobble_.4s]")
   const common = {
     id: `rec-${id}`,
     value,
@@ -112,7 +112,7 @@ function RecordField({ def, w, m, focus, onUploaded }: { def: RecordDef; w: Ward
     <div className="animate-rise">
       <label htmlFor={`rec-${id}`} className="mb-2 flex min-h-[30px] items-center gap-2.5 px-1">
         <FieldMark def={def} title={title} />
-        <span className={cn("min-w-0 truncate text-[16px] font-semibold", mono && def.kind === "text" && "mono")}>{title}</span>
+        <span className={cn("min-w-0 truncate text-body font-semibold", mono && def.kind === "text" && "mono")}>{title}</span>
         {staged ? (
           clearing ? (
             <Chip tone="err" className="ml-auto">Removing</Chip>
@@ -142,7 +142,7 @@ function RecordField({ def, w, m, focus, onUploaded }: { def: RecordDef; w: Ward
           </button>
         ) : null}
       </div>
-      {err ? <p className="mt-2 px-1 text-[14px] font-medium text-err">{sentence(err)}</p> : hint ? <p className="t-small mt-2 px-1">{hint}</p> : null}
+      {err ? <p className="mt-2 px-1 text-sub font-medium text-err">{sentence(err)}</p> : hint ? <p className="t-small mt-2 px-1">{hint}</p> : null}
       {upload ? <UploadButton kind={upload} name={m.name} published={w.current[id]} onUploaded={(url, file) => {
         w.edit(def, url)
         w.stage(def, url)
@@ -204,7 +204,7 @@ function UploadButton({ kind, name, published, onUploaded }: { kind: ImageKind; 
         </Btn>
         {status ? <span className="t-small animate-pulse">{status}</span> : null}
       </div>
-      {error ? <p className="mt-2 text-[14px] font-medium text-err">{error}</p> : done ? <p className="t-small mt-2">{done}</p> : null}
+      {error ? <p className="mt-2 text-sub font-medium text-err">{error}</p> : done ? <p className="t-small mt-2">{done}</p> : null}
       <input
         ref={input}
         type="file"
@@ -238,11 +238,11 @@ function Swatches({ w }: { w: Wardrobe }) {
     <div>
       <div className="mb-2 flex min-h-[30px] items-center gap-2.5 px-1">
         <Art e="🎨" size={28} />
-        <span className="text-[16px] font-semibold">Banner colour</span>
+        <span className="text-body font-semibold">Banner colour</span>
         {def.id in w.records ? <Chip tone={w.records[def.id] ? "ok" : "err"} className="ml-auto">{w.records[def.id] ? "Ready" : "Removing"}</Chip> : null}
       </div>
       <div className="flex flex-wrap gap-2.5">
-        <button type="button" onClick={() => pick(null)} aria-pressed={!value} className={cn("press h-11 rounded-full bg-white px-4 text-[15px] font-semibold text-soft shadow-[var(--shadow)]", !value && "ring-4 ring-primary text-ink")}>
+        <button type="button" onClick={() => pick(null)} aria-pressed={!value} className={cn("press h-11 rounded-full bg-white px-4 text-sub font-semibold text-soft shadow-[var(--shadow)]", !value && "ring-4 ring-primary text-ink")}>
           None
         </button>
         {SWATCHES.map((t) => {
@@ -304,7 +304,7 @@ function RecordSearch({ m, w, only, placeholder, onPick }: { m: NameModel; w: Wa
                   <button type="button" className="row !min-h-[56px] !py-2.5" onClick={() => pick(d)}>
                     <FieldMark def={d} title={title} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[16px] font-semibold">{title}</span>
+                      <span className="block truncate text-body font-semibold">{title}</span>
                       <span className="t-small block truncate">
                         {d.kind === "address" ? d.longName ?? "" : d.kind === "text" ? (d.label === d.arg && !canonicalKey(d.arg as string) ? "New text key" : `Text · ${d.arg}`) : d.longName ?? d.kind}
                       </span>
@@ -332,8 +332,8 @@ function AddChips({ ids, m, onAdd }: { ids: string[]; m: NameModel; onAdd: (id: 
         const def = textDef(id.slice(5))
         const title = recordTitle(def, m.recordsChainId)
         return (
-          <button key={id} type="button" onClick={() => onAdd(id)} className="press flex min-h-11 items-center gap-2 rounded-full bg-paper py-1.5 pr-4 pl-2 text-[15px] font-semibold">
-            <span className="grid size-8 place-items-center rounded-full bg-white text-[16px]"><FieldMarkInline id={id} /></span>
+          <button key={id} type="button" onClick={() => onAdd(id)} className="press flex min-h-11 items-center gap-2 rounded-full bg-paper py-1.5 pr-4 pl-2 text-sub font-semibold">
+            <span className="grid size-8 place-items-center rounded-full bg-white text-body"><FieldMarkInline id={id} /></span>
             {title}
             <Plus className="size-4 text-primary" strokeWidth={3} />
           </button>
@@ -444,7 +444,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
       {/* the open step */}
       <section ref={cardRef} key={step} className="card mt-3 scroll-mt-24 animate-rise p-4 sm:p-6">
         <div className="flex items-center gap-3">
-          <span className="grid size-16 shrink-0 place-items-center rounded-[22px]" style={{ background: `var(--${s.tint})` }}>
+          <span className="grid size-16 shrink-0 place-items-center rounded-inner" style={{ background: `var(--${s.tint})` }}>
             <Art e={s.art} size={40} />
           </span>
           <div className="min-w-0 flex-1">
@@ -473,14 +473,14 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
               {step === "site" ? <SchemePicks w={w} name={m.name} /> : null}
               {addable.length ? (
                 <div>
-                  <p className="mb-2 px-1 text-[15px] font-semibold">Add more</p>
+                  <p className="mb-2 px-1 text-sub font-semibold">Add more</p>
                   <AddChips ids={addable} m={m} onAdd={(id) => addHere(textDef(id.slice(5)))} />
                 </div>
               ) : null}
               {step === "pay" ? <RecordSearch m={m} w={w} only="address" placeholder="Find a coin or chain" onPick={addHere} /> : null}
               {step === "more" ? (
                 <div>
-                  <p className="mb-2 px-1 text-[15px] font-semibold">Add any record</p>
+                  <p className="mb-2 px-1 text-sub font-semibold">Add any record</p>
                   <RecordSearch m={m} w={w} placeholder="A key, a coin, or “abi”" onPick={addHere} />
                 </div>
               ) : null}
@@ -524,7 +524,7 @@ function SchemePicks({ w, name }: { w: Wardrobe; name: string }) {
   if (isRedirectSite(value)) {
     const to = (w.values["text:url"] ?? "").trim().replace(/^https?:\/\//i, "").replace(/\/$/, "")
     return (
-      <Link to={`/${name}/redirect`} className="press flex items-center gap-3 rounded-[22px] bg-paper p-4">
+      <Link to={`/${name}/redirect`} className="press flex items-center gap-3 rounded-inner bg-paper p-4">
         <Art e="🪧" size={40} className="shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="t-h3 block">It's a redirect</span>
@@ -536,10 +536,10 @@ function SchemePicks({ w, name }: { w: Wardrobe; name: string }) {
   }
   return (
     <div>
-      <p className="mb-2 px-1 text-[15px] font-semibold">{value ? "It's a…" : "Start with"}</p>
+      <p className="mb-2 px-1 text-sub font-semibold">{value ? "It's a…" : "Start with"}</p>
       {value && /^[a-z0-9]+:\/\//i.test(value) ? (
-        <span className="chip !py-1.5 !pr-3 !pl-1.5 !text-[15px]" style={{ background: contentTint(value) }}>
-          <span className="grid size-7 place-items-center rounded-full bg-white text-[16px]"><ContentMark contenthash={value} /></span>
+        <span className="chip !py-1.5 !pr-3 !pl-1.5 !text-sub" style={{ background: contentTint(value) }}>
+          <span className="grid size-7 place-items-center rounded-full bg-white text-body"><ContentMark contenthash={value} /></span>
           {siteKind(value)}
         </span>
       ) : (
@@ -548,7 +548,7 @@ function SchemePicks({ w, name }: { w: Wardrobe; name: string }) {
             <button
               key={x.s}
               type="button"
-              className="press flex min-h-11 items-center gap-2 rounded-full bg-paper py-1.5 pr-4 pl-2 text-[15px] font-semibold"
+              className="press flex min-h-11 items-center gap-2 rounded-full bg-paper py-1.5 pr-4 pl-2 text-sub font-semibold"
               onClick={() => {
                 sfx.pop()
                 const el = document.getElementById("rec-contenthash") as HTMLInputElement | null
@@ -559,7 +559,7 @@ function SchemePicks({ w, name }: { w: Wardrobe; name: string }) {
                 })
               }}
             >
-              <span className="grid size-8 place-items-center rounded-full bg-white text-[16px]" style={{ background: contentTint(x.s) }}><ContentMark contenthash={x.s} /></span>
+              <span className="grid size-8 place-items-center rounded-full bg-white text-body" style={{ background: contentTint(x.s) }}><ContentMark contenthash={x.s} /></span>
               {x.label}
             </button>
           ))}

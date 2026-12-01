@@ -37,9 +37,9 @@ const NOTE: Record<NoteTone, { bg: string; fg: string; art: string }> = {
 function Note({ tone = "info", art, title, children, action, side, className }: { tone?: NoteTone; art?: string; title?: React.ReactNode; children?: React.ReactNode; action?: React.ReactNode; side?: boolean; className?: string }) {
   const t = NOTE[tone]
   return (
-    <div className={cn("flex gap-3 rounded-[22px] p-4", side && action ? "items-center" : "items-start", t.bg, t.fg, className)}>
+    <div className={cn("flex gap-3 note rounded-box p-4", side && action ? "items-center" : "items-start", t.bg, t.fg, className)}>
       <Art e={art ?? t.art} size={30} className={cn("shrink-0", !(side && action) && "mt-0.5")} />
-      <div className="min-w-0 flex-1 text-[15px] leading-snug [overflow-wrap:anywhere]">
+      <div className="min-w-0 flex-1 text-sub leading-snug [overflow-wrap:anywhere]">
         {title ? <div className="font-semibold">{title}</div> : null}
         {children ? <div className={cn("text-pretty", title && "mt-0.5 text-soft", tone === "err" && title && "text-ink/80")}>{children}</div> : null}
         {action && !side ? <div className="mt-3">{action}</div> : null}
@@ -55,9 +55,9 @@ function Note({ tone = "info", art, title, children, action, side, className }: 
  */
 function Danger({ title, children, action, className }: { title: React.ReactNode; children?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("flex items-start gap-3 rounded-[22px] bg-alert p-4 text-white shadow-[0_6px_0_#a82828]", className)}>
+    <div className={cn("flex items-start gap-3 rounded-box bg-alert p-4 text-white shadow-[0_6px_0_#a82828]", className)}>
       <Art e="⚠️" size={30} className="mt-0.5 shrink-0" />
-      <div className="min-w-0 flex-1 text-[15px] leading-snug [overflow-wrap:anywhere]">
+      <div className="min-w-0 flex-1 text-sub leading-snug [overflow-wrap:anywhere]">
         <div className="font-semibold">{title}</div>
         {children ? <div className="mt-0.5 text-white/90">{children}</div> : null}
         {action ? <div className="mt-3">{action}</div> : null}

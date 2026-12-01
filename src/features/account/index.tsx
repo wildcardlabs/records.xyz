@@ -76,7 +76,7 @@ export default function AccountApp({ address: given }: { address?: Address }) {
           <div className="-mt-12 flex flex-col items-center px-5 pb-6 text-center">
             <Avatar src={avatarSrc} name={primary.data ?? null} seed={address.toLowerCase()} size={96} />
             {primary.isLoading ? <Skel className="mt-3 h-8 w-48" /> : <h2 className="t-title mt-3 break-all">{who}</h2>}
-            <Addr value={address} chars={6} className="mt-1 text-[15px] text-soft" />
+            <Addr value={address} chars={6} className="mt-1 text-sub text-soft" />
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {!yours ? <Chip tone="white"><Art e="👀" size={16} /> View only</Chip> : null}
               {mine.data ? <Chip tone="info"><Art e="🗂️" size={16} /> {names.length} {names.length === 1 ? "name" : "names"}</Chip> : null}

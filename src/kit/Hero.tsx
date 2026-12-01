@@ -26,8 +26,8 @@ function Hero({ title, sub, art, visual, tone = "primary", to, onClick, go, clas
     <>
       {visual ?? (art ? <Art e={art} size="clamp(64px, 18vw, 96px)" className="animate-floaty shrink-0" /> : null)}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <b className="text-[clamp(22px,6vw,30px)] font-semibold leading-[1.05] break-words">{title}</b>
-        {sub ? <small className="text-[clamp(14px,3.6vw,17px)] leading-tight opacity-85">{sub}</small> : null}
+        <b className="text-title2 sm:text-title1 font-semibold leading-[1.05] break-words">{title}</b>
+        {sub ? <small className="text-sub sm:text-body leading-tight opacity-85">{sub}</small> : null}
         {children}
       </span>
       {go === false ? null : <span className="hero-go">{go ?? <Icon name="arrow" className="text-[30px]" />}</span>}
@@ -41,7 +41,7 @@ function Hero({ title, sub, art, visual, tone = "primary", to, onClick, go, clas
 
 /** A hero's place while the page works out which one to show: the same size, so nothing jumps. */
 function HeroSkel({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("skel !rounded-[32px]", className)} style={{ height: "max(128px, calc(clamp(64px, 18vw, 96px) + 2 * clamp(20px, 5vw, 30px)))" }} />
+  return <div aria-hidden className={cn("skel !rounded-card", className)} style={{ height: "max(128px, calc(clamp(64px, 18vw, 96px) + 2 * clamp(20px, 5vw, 30px)))" }} />
 }
 
 export { Hero, HeroSkel }

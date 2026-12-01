@@ -182,18 +182,18 @@ function NameRow({ n, onlyWhenDue }: { n: MyName; onlyWhenDue?: boolean }) {
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="t-h3 truncate" title={n.name}>{shortName(n.name, 24)}</span>
-            {n.authority === "ens_v2" ? <Chip tone="info" className="!px-1.5 !py-0 !text-[11px]">ENSv2</Chip> : null}
+            {n.authority === "ens_v2" ? <Chip tone="info" className="!px-1.5 !py-0 !text-caption">ENSv2</Chip> : null}
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            {n.isPrimary ? <span className="text-[13px] font-semibold text-primary">Primary</span> : null}
+            {n.isPrimary ? <span className="text-footnote font-semibold text-primary">Primary</span> : null}
             {life ? (
-              <span className={cn("inline-flex items-center gap-1 text-[13px] font-semibold", life.tone === "err" ? "text-err" : life.tone === "wait" ? "text-wait" : "text-soft")}>
+              <span className={cn("inline-flex items-center gap-1 text-footnote font-semibold", life.tone === "err" ? "text-err" : life.tone === "wait" ? "text-wait" : "text-soft")}>
                 <Art e={life.art} size={14} /> {life.text}
               </span>
             ) : (
-              <span className="text-[13px] font-medium text-soft">{n.relations.includes("manager") && !n.relations.includes("owner") ? "Manager" : n.relations.includes("owner") ? "Owner" : "No expiry"}</span>
+              <span className="text-footnote font-medium text-soft">{n.relations.includes("manager") && !n.relations.includes("owner") ? "Manager" : n.relations.includes("owner") ? "Owner" : "No expiry"}</span>
             )}
-            {chain ? <span className="text-[13px] font-medium text-soft">{chain}</span> : null}
+            {chain ? <span className="text-footnote font-medium text-soft">{chain}</span> : null}
           </span>
         </span>
       </Link>

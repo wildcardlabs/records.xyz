@@ -51,7 +51,7 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
         <div className="flex flex-col items-center gap-3 pt-2 pb-4 text-center">
           <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={96} />
           <div className="t-title break-all">{primary.data ?? "No primary name"}</div>
-          <Addr value={address} chars={6} className="text-[16px] text-soft" />
+          <Addr value={address} chars={6} className="text-body text-soft" />
           {/* the wallet's own name (MetaMask, Rainbow…); the generic "Injected" means nothing to anyone */}
           {connector && connector.id !== "injected" && connector.name !== "Injected" ? <div className="chip">{connector.name}</div> : null}
         </div>
@@ -81,7 +81,7 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Connect a Wallet" art="👛" sub="To edit or extend names">
       {visible.length === 0 ? (
-        <div className="rounded-[22px] bg-paper p-5 text-center">
+        <div className="rounded-inner bg-paper p-5 text-center">
           <Mascot size={96} mood="think" className="mx-auto" />
           <p className="t-h3 mt-2">No wallet found in this browser</p>
           <p className="t-small mt-1">Install a wallet extension, or open this page in your wallet app.</p>
@@ -91,7 +91,7 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
           {visible.map((c) => (
             <Row
               key={c.uid}
-              lead={c.icon ? <img src={c.icon} alt="" className="size-10 rounded-[12px]" /> : <Art e={c.type === "walletConnect" ? "📱" : "👛"} size={36} />}
+              lead={c.icon ? <img src={c.icon} alt="" className="size-10 rounded-inner" /> : <Art e={c.type === "walletConnect" ? "📱" : "👛"} size={36} />}
               title={c.name}
               sub={c.type === "walletConnect" ? (phone ? "Open a wallet app" : "Scan with your phone") : "In this browser"}
               end={isPending ? <span className="t-small">…</span> : null}

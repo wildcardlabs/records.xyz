@@ -63,7 +63,7 @@ function InboxSheet() {
           <Note tone="err" art="🧐" title="This link is broken">Ask for a new link.</Note>
         ) : (
           <>
-            <ul className="divide-y divide-line rounded-[22px] bg-paper">
+            <ul className="divide-y divide-line rounded-inner bg-paper">
               {incoming.map((d) => {
                 const v = verdicts[key(d)]
                 const already = staged(d)
@@ -71,11 +71,11 @@ function InboxSheet() {
                   <li key={key(d)} className="flex items-center gap-3 px-3 py-3">
                     <WalletFace account={d.account} status={v ? (v.ok ? "verified" : "invalid") : undefined} size={44} />
                     <div className="min-w-0 flex-1">
-                      <div className="mono truncate text-[15px] font-semibold">{shortAddr(d.account, 6)}</div>
+                      <div className="mono truncate text-sub font-semibold">{shortAddr(d.account, 6)}</div>
                       <div className="t-small flex items-center gap-1">
                         <Art e={chainLook(d.chainId).art} size={14} /> {chainLook(d.chainId).title} · until {niceDate(BigInt(d.expiresAt))}
                       </div>
-                      {v && !v.ok ? <div className="mt-0.5 text-[13px] font-semibold text-err">{v.why}</div> : null}
+                      {v && !v.ok ? <div className="mt-0.5 text-footnote font-semibold text-err">{v.why}</div> : null}
                     </div>
                     {!v ? <Chip className={cn("animate-pulse-soft")}>Checking…</Chip> : already ? <Chip tone="info">Added</Chip> : v.ok ? <Chip tone="ok">Valid</Chip> : <Chip tone="err">Not valid</Chip>}
                   </li>

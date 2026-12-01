@@ -149,7 +149,7 @@ export default function RenewApp() {
       <div className="col">
         {/* ------------------------------------------------------------ the name */}
         <section className="card mt-1 p-4 sm:p-5">
-          <label className="flex min-h-[60px] items-center gap-2.5 rounded-[20px] bg-paper py-2 pr-2 pl-2.5 ring-primary/40 focus-within:ring-[3px]">
+          <label className="flex min-h-[60px] items-center gap-2.5 rounded-inner bg-paper py-2 pr-2 pl-2.5 ring-primary/40 focus-within:ring-[3px]">
             {name && isEthSecondLevel(name) ? <Avatar name={name} size={42} /> : <span className="grid size-[42px] shrink-0 place-items-center"><Art e="🔍" size={28} /></span>}
             <input
               value={typed}
@@ -161,7 +161,7 @@ export default function RenewApp() {
               autoCorrect="off"
               spellCheck={false}
               enterKeyHint="go"
-              className="min-w-0 flex-1 bg-transparent text-[clamp(19px,5.4vw,24px)] font-semibold outline-none placeholder:font-medium placeholder:text-faint"
+              className="min-w-0 flex-1 bg-transparent text-title3 sm:text-title2 font-semibold outline-none placeholder:font-medium placeholder:text-faint"
             />
             {typed ? (
               <button type="button" onClick={() => setTyped("")} aria-label="clear" className="grid size-11 shrink-0 place-items-center rounded-full text-faint hover:bg-sand hover:text-ink">
@@ -172,7 +172,7 @@ export default function RenewApp() {
           <div className="mt-3 min-h-8 px-1">
             <NameStatus typed={typed} name={name} info={info} canPick={isConnected && myNames.length > 0} yours={yours} />
             {name && renewable && isConnected && !yours ? (
-              <div className="mt-2 flex items-center gap-2 text-[14px] font-medium text-soft">
+              <div className="mt-2 flex items-center gap-2 text-sub font-medium text-soft">
                 <Art e="🤝" size={20} /> Not yours. You can extend it, but it stays theirs.
               </div>
             ) : null}
@@ -198,7 +198,7 @@ export default function RenewApp() {
           info.isLoading ? (
             <div className="mt-5 grid gap-4">
               <Skel className="h-12 !rounded-full" />
-              <Skel className="h-56 !rounded-[28px]" />
+              <Skel className="h-56 !rounded-card" />
             </div>
           ) : (
             info.isError ? null : <Sleeping name={name} status={info.data?.status} />
@@ -222,7 +222,7 @@ export default function RenewApp() {
 
             <div className="mt-4 animate-rise" key={mode}>
               {pricing.isLoading ? (
-                <Skel className="h-64 !rounded-[28px]" />
+                <Skel className="h-64 !rounded-card" />
               ) : mode === "budget" ? (
                 <BudgetPanel usdText={usdText} setUsd={setUsd} budget={budgetAmount} decimals={token.decimals} tiers={tierList} costs={costs} seconds={seconds} offer={offer} busy={busy} />
               ) : (
@@ -273,7 +273,7 @@ export default function RenewApp() {
             <section className="card mt-6 p-5">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[15px] font-semibold text-soft">{mode === "budget" ? "You get" : "That costs"}</div>
+                  <div className="text-sub font-semibold text-soft">{mode === "budget" ? "You get" : "That costs"}</div>
                   <div className={cn("mt-1 tabular", mode === "budget" && fmtDuration(seconds).length > 14 ? "t-h2" : "t-title")}>
                     {mode === "budget" ? (seconds > 0n ? fmtDuration(seconds) : "—") : amount !== undefined ? `${fmtPrice(amount, token.decimals)} ${token.symbol}` : quote.isError ? "—" : <Skel className="h-8 w-40" />}
                   </div>
@@ -301,7 +301,7 @@ export default function RenewApp() {
               />
 
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="text-[15px] font-semibold">Pay with</span>
+                <span className="text-sub font-semibold">Pay with</span>
                 <div className="flex gap-2">
                   {PAY_TOKENS.map((t) => (
                     <button
@@ -314,7 +314,7 @@ export default function RenewApp() {
                         setToken(t)
                         setUsd(null)
                       }}
-                      className={cn("press flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold", token.symbol === t.symbol ? "bg-primary text-white shadow-[0_3px_0_var(--primary-d)]" : "bg-sand text-soft")}
+                      className={cn("press flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sub font-semibold", token.symbol === t.symbol ? "bg-primary text-white shadow-[0_3px_0_var(--primary-d)]" : "bg-sand text-soft")}
                     >
                       <Art e="🪙" size={20} /> {t.symbol}
                     </button>
@@ -333,7 +333,7 @@ export default function RenewApp() {
                     {!approved && amount ? `Approve ${token.symbol} and extend` : "Extend it"}
                   </Btn>
                 )}
-                <div className="mt-3 flex min-h-6 items-center justify-center gap-2 text-center text-[14px] font-medium text-soft">
+                <div className="mt-3 flex min-h-6 items-center justify-center gap-2 text-center text-sub font-medium text-soft">
                   {!isConnected ? (
                     "Anyone can extend any .eth name"
                   ) : quote.isError ? (
@@ -388,7 +388,7 @@ export default function RenewApp() {
 
 function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name: string | null; info: ReturnType<typeof useRenewInfo>; canPick: boolean; yours: boolean }) {
   const line = (art: string, text: ReactNode, tone?: "err") => (
-    <div className={cn("flex items-center gap-2 text-[15px] font-medium", tone === "err" ? "text-err" : "text-soft")}>
+    <div className={cn("flex items-center gap-2 text-sub font-medium", tone === "err" ? "text-err" : "text-soft")}>
       <Art e={art} size={22} /> <span>{text}</span>
     </div>
   )
@@ -489,7 +489,7 @@ function ExtendSheet({ open, onOpenChange, name, step, error, amount, token, sec
           ]}
         />
         {step && step.total === 2 ? (
-          <div className="flex items-center justify-center gap-3 text-[14px] font-semibold text-soft">
+          <div className="flex items-center justify-center gap-3 text-sub font-semibold text-soft">
             <Dots total={2} at={step.index} />
             {step.kind === "approve" ? `Approve ${token.symbol}` : `Extend on ENS${v2 ? "v2" : ""}`}
           </div>
@@ -527,9 +527,9 @@ function Receipt({ done, onAgain }: { done: Done; onAgain: () => void }) {
       <div aria-hidden className="pointer-events-none absolute inset-[-60%] animate-[spin_18s_linear_infinite] bg-[repeating-conic-gradient(var(--wait-bg)_0_15deg,var(--cloud)_15deg_30deg)] opacity-80" />
       <div className="relative">
         <Piggy fill={1} happy className="mx-auto w-[min(50vw,200px)]" />
-        <div className="mt-3 text-[18px] font-semibold text-purple">Yay! Extended!</div>
+        <div className="mt-3 text-body font-semibold text-purple">Yay! Extended!</div>
         <h2 className="t-title mt-1 break-words">{done.name}</h2>
-        {until ? <p className="t-body mt-1 !text-[17px]">Now expires <b className="font-semibold text-ink">{niceDate(until)}</b></p> : null}
+        {until ? <p className="t-body mt-1 !text-body">Now expires <b className="font-semibold text-ink">{niceDate(until)}</b></p> : null}
         <Facts
           className="mt-5 bg-white/85 text-left"
           items={[

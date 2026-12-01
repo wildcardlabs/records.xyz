@@ -54,9 +54,9 @@ function Overview({ address, rows, loading, error, onRetry, onTap }: { address: 
                 <div className="flex shrink-0 flex-col items-end gap-1 text-right">
                   <span className={cn("max-w-[9.5rem] truncate font-semibold", !r?.name && "text-soft")}>{r?.name ?? "No name"}</span>
                   {r?.name ? (
-                    ok === undefined ? <Chip className="!text-[12px]">Checking…</Chip>
-                    : ok ? <Chip tone="ok" className="!text-[12px]"><Art e="✅" size={13} /> Shown</Chip>
-                    : <Chip tone="wait" className="!text-[12px]" title={`${r.name} doesn't point to your wallet on ${isDefault ? "other chains" : look(t).title}`}><Art e="⚠️" size={13} /> Not shown</Chip>
+                    ok === undefined ? <Chip className="!text-caption">Checking…</Chip>
+                    : ok ? <Chip tone="ok" className="!text-caption"><Art e="✅" size={13} /> Shown</Chip>
+                    : <Chip tone="wait" className="!text-caption" title={`${r.name} doesn't point to your wallet on ${isDefault ? "other chains" : look(t).title}`}><Art e="⚠️" size={13} /> Not shown</Chip>
                   ) : null}
                 </div>
                 {onTap ? <ChevronRight className="size-5 shrink-0 text-faint" strokeWidth={2.6} /> : null}

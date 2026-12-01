@@ -15,7 +15,7 @@ function Faq({ items, className }: { items: FaqItem[]; className?: string }) {
     <Shelf title="Good to Know" art="💡" className={className}>
       <Rows>
         {items.map((it) => (
-          <Row key={it.q} lead={<Art e={it.art} size={30} />} title={<span className="text-[16px]">{it.q}</span>} more={<div className="t-body !text-ink/80">{it.a}</div>} />
+          <Row key={it.q} lead={<Art e={it.art} size={30} />} title={<span className="text-body">{it.q}</span>} more={<div className="t-body !text-ink/80">{it.a}</div>} />
         ))}
       </Rows>
     </Shelf>

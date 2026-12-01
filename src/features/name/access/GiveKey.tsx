@@ -160,7 +160,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
         </form>
       ) : (
         <div className="grid gap-5 pb-4">
-          <div className="flex items-center gap-3 rounded-[22px] bg-mint p-3">
+          <div className="flex items-center gap-3 rounded-inner bg-mint p-3">
             <Art e="🔑" size={36} className="animate-[wobble_.6s_1]" />
             <div className="min-w-0 flex-1">
               <div className="t-h3 break-all">{who?.name ?? shortAddr(who!.address, 6)}</div>
@@ -186,7 +186,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
           </div>
 
           <div>
-            <div className="mb-2 px-1 text-[15px] font-semibold">Which ones?</div>
+            <div className="mb-2 px-1 text-sub font-semibold">Which ones?</div>
             <Segmented
               value={scope}
               onChange={(v) => !(v === "one" && k.rootOnly) && setScope(v)}
@@ -221,12 +221,12 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
           )}
 
           {plan ? (
-            <div className={cn("rounded-[22px] p-4", plan.error ? "bg-err-bg" : "bg-butter")}>
+            <div className={cn("rounded-inner p-4", plan.error ? "bg-err-bg" : "bg-butter")}>
               {plan.error ? (
-                <p className="text-[15px] font-semibold text-err">{plan.error}</p>
+                <p className="text-sub font-semibold text-err">{plan.error}</p>
               ) : (
                 <>
-                  <div className="flex items-start gap-2.5 text-[16px] font-semibold leading-snug">
+                  <div className="flex items-start gap-2.5 text-body font-semibold leading-snug">
                     <Art e={powerInfo(k.power).art} size={24} className="mt-0.5" />
                     <span>
                       {who?.name ?? shortAddr(who!.address, 4)} can change {plan.what}

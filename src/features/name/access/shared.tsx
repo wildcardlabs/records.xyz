@@ -70,7 +70,7 @@ export default function SharedProfile() {
           <span aria-hidden className="pointer-events-none absolute -right-10 -bottom-20 size-44 rounded-full bg-white/30" />
           {loading ? (
             <div className="relative flex flex-col items-center gap-3 py-2">
-              <Skel className="!rounded-[22px]" style={{ width: 200, height: 120 }} />
+              <Skel className="!rounded-inner" style={{ width: 200, height: 120 }} />
               <Skel className="h-7 w-56" />
             </div>
           ) : (
@@ -162,7 +162,7 @@ export default function SharedProfile() {
                 </div>
               </div>
               {stagedFor(ROOT_NAME) ? (
-                <div className="mt-3 flex items-center gap-2 rounded-[18px] bg-butter/60 p-3 text-[15px] font-semibold">
+                <div className="mt-3 flex items-center gap-2 rounded-inner bg-butter/60 p-3 text-sub font-semibold">
                   <Art e="📝" size={22} />
                   <span className="flex-1">{stagedFor(ROOT_NAME)!.scope} (on publish)</span>
                   <Btn size="sm" tone="white" onClick={() => m.drafts.dropLink(stagedFor(ROOT_NAME)!)}>Undo</Btn>
@@ -190,8 +190,8 @@ export default function SharedProfile() {
                   <>
                     <Avatar name={r.name} size={30} />
                     <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-semibold leading-tight">{r.name}</span>
-                      <span className="block text-[12px] leading-tight text-soft">{own ? `Profile #${r.recordId}` : defaultId !== "0" ? "Shows the default" : "No profile"}</span>
+                      <span className="block truncate text-sub font-semibold leading-tight">{r.name}</span>
+                      <span className="block text-caption leading-tight text-soft">{own ? `Profile #${r.recordId}` : defaultId !== "0" ? "Shows the default" : "No profile"}</span>
                     </span>
                   </>
                 )
@@ -215,11 +215,11 @@ export default function SharedProfile() {
         {!loading && foreign.length > 0 ? (
           <Shelf title="Signed for Another Name" art="✍️">
             <div className="card p-4">
-              <p className="text-[15px] leading-snug">These wallets show here, but only count for the name they signed for.</p>
+              <p className="text-sub leading-snug">These wallets show here, but only count for the name they signed for.</p>
               {foreign.length > 0 ? (
                 <ul className="mt-3 grid gap-2">
                   {foreign.map((a) => (
-                    <li key={`${a.chainId}:${a.account}`} className="flex flex-wrap items-center gap-2 rounded-[18px] bg-wait-bg px-3 py-2 text-[14px]">
+                    <li key={`${a.chainId}:${a.account}`} className="flex flex-wrap items-center gap-2 rounded-inner bg-wait-bg px-3 py-2 text-sub">
                       <Art e="🤝" size={22} />
                       <Addr value={a.account} explorer={m.explorer} />
                       <span className="font-semibold text-wait">{a.check.reason ? `${a.check.reason[0].toUpperCase()}${a.check.reason.slice(1)}` : "Signed for another name"}</span>
@@ -252,7 +252,7 @@ function TeamCard({ names, me, avatar, empty }: { names: string[]; me: string; a
   const shown = names.slice(0, 5)
   return (
     <div className="relative flex items-center justify-center">
-      <div className={cn("relative z-[1] flex h-[118px] w-[190px] -rotate-3 flex-col items-center justify-center gap-1.5 rounded-[24px] bg-white shadow-[0_6px_0_rgba(42,37,80,.06),0_14px_30px_rgba(42,37,80,.14)]", empty && "border-[3px] border-dashed border-faint/50 !bg-white/60 shadow-none")}>
+      <div className={cn("relative z-[1] flex h-[118px] w-[190px] -rotate-3 flex-col items-center justify-center gap-1.5 rounded-box bg-white shadow-[0_6px_0_rgba(42,37,80,.06),0_14px_30px_rgba(42,37,80,.14)]", empty && "border-[3px] border-dashed border-faint/50 !bg-white/60 shadow-none")}>
         {empty ? (
           <Art e="🧩" size={52} className="animate-floaty opacity-70" />
         ) : (
@@ -270,7 +270,7 @@ function TeamCard({ names, me, avatar, empty }: { names: string[]; me: string; a
               <Avatar name={n} size={36} className={cn(n === me && "outline-3 outline-primary")} />
             </span>
           ))}
-          {names.length > 5 ? <span className="-ml-2.5 grid size-9 place-items-center rounded-full bg-primary text-[13px] font-bold text-white ring-4 ring-white">+{names.length - 5}</span> : null}
+          {names.length > 5 ? <span className="-ml-2.5 grid size-9 place-items-center rounded-full bg-primary text-footnote font-bold text-white ring-4 ring-white">+{names.length - 5}</span> : null}
         </div>
       ) : null}
     </div>

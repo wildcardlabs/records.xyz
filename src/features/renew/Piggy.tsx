@@ -123,7 +123,7 @@ export function Piggy({ fill, happy, sleepy, className }: { fill: number; happy?
           </g>
         )}
       </svg>
-      {sleepy ? <span className="absolute top-[4%] right-[2%] text-[clamp(14px,4vw,20px)] font-semibold text-soft animate-floaty">z z</span> : null}
+      {sleepy ? <span className="absolute top-[4%] right-[2%] text-sub sm:text-title3 font-semibold text-soft animate-floaty">z z</span> : null}
     </div>
   )
 }

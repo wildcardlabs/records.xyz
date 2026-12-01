@@ -91,7 +91,7 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
         <span className="t-small mt-0.5 flex items-center gap-1">
           <span className="truncate">{row?.name ? `Now ${row.name}${row.viaDefault ? " (your default)" : ""}` : "No name yet"}</span>
         </span>
-        {pointsBack === false ? <span className="mt-0.5 block text-[13px] font-semibold text-wait">Doesn't point to your wallet here</span> : null}
+        {pointsBack === false ? <span className="mt-0.5 block text-footnote font-semibold text-wait">Doesn't point to your wallet here</span> : null}
       </span>
       {status ?? <span className={cn("btn sm shrink-0", pointsBack === false && "white")}>Set</span>}
     </button>
@@ -111,7 +111,7 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
           <Facts
             items={[
               { label: "Writes", value: <span className="mono">setName("{name}")</span> },
-              { label: "Contract", value: <span className="inline-flex flex-col items-end"><span>{l.registrar}</span><Addr value={target.registrar} explorer={target.explorer} className="text-[14px] text-soft" /></span> },
+              { label: "Contract", value: <span className="inline-flex flex-col items-end"><span>{l.registrar}</span><Addr value={target.registrar} explorer={target.explorer} className="text-sub text-soft" /></span> },
               { label: "For", value: <Addr value={address} explorer={target.explorer} /> },
               { label: "Cost", value: `Gas only, in ETH on ${target.chain.id === 1 ? "Ethereum" : l.title}` },
             ]}

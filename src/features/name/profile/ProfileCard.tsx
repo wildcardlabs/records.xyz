@@ -55,7 +55,7 @@ function ProfileCard({ name, profile: p, loading, avatarSrc, headerSrc, compact,
             <Skel className="h-4 w-40" />
           </div>
         ) : p?.description ? (
-          <p className={cn("mt-2 max-w-[44ch] whitespace-pre-line break-words text-ink/80", compact ? "line-clamp-3 text-[15px]" : "text-[17px] leading-snug")}>{p.description}</p>
+          <p className={cn("mt-2 max-w-[44ch] whitespace-pre-line break-words text-ink/80", compact ? "line-clamp-3 text-sub" : "text-body leading-snug")}>{p.description}</p>
         ) : null}
         {!loading && (p?.location || p?.url || chips) ? (
           <div className="mt-4 flex max-w-full flex-wrap justify-center gap-2">
@@ -75,7 +75,7 @@ function ProfileCard({ name, profile: p, loading, avatarSrc, headerSrc, compact,
         {compact && p && p.socials.length > 0 ? (
           <div className="mt-3 flex flex-wrap justify-center gap-2">
             {p.socials.map((s) => (
-              <span key={s.key} title={`${s.label} · ${s.value}`} className="grid size-10 place-items-center rounded-full text-[20px] animate-popin" style={{ background: socialTint(s.key) }}>
+              <span key={s.key} title={`${s.label} · ${s.value}`} className="grid size-10 place-items-center rounded-full text-title3 animate-popin" style={{ background: socialTint(s.key) }}>
                 <SocialMark keyName={s.key} />
               </span>
             ))}

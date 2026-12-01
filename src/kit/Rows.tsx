@@ -59,7 +59,7 @@ function Row({ lead, title, sub, end, to, href, onClick, more, defaultOpen, clas
 /** label → value pairs inside an expanded row or a card. */
 function Facts({ items, className }: { items: { label: React.ReactNode; value: React.ReactNode }[]; className?: string }) {
   return (
-    <dl className={cn("grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-[18px] bg-paper p-4 text-[15px]", className)}>
+    <dl className={cn("grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 rounded-inner bg-paper p-4 text-sub", className)}>
       {items.map((it, i) => (
         <React.Fragment key={i}>
           <dt className="text-soft">{it.label}</dt>

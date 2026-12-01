@@ -120,7 +120,7 @@ export default function RegisterApp() {
       <div className="col">
         {/* ------------------------------------------------------------ the name */}
         <section className="card mt-1 p-4 sm:p-5">
-          <label className="flex min-h-[60px] items-center gap-2.5 rounded-[20px] bg-paper py-2 pr-2 pl-2.5 ring-primary/40 focus-within:ring-[3px]">
+          <label className="flex min-h-[60px] items-center gap-2.5 rounded-inner bg-paper py-2 pr-2 pl-2.5 ring-primary/40 focus-within:ring-[3px]">
             {name ? <Avatar name={name} size={42} /> : <span className="grid size-[42px] shrink-0 place-items-center"><Art e="🔍" size={28} /></span>}
             <input
               value={typed}
@@ -133,7 +133,7 @@ export default function RegisterApp() {
               spellCheck={false}
               enterKeyHint="go"
               disabled={busy}
-              className="min-w-0 flex-1 bg-transparent text-[clamp(19px,5.4vw,24px)] font-semibold outline-none placeholder:font-medium placeholder:text-faint"
+              className="min-w-0 flex-1 bg-transparent text-title3 sm:text-title2 font-semibold outline-none placeholder:font-medium placeholder:text-faint"
             />
             {typed && !busy ? (
               <button type="button" onClick={() => setTyped("")} aria-label="clear" className="grid size-11 shrink-0 place-items-center rounded-full text-faint hover:bg-sand hover:text-ink">
@@ -189,7 +189,7 @@ export default function RegisterApp() {
             />
             <div className="mt-4 animate-rise" key={mode}>
               {pricing.isLoading ? (
-                <Skel className="h-64 !rounded-[28px]" />
+                <Skel className="h-64 !rounded-card" />
               ) : mode === "budget" ? (
                 <BudgetPanel usdText={usdText} setUsd={setUsd} budget={budgetAmount} decimals={token.decimals} tiers={tierList} costs={costs.map((c) => ceilToCent(c + prem, token.decimals))} seconds={seconds} offer={offer} />
               ) : (
@@ -233,7 +233,7 @@ export default function RegisterApp() {
             <section className="card mt-6 p-5">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[15px] font-semibold text-soft">{name} for {seconds > 0n ? fmtDuration(seconds) : "—"}</div>
+                  <div className="text-sub font-semibold text-soft">{name} for {seconds > 0n ? fmtDuration(seconds) : "—"}</div>
                   <div className="t-title mt-1 tabular">{amount !== undefined ? `${fmtPrice(amount, token.decimals)} ${token.symbol}` : quote.isError ? "—" : seconds >= MIN_SECONDS ? <Skel className="h-8 w-40" /> : "—"}</div>
                 </div>
                 {quote.isError ? <Chip tone="err">Couldn't check</Chip> : amount !== undefined && !quote.isFetching ? <Chip tone="ok" className="animate-popin"><Art e="✅" size={16} /> Checked by ENS</Chip> : null}
@@ -249,10 +249,10 @@ export default function RegisterApp() {
                 ]}
               />
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="text-[15px] font-semibold">Pay with</span>
+                <span className="text-sub font-semibold">Pay with</span>
                 <div className="flex gap-2">
                   {PAY_TOKENS.map((t) => (
-                    <button key={t.symbol} type="button" aria-pressed={token.symbol === t.symbol} onClick={() => { sfx.pop(); setToken(t); setUsd(null) }} className={cn("press flex min-h-11 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold", token.symbol === t.symbol ? "bg-primary text-white shadow-[0_3px_0_var(--primary-d)]" : "bg-sand text-soft")}>
+                    <button key={t.symbol} type="button" aria-pressed={token.symbol === t.symbol} onClick={() => { sfx.pop(); setToken(t); setUsd(null) }} className={cn("press flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sub font-semibold", token.symbol === t.symbol ? "bg-primary text-white shadow-[0_3px_0_var(--primary-d)]" : "bg-sand text-soft")}>
                       <Art e="🪙" size={20} /> {t.symbol}
                     </button>
                   ))}
@@ -267,7 +267,7 @@ export default function RegisterApp() {
                     <Art e="✨" size={24} /> Register {shortName(name!, 16)}
                   </Btn>
                 )}
-                <p className="mt-3 text-center text-[14px] font-medium text-soft">
+                <p className="mt-3 text-center text-sub font-medium text-soft">
                   {!isConnected
                     ? "Connect the wallet that will own it"
                     : tooShort
@@ -287,7 +287,7 @@ export default function RegisterApp() {
 
 function Line({ art, tone, children }: { art: string; tone?: "err"; children: React.ReactNode }) {
   return (
-    <div className={cn("flex items-center gap-2 text-[16px] font-semibold", tone === "err" ? "text-err" : "text-soft")}>
+    <div className={cn("flex items-center gap-2 text-body font-semibold", tone === "err" ? "text-err" : "text-soft")}>
       <Art e={art} size={22} /> <span>{children}</span>
     </div>
   )
@@ -324,7 +324,7 @@ function Progress({ name, flow, setup, onRegister, onRecommit, onRetrySetup, onA
         <div aria-hidden className="pointer-events-none absolute inset-[-60%] animate-[spin_18s_linear_infinite] bg-[repeating-conic-gradient(var(--ok-bg)_0_15deg,var(--cloud)_15deg_30deg)] opacity-80" />
         <div className="relative">
           <Mascot size={120} mood="happy" className="mx-auto" />
-          <div className="mt-3 text-[18px] font-semibold text-purple">It's yours!</div>
+          <div className="mt-3 text-body font-semibold text-purple">It's yours!</div>
           <h2 className="t-title mt-1 break-words">{name}</h2>
           <Facts className="mt-5 bg-white/85 text-left" items={[{ label: "Transaction", value: <Addr value={flow.hash} kind="tx" chars={5} /> }]} />
           <div className="mt-5 grid grid-cols-2 gap-3">
@@ -352,7 +352,7 @@ function Progress({ name, flow, setup, onRegister, onRecommit, onRetrySetup, onA
           const done = i < at
           const now = i === at
           return (
-            <li key={s.title} className={cn("flex items-center gap-3 rounded-[22px] p-3", now ? "bg-lilac" : "bg-paper", !done && !now && "opacity-60")}>
+            <li key={s.title} className={cn("flex items-center gap-3 rounded-inner p-3", now ? "bg-lilac" : "bg-paper", !done && !now && "opacity-60")}>
               <span className={cn("grid size-12 shrink-0 place-items-center rounded-full bg-white", now && "animate-pulse-soft")}>
                 {done ? <Art e="✅" size={26} /> : <Art e={s.art} size={26} />}
               </span>
@@ -375,7 +375,7 @@ function Progress({ name, flow, setup, onRegister, onRecommit, onRetrySetup, onA
 
       <div className="mt-5">
         {flow.kind === "committing" || flow.kind === "registering" ? (
-          <div className="flex items-center justify-center gap-3 rounded-[20px] bg-paper p-4 text-[16px] font-semibold">
+          <div className="flex items-center justify-center gap-3 rounded-inner bg-paper p-4 text-body font-semibold">
             <Art e={flow.stage.state === "sign" ? "👛" : "⏳"} size={26} className="animate-pulse-soft" />
             {flow.stage.state === "sign" ? WHAT_SIGN[flow.stage.what] : WHAT_MINING[flow.stage.what]}
           </div>
@@ -410,7 +410,7 @@ function Countdown({ until }: { until: number }) {
   const share = Math.min(1, left / 61)
   return (
     <span className="relative grid size-14 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(var(--primary) ${share * 360}deg, var(--sand) 0)` }} aria-label={`${left} seconds left`}>
-      <span className="grid size-11 place-items-center rounded-full bg-white text-[16px] font-bold tabular">{left}</span>
+      <span className="grid size-11 place-items-center rounded-full bg-white text-body font-bold tabular">{left}</span>
     </span>
   )
 }

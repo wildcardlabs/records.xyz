@@ -15,7 +15,7 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   return (
     <Sheet open={open} onOpenChange={(o) => { setConfirm(false); onOpenChange(o) }} title="Settings" art="⚙️">
       <div className="flex flex-col gap-3 pb-4">
-        <div className="flex items-center gap-3 rounded-[22px] bg-paper p-4">
+        <div className="flex items-center gap-3 rounded-inner bg-paper p-4">
           <Art e={muted ? "🔇" : "🔊"} size={36} />
           <div className="min-w-0 flex-1">
             <div className="t-h3">Sounds</div>
@@ -23,7 +23,7 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           </div>
           <Switch label="Sounds" on={!muted} onChange={(on) => { setMuted(!on); if (on) sfx.yay() }} />
         </div>
-        <div className="flex items-center gap-3 rounded-[22px] bg-paper p-4">
+        <div className="flex items-center gap-3 rounded-inner bg-paper p-4">
           <Art e="📒" size={36} />
           <div className="min-w-0 flex-1">
             <div className="t-h3">Sticker Book</div>
@@ -35,7 +35,7 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             <Btn size="sm" tone="white" disabled={got === 0} onClick={() => setConfirm(true)}>Reset</Btn>
           )}
         </div>
-        <div className="flex items-center gap-3 rounded-[22px] bg-paper p-4">
+        <div className="flex items-center gap-3 rounded-inner bg-paper p-4">
           <Art e="📜" size={36} />
           <div className="min-w-0 flex-1">
             <div className="t-h3">Recent</div>
@@ -43,7 +43,7 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           </div>
           <Btn size="sm" tone="white" onClick={() => { forgetRecent(); toast("Recent names cleared") }}>Clear</Btn>
         </div>
-        <p className="mt-3 text-center text-[13px] font-medium text-soft">© NamePass LLC</p>
+        <p className="mt-3 text-center text-footnote font-medium text-soft">© NamePass LLC</p>
       </div>
     </Sheet>
   )

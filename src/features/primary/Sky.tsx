@@ -25,13 +25,13 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
   useEffect(() => setMotion(!reduced()), [])
 
   return (
-    <section className="relative mt-1 overflow-hidden rounded-[32px] px-4 pt-4 pb-5 shadow-[var(--shadow)] sm:px-6" style={{ background: "linear-gradient(170deg, var(--lilac), var(--ice) 75%)" }}>
+    <section className="relative mt-1 overflow-hidden rounded-card px-4 pt-4 pb-5 shadow-[var(--shadow)] sm:px-6" style={{ background: "linear-gradient(170deg, var(--lilac), var(--ice) 75%)" }}>
 
       <div className="relative flex items-center gap-3">
         <Avatar name={homeName} seed={address} size={44} />
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-semibold text-soft">Your wallet</div>
-          <Addr value={address} chars={4} className="text-[15px]" />
+          <div className="text-footnote font-semibold text-soft">Your wallet</div>
+          <Addr value={address} chars={4} className="text-sub" />
         </div>
       </div>
 
@@ -39,7 +39,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
         <div className="relative my-8 text-center">
           <Art e="🔭" size={64} />
           <p className="t-h3 mt-2">Couldn't load your primary names</p>
-          <button type="button" className="mt-1 text-[15px] font-semibold text-primary underline" onClick={onRetry}>Try again</button>
+          <button type="button" className="mt-1 text-sub font-semibold text-primary underline" onClick={onRetry}>Try again</button>
         </div>
       ) : (
         <>
@@ -47,7 +47,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
           <div className="relative mt-3 flex justify-center">
             <Body onClick={onTap && sun ? () => onTap(targetKey(sun.target)) : undefined} label="your default">
               {loading || !sun ? <Skel className="!rounded-full" style={{ width: 84, height: 84 }} /> : <Sun lit={!!sun.name} {...mark(sun)} size={84} />}
-              <span className="mt-1 text-[15px] font-semibold leading-tight">Your Default</span>
+              <span className="mt-1 text-sub font-semibold leading-tight">Your Default</span>
               <NameLine loading={loading} name={sun?.name ?? null} on={!!mark(sun).star} />
             </Body>
           </div>
@@ -73,7 +73,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
               return (
                 <Body key={targetKey(t)} onClick={onTap ? () => onTap(targetKey(t)) : undefined} label={l.title}>
                   {loading || !row ? <Skel className="!rounded-full sm:!size-[76px]" style={{ width: 56, height: 56 }} /> : <Planet hue={l.hue} ring={l.ring} lit={!!row.name} {...mark(row)} size={56} className="sm:!size-[76px]" />}
-                  <span className="mt-1 text-[14px] font-semibold leading-tight">{l.title}</span>
+                  <span className="mt-1 text-sub font-semibold leading-tight">{l.title}</span>
                   <NameLine loading={loading} name={row?.name ?? null} via={row?.viaDefault} on={!!mark(row).star} />
                 </Body>
               )
@@ -81,7 +81,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
           </div>
 
           {/* the key: what the beams, stars and warnings mean */}
-          <div className="relative mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-[18px] bg-white/60 px-3 py-2 text-[12.5px] font-semibold text-soft">
+          <div className="relative mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-inner bg-white/60 px-3 py-2 text-caption font-semibold text-soft">
             <span className="flex items-center gap-1"><span className="inline-block h-[3px] w-5 rounded-full bg-[repeating-linear-gradient(90deg,var(--sun)_0_4px,transparent_4px_8px)]" /> uses your default</span>
             <span>no beam: set on its own</span>
             <span className="flex items-center gap-1"><Art e="⭐" size={14} /> apps show it</span>
@@ -95,7 +95,7 @@ function Sky({ address, rows, shownOn, loading, error, onRetry, onTap }: { addre
               ))}
             </div>
           ) : null}
-          <p className="relative mt-1.5 text-center text-[14px] font-semibold text-soft">
+          <p className="relative mt-1.5 text-center text-sub font-semibold text-soft">
             {loading ? "Loading…" : shown === 5 ? "Every chain shows your name!" : `${shown} of 5 show your name.`}
           </p>
         </>
@@ -108,7 +108,7 @@ function Body({ onClick, label, children }: { onClick?: () => void; label: strin
   const cls = "flex min-w-0 flex-col items-center text-center"
   if (!onClick) return <div className={cls}>{children}</div>
   return (
-    <button type="button" onClick={onClick} aria-label={`Set ${label}`} className={cn(cls, "press rounded-[20px] px-1 py-1")}>
+    <button type="button" onClick={onClick} aria-label={`Set ${label}`} className={cn(cls, "press rounded-inner px-1 py-1")}>
       {children}
     </button>
   )
@@ -117,7 +117,7 @@ function Body({ onClick, label, children }: { onClick?: () => void; label: strin
 function NameLine({ loading, name, via, on }: { loading: boolean; name: string | null; via?: boolean; on?: boolean }) {
   if (loading) return <Skel className="mt-1 h-3.5 w-14" />
   return (
-    <span className={cn("mt-0.5 flex max-w-full items-center justify-center gap-0.5 text-[12.5px] leading-tight", on ? "font-semibold text-ok" : name ? "font-medium text-ink" : "text-soft")}>
+    <span className={cn("mt-0.5 flex max-w-full items-center justify-center gap-0.5 text-caption leading-tight", on ? "font-semibold text-ok" : name ? "font-medium text-ink" : "text-soft")}>
       {via ? <Art e="☀️" size={13} className="shrink-0" /> : null}
       <span className="truncate">{name ?? "No name"}</span>
     </span>

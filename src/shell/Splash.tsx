@@ -41,11 +41,11 @@ function Blobs() {
 function Welcome({ hello, still }: { hello: string; still?: boolean }) {
   return (
     <>
-      <p className="text-[clamp(16px,4.4vw,22px)] font-semibold tracking-[.02em] text-primary">records.xyz</p>
+      <p className="text-body sm:text-title3 font-semibold tracking-[.02em] text-primary">records.xyz</p>
       {/* the mascot stands in the scene, its shadow on the page, rather than framed in a circle */}
       <Mascot size="min(50vmin, 260px)" mood={still ? "idle" : "wave"} still={still} className="my-[1vmin]" />
       <h1 className="text-[clamp(34px,9.5vmin,64px)] leading-[1.05] font-semibold">{hello}</h1>
-      <p className="max-w-[20em] text-[clamp(16px,4.2vw,20px)] leading-snug text-soft">
+      <p className="max-w-[20em] text-body sm:text-title3 leading-snug text-soft">
         Level up your <EnsMark className="mx-[0.1em]" /> name.
       </p>
     </>
@@ -128,17 +128,17 @@ function Splash() {
             <Mascot size="clamp(90px, 26vmin, 140px)" mood="think" />
             <h1 className="-mt-2 text-[clamp(30px,8vmin,48px)] leading-tight font-semibold">How do you want to start?</h1>
             <div className="grid w-full auto-rows-fr grid-cols-2 gap-[clamp(12px,3.4vmin,20px)]">
-              <button type="button" onClick={() => pick("wallet")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-[28px] bg-butter p-3 sm:p-4">
+              <button type="button" onClick={() => pick("wallet")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-card bg-butter p-3 sm:p-4">
                 <Art e="👛" size="clamp(64px, 20vmin, 110px)" />
                 {/* both titles break the same way: two lines on phones, one on wider screens */}
-                <span className="text-[clamp(17px,4.6vw,22px)] leading-tight font-semibold">
+                <span className="text-body sm:text-title3 leading-tight font-semibold">
                   <span className="block sm:inline">Connect</span> a Wallet
                 </span>
                 <span className="t-small whitespace-nowrap">Edit your names</span>
               </button>
-              <button type="button" onClick={() => pick("look")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-[28px] bg-lilac p-3 sm:p-4">
+              <button type="button" onClick={() => pick("look")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-card bg-lilac p-3 sm:p-4">
                 <Art e="🔍" size="clamp(64px, 20vmin, 110px)" />
-                <span className="text-[clamp(17px,4.6vw,22px)] leading-tight font-semibold">
+                <span className="text-body sm:text-title3 leading-tight font-semibold">
                   <span className="block sm:inline">Look Up</span> a Name
                 </span>
                 <span className="t-small whitespace-nowrap">See any name</span>

@@ -129,7 +129,7 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
             ) : null}
             {mine.isLoading ? (
               <Rail>
-                {[0, 1, 2].map((i) => <Skel key={i} className="aspect-[1/1.12] !rounded-[24px]" />)}
+                {[0, 1, 2].map((i) => <Skel key={i} className="aspect-[1/1.12] !rounded-box" />)}
               </Rail>
             ) : (
               <Rail>
@@ -146,7 +146,7 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
 
       <Step n={2} done={allSet} title="Set It" art="✍️">
         {!name ? (
-          <div className="flex flex-col items-center rounded-[28px] border-[3px] border-dashed border-sand px-6 py-8 text-center">
+          <div className="flex flex-col items-center rounded-card border-[3px] border-dashed border-sand px-6 py-8 text-center">
             <Art e="🏷️" size={56} className="opacity-50 grayscale" />
             <p className="t-h3 mt-3 text-soft">Pick a name first</p>
           </div>
@@ -276,7 +276,7 @@ function Disconnected({ name }: { name: string | null }) {
           {/* the arrow stays with the address, so a narrow screen breaks before the name */}
           <span className="flex items-center gap-2">
             <span className="pill mono text-soft">0x8f3c…21ab</span>
-            <span className="text-[22px] font-bold text-primary">→</span>
+            <span className="text-title3 font-bold text-primary">→</span>
           </span>
           <span className={cn("pill animate-popin [animation-delay:.3s]")}><Art e="⭐" size={18} /> {name ?? "you.eth"}</span>
         </div>

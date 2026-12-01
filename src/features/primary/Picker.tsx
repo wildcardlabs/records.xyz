@@ -28,12 +28,12 @@ function Picker({ open, onOpenChange, names, loading, current, picked, onPick }:
         </label>
         <Btn type="submit" className="!min-h-[56px]" disabled={!typed}>Use it</Btn>
       </form>
-      {text && !typed && q.length > 2 ? <p className="mt-2 px-1 text-[14px] font-medium text-soft">Type a full name, like alice.eth</p> : null}
+      {text && !typed && q.length > 2 ? <p className="mt-2 px-1 text-sub font-medium text-soft">Type a full name, like alice.eth</p> : null}
 
-      <div className="mt-5 mb-2 px-1 text-[15px] font-semibold">Your names</div>
+      <div className="mt-5 mb-2 px-1 text-sub font-semibold">Your names</div>
       {loading ? (
         <div className="grid gap-2">
-          {[0, 1, 2].map((i) => <Skel key={i} className="h-16 !rounded-[20px]" />)}
+          {[0, 1, 2].map((i) => <Skel key={i} className="h-16 !rounded-inner" />)}
         </div>
       ) : list.length === 0 ? (
         <Empty mood="think" title={q ? "None of your names match" : "No names in this wallet"} body={typed ? `Tap "Use it" to pick ${typed}.` : undefined} className="!py-6" />
