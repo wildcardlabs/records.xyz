@@ -106,7 +106,7 @@ function Group({ art, title, children }: { art: string; title: string; children:
       <h3 className="mb-2 flex items-center gap-2 px-1 text-[16px] font-semibold text-soft">
         <Art e={art} size={22} /> {title}
       </h3>
-      {Array.isArray(children) ? <Rows className="!shadow-none ring-2 ring-sand">{children}</Rows> : children}
+      {Array.isArray(children) ? <Rows className="!shadow-none !bg-paper">{children}</Rows> : children}
     </section>
   )
 }

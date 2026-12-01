@@ -38,7 +38,7 @@ function Picker({ open, onOpenChange, names, loading, current, picked, onPick }:
       ) : list.length === 0 ? (
         <Empty mood="think" title={q ? "None of your names match" : "No names in this wallet"} body={typed ? `Tap "Use it" to pick ${typed}.` : undefined} className="!py-6" />
       ) : (
-        <Rows className="mb-4 !shadow-none ring-2 ring-sand">
+        <Rows className="mb-4 !shadow-none !bg-paper">
           {list.map((n) => (
             <Row
               key={n}

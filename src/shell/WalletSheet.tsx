@@ -87,7 +87,7 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
           <p className="t-small mt-1">Install a wallet extension, or open this page in your wallet app.</p>
         </div>
       ) : (
-        <Rows className="!shadow-none ring-2 ring-sand">
+        <Rows className="!shadow-none !bg-paper">
           {visible.map((c) => (
             <Row
               key={c.uid}

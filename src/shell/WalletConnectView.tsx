@@ -160,7 +160,7 @@ function WalletList({ uri, android, onOpen }: { uri: string | null; android: boo
     <div className="flex flex-col gap-2">
       <label className="relative block">
         <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-faint" strokeWidth={2.6} />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search wallets" aria-label="Search wallets" className="h-12 w-full rounded-[18px] bg-paper pr-4 pl-11 text-[16px] font-medium outline-none ring-2 ring-sand focus:ring-primary" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search wallets" aria-label="Search wallets" className="h-12 w-full rounded-[18px] bg-paper pr-4 pl-11 text-[16px] font-medium outline-none focus:ring-2 focus:ring-primary" />
       </label>
       <div className={android ? "max-h-[32dvh] overflow-y-auto" : "max-h-[42dvh] overflow-y-auto"}>
         {!uri || !shown ? (
@@ -222,7 +222,7 @@ function WalletConnectView({ pairing, onRetry }: { pairing: Pairing; onRetry: ()
   if (!phone) {
     return (
       <div className="flex flex-col gap-3 pb-2">
-        <div className="mx-auto grid size-[232px] place-items-center rounded-[24px] bg-white p-3 ring-2 ring-sand">
+        <div className="mx-auto size-[232px] rounded-[24px] bg-white p-3.5 shadow-[var(--shadow)]">
           {uri ? <Qr value={uri} /> : <Skel className="size-full !rounded-[12px]" />}
         </div>
         <p className="t-small text-center">Scan with your phone's wallet app.</p>
