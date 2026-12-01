@@ -9,11 +9,7 @@ import type { NameModel } from "../model"
 import { ChainBadge, ContentMark, SocialMark, contentTint, socialTint } from "./marks"
 import { chainTitle, recordTitle, shortHash, siteFor, siteKind, targetTitle, host } from "./site"
 import { Link } from "react-router-dom"
-import { REDIRECT_CONTENTHASH } from "@/lib/ens/redirect"
-import { contenthashDef, decodeValue } from "@/lib/records"
-
-/** the redirect page, as the profile shows a content hash (ipfs://…) */
-const REDIRECT_SITE = decodeValue(contenthashDef, REDIRECT_CONTENTHASH)
+import { isRedirectSite } from "@/lib/ens/redirect"
 
 /** One social as a chunky card: its brand mark, the network, the handle. Tapping opens it (or copies a Discord name). */
 function LinkCard({ s }: { s: Social }) {
@@ -66,7 +62,7 @@ function LinksShelf({ p }: { p: Profile }) {
 function SiteShelf({ p, name }: { p: Profile; name: string }) {
   if (!p.contenthash) return null
   const ch = p.contenthash
-  if (ch === REDIRECT_SITE) {
+  if (isRedirectSite(ch)) {
     return (
       <Shelf title="Redirect" art="🪧">
         <Link to={`/${name}/redirect`} className="card press flex items-center gap-3 p-4 sm:p-5">

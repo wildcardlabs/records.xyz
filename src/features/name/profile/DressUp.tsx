@@ -6,7 +6,9 @@ import { Art, Btn, Chip, Dots, Icon, Round, Skel, Tile, HScroll } from "@/kit"
 import { sfx } from "@/game"
 import { canonicalKey, withLabel } from "@/lib/ens/profile"
 import { COIN_TYPE_DEFAULT, type RecordDef, addressDef, contenthashDef, isEvmCoinType, searchDefs, textDef } from "@/lib/records"
+import { Link } from "react-router-dom"
 import { ACCEPT, type ImageKind, fitImage, uploadImage } from "@/lib/imageUpload"
+import { isRedirectSite } from "@/lib/ens/redirect"
 import type { NameModel } from "../model"
 import { ProfileCard } from "./ProfileCard"
 import { ChainBadge, ContentMark, SocialMark, contentTint, socialTint } from "./marks"
@@ -85,7 +87,7 @@ function RecordField({ def, w, m, focus, onUploaded }: { def: RecordDef; w: Ward
     : id === "text:header" ? "A wide picture for the top of your profile"
     : def.kind === "address" && def.arg === COIN_TYPE_DEFAULT ? "Used on chains with no address of their own"
     : def.kind === "address" ? (def.longName && def.longName.toLowerCase() !== title.toLowerCase() ? def.longName : undefined)
-    : def.kind === "contenthash" ? (siteFor(m.name, value.trim()) ? `Opens at ${m.name}.limo` : "Opens in browsers that support ENS")
+    : def.kind === "contenthash" ? (isRedirectSite(value) ? undefined : siteFor(m.name, value.trim()) ? `Opens at ${m.name}.limo` : "Opens in browsers that support ENS")
     : def.kind === "abi" ? "Hex bytes starting with 0x"
     : def.kind === "interface" ? "The contract that implements it"
     : key && ["com.twitter", "com.github", "xyz.farcaster", "org.telegram", "com.discord", "com.linkedin", "com.reddit"].includes(key) ? "Just the username, no @"
@@ -468,7 +470,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
                 <RecordField key={d.id} def={d} w={w} m={m} focus={focusId === d.id} onUploaded={uploaded} />
               ))}
               {step === "picture" ? <Swatches w={w} /> : null}
-              {step === "site" ? <SchemePicks w={w} /> : null}
+              {step === "site" ? <SchemePicks w={w} name={m.name} /> : null}
               {addable.length ? (
                 <div>
                   <p className="mb-2 px-1 text-[15px] font-semibold">Add more</p>
@@ -517,8 +519,21 @@ const SCHEMES = [
 ]
 
 /** the content hash kinds as tappable starters, and what the typed one is */
-function SchemePicks({ w }: { w: Wardrobe }) {
+function SchemePicks({ w, name }: { w: Wardrobe; name: string }) {
   const value = (w.values.contenthash ?? "").trim()
+  if (isRedirectSite(value)) {
+    const to = (w.values["text:url"] ?? "").trim().replace(/^https?:\/\//i, "").replace(/\/$/, "")
+    return (
+      <Link to={`/${name}/redirect`} className="press flex items-center gap-3 rounded-[22px] bg-paper p-4">
+        <Art e="🪧" size={40} className="shrink-0" />
+        <span className="min-w-0 flex-1">
+          <span className="t-h3 block">It's a redirect</span>
+          <span className="t-small block truncate">{to ? `Goes to ${to}` : "No destination yet"}</span>
+        </span>
+        <Icon name="arrow" className="text-[22px] text-soft" />
+      </Link>
+    )
+  }
   return (
     <div>
       <p className="mb-2 px-1 text-[15px] font-semibold">{value ? "It's a…" : "Start with"}</p>

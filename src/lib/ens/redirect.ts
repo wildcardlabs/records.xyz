@@ -5,6 +5,10 @@
  * namepoint, so both apps agree on what "redirect on" means.
  */
 export const REDIRECT_CONTENTHASH = "0xe3010170122086c5144fe51e4f19beb9b98388f0a0165fa6927e47c96d90968b861d99d45e49"
+/** the same page as it's typed and shown in a content hash field */
+export const REDIRECT_SITE = "ipfs://bafybeiegyuke7zi6j4m35onzqoepbiawl6tje7shzfwzbfulqyoztvc6je"
+/** a content hash as typed (ipfs://…) is the redirect page */
+export const isRedirectSite = (text: string | null | undefined) => !!text && text.trim().toLowerCase() === REDIRECT_SITE
 export const CONTENTHASH_ID = "contenthash"
 export const URL_ID = "text:url"
 
