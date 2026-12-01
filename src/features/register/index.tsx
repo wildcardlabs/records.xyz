@@ -10,7 +10,7 @@ import { cheer, sfx } from "@/game"
 import { useRentPricing } from "@/hooks/useRenew"
 import { publicClient } from "@/lib/ens/clients"
 import { fetchAvailability, fetchLimits, quoteRegistration } from "@/lib/ens/register"
-import { PAY_TOKENS, type PayToken, YEAR, fmtDuration, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, spendable, tierFor, yearsToSeconds } from "@/lib/ens/renew"
+import { PAY_TOKENS, type PayToken, YEAR, ceilToCent, fmtDuration, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
 import { shortAddr, shortName } from "@/lib/format"
 import { textDef, validateValue } from "@/lib/records"
 import { ConnectButton } from "@/features/primary/bits"
@@ -76,12 +76,10 @@ export default function RegisterApp() {
   // a recently released name carries a premium on top, the same for any term, falling every second
   const premium = useQuery({ queryKey: ["register-premium", label, token.address], queryFn: () => quoteRegistration(publicClient(MAINNET), label!, YEAR, token.address).then((q) => q.premium), enabled: !!label && open, staleTime: 60_000 })
   const prem = premium.data ?? 0n
-  const oneYear = pricing.data ? priceFor(pricing.data, priceLabel, YEAR) + prem : 0n
+  const oneYear = pricing.data ? ceilToCent(priceFor(pricing.data, priceLabel, YEAR) + prem, token.decimals) : 0n
   const usdText = usd ?? (oneYear > 0n ? fmtToken(oneYear, token.decimals) : "")
   const budgetAmount = parseDollars(usdText, token.decimals)
-  // what the budget can pay: any price that still shows as at most it ($14.00 buys 14.000037 USDC)
-  const spend = budgetAmount !== null ? spendable(budgetAmount, token.decimals) : null
-  const solution = useMemo(() => (mode === "budget" && pricing.data && label && spend !== null && spend > prem ? solveBudget(pricing.data, label, spend - prem) : null), [mode, pricing.data, label, spend, prem])
+  const solution = useMemo(() => (mode === "budget" && pricing.data && label && budgetAmount !== null && budgetAmount > prem ? solveBudget(pricing.data, label, budgetAmount - prem) : null), [mode, pricing.data, label, budgetAmount, prem])
   const seconds = useMemo(() => {
     if (mode === "budget") return solution?.duration ?? 0n
     const y = Number(years)
@@ -97,7 +95,7 @@ export default function RegisterApp() {
   })
   const amount = quote.data && quote.data.duration === seconds && quote.data.token === token.address ? quote.data.amount : undefined
   const tier = pricing.data && seconds > 0n ? tierFor(pricing.data, seconds) : null
-  const offer = useMemo(() => (open ? nextOffer(solution, spend !== null ? spend - prem : null, pricing.data, token.decimals) : null), [open, solution, spend, prem, pricing.data, token.decimals])
+  const offer = useMemo(() => (open ? nextOffer(solution, budgetAmount !== null ? budgetAmount - prem : null, pricing.data, token.decimals) : null), [open, solution, budgetAmount, prem, pricing.data, token.decimals])
   const tip = useMemo(() => (open && mode === "duration" ? durationTip(pricing.data, label ?? undefined, seconds, token.decimals) : null), [open, mode, pricing.data, label, seconds, token.decimals])
   const perYear = amount && seconds > 0n ? ((amount - prem) * YEAR) / seconds : null
 
@@ -193,7 +191,7 @@ export default function RegisterApp() {
               {pricing.isLoading ? (
                 <Skel className="h-64 !rounded-[28px]" />
               ) : mode === "budget" ? (
-                <BudgetPanel usdText={usdText} setUsd={setUsd} budget={spend} decimals={token.decimals} tiers={tierList} costs={costs.map((c) => c + prem)} seconds={seconds} offer={offer} />
+                <BudgetPanel usdText={usdText} setUsd={setUsd} budget={budgetAmount} decimals={token.decimals} tiers={tierList} costs={costs.map((c) => c + prem)} seconds={seconds} offer={offer} />
               ) : (
                 <DurationPanel years={years} setYears={setYears} durKind="years" setDurKind={() => {}} untilDate="" setUntilDate={() => {}} seconds={seconds} derivedDate={seconds > 0n ? niceDate(BigInt(Math.floor(Date.now() / 1000)) + seconds) : undefined} dateError={tooShort ? `At least ${minDays} days` : null} />
               )}

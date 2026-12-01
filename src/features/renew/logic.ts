@@ -1,4 +1,4 @@
-import { type Pricing, type Solution, type Tier, YEAR, priceFor, solveBudget, tierFor, tiers } from "@/lib/ens/renew"
+import { type Pricing, type Solution, type Tier, YEAR, ceilToCent, priceFor, solveBudget, tierFor, tiers } from "@/lib/ens/renew"
 
 export const MAINNET = 1
 export { REFERRER } from "@/lib/ens/referrer"
@@ -43,9 +43,9 @@ export function discountTiers(p: Pricing): Tier[] {
     .sort((a, b) => (a.start < b.start ? -1 : 1))
 }
 
-/** what each discount tier's entry costs for this label, exactly (shown to the nearest cent) */
-export function tierCosts(p: Pricing, label: string, _decimals: number): bigint[] {
-  return discountTiers(p).map((t) => priceFor(p, label, t.start))
+/** what each discount tier's entry costs for this label, rounded up to the cent */
+export function tierCosts(p: Pricing, label: string, decimals: number): bigint[] {
+  return discountTiers(p).map((t) => ceilToCent(priceFor(p, label, t.start), decimals))
 }
 
 /** the budget slider runs to 1.6× the best tier's entry price, so the sweet spot sits at the top of the comfortable range */
@@ -54,12 +54,12 @@ export const sliderMax = (costs: bigint[]) => (costs.length ? (costs[costs.lengt
 export type Offer = { years: number; off: number; cost: bigint; extraAmount: bigint; extraDuration: bigint }
 
 /** the next tier up, when it is within reach of the budget (at most 35% more) */
-export function nextOffer(solution: Solution | null, budget: bigint | null, p: Pricing | undefined, _decimals: number): Offer | null {
+export function nextOffer(solution: Solution | null, budget: bigint | null, p: Pricing | undefined, decimals: number): Offer | null {
   const n = solution?.nextTier
   if (!n || budget === null || budget <= 0n) return null
   if (Number(n.extraAmount) > Number(budget) * 0.35) return null
   const t = p ? tierFor(p, n.duration) : null
-  return { years: t?.years ?? 0, off: n.discountBps / 100, cost: n.amount, extraAmount: n.extraAmount, extraDuration: n.extraDuration }
+  return { years: t?.years ?? 0, off: n.discountBps / 100, cost: ceilToCent(n.amount, decimals), extraAmount: n.extraAmount, extraDuration: n.extraDuration }
 }
 
 /** the picture for a discount tier: a star, a shining star, then the diamond (the Six-Year Club) */
@@ -85,7 +85,7 @@ export function durationTip(p: Pricing | undefined, label: string | undefined, s
   if (!sol) return null
   if (sol.duration > seconds + DAY_SECONDS) {
     const t = tierFor(p, sol.duration)
-    if (t.start > seconds) return { kind: "longer-cheaper", years: t.years, off: t.off, price, tierPrice: priceFor(p, label, t.start) }
+    if (t.start > seconds) return { kind: "longer-cheaper", years: t.years, off: t.off, price, tierPrice: ceilToCent(priceFor(p, label, t.start), decimals) }
   }
   const offer = nextOffer(sol, price, p, decimals)
   return offer ? { kind: "nudge", offer } : null

@@ -103,13 +103,6 @@ const cent = (decimals: number) => 10n ** BigInt(decimals) / 100n
 /** round a token amount up to the cent */
 export const ceilToCent = (amount: bigint, decimals: number) => ceilDiv(amount, cent(decimals)) * cent(decimals)
 
-/**
- * The most a budget can pay: anything that still shows as at most the budget, to the cent. The
- * oracle prices by the second, so a term is a few millionths of a dollar over its round price
- * (two years: 14.000037 USDC). A $14.00 budget buys it, and the price shows as $14.00.
- */
-export const spendable = (budget: bigint, decimals: number) => budget + cent(decimals) / 2n - 1n
-
 /** "27.01" → token units; null when it is not a plain decimal amount */
 export function parseDollars(text: string, decimals: number): bigint | null {
   const m = text.trim().replace(/^\$/, "").replace(/,/g, "").match(/^(\d*)(?:\.(\d{0,6}))?$/)

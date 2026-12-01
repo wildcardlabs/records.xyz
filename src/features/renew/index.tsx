@@ -7,7 +7,7 @@ import { cn } from "cn"
 import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Faq, Icon, Screen, Segmented, Sheet, Skel, TopBar, TxSteps, type TxPhase } from "@/kit"
 import { award, cheer, sfx } from "@/game"
 import { useRenewInfo, useRenewQuote, useRentPricing } from "@/hooks/useRenew"
-import { PAY_TOKENS, type PayToken, RENEW, type Tier, YEAR, fmtDuration, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, spendable, tierFor, yearsToSeconds } from "@/lib/ens/renew"
+import { PAY_TOKENS, type PayToken, RENEW, type Tier, YEAR, ceilToCent, fmtDuration, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
 import { daysUntil, fmtDate, isSoon, shortAddr, shortName } from "@/lib/format"
 import { ConnectButton } from "@/features/primary/bits"
 import { Extensions } from "./Extensions"
@@ -68,14 +68,12 @@ export default function RenewApp() {
   const tierList = useMemo(() => (pricing.data ? discountTiers(pricing.data) : []), [pricing.data])
   const costs = useMemo(() => (pricing.data ? tierCosts(pricing.data, priceLabel, token.decimals) : []), [pricing.data, priceLabel, token.decimals])
   // the budget starts at one year for this name, the usual ask; the nudge under the slider offers the bigger tiers
-  const oneYear = pricing.data ? priceFor(pricing.data, priceLabel, YEAR) : 0n
+  const oneYear = pricing.data ? ceilToCent(priceFor(pricing.data, priceLabel, YEAR), token.decimals) : 0n
   const defaultUsd = oneYear > 0n ? fmtToken(oneYear, token.decimals) : ""
   const usdText = usd ?? defaultUsd
   const budgetAmount = parseDollars(usdText, token.decimals)
-  // what the budget can pay: any price that still shows as at most it ($14.00 buys 14.000037 USDC)
-  const spend = budgetAmount !== null ? spendable(budgetAmount, token.decimals) : null
   // ens-budget's solver, run locally on every change so the pig and the cards answer at once
-  const solution = useMemo(() => (mode === "budget" && pricing.data && label && spend !== null ? solveBudget(pricing.data, label, spend) : null), [mode, pricing.data, label, spend])
+  const solution = useMemo(() => (mode === "budget" && pricing.data && label && budgetAmount !== null ? solveBudget(pricing.data, label, budgetAmount) : null), [mode, pricing.data, label, budgetAmount])
 
   const wantedSeconds = useMemo(() => {
     if (mode === "duration") {
@@ -92,13 +90,13 @@ export default function RenewApp() {
   }, [mode, years, durKind, untilDate, info.data?.expiry, solution])
   // the contract-confirmed quote: ens-budget's quoteRenewal for a budget, getRenewPrice for a term
   const quote = useRenewQuote(
-    mode === "budget" ? { mode, label, token: token.address, budget: spend } : { mode, label, token: token.address, renewer: info.data?.renewer ?? null, duration: wantedSeconds, pricing: pricing.data },
+    mode === "budget" ? { mode, label, token: token.address, budget: budgetAmount } : { mode, label, token: token.address, renewer: info.data?.renewer ?? null, duration: wantedSeconds, pricing: pricing.data },
     renewable
   )
   const seconds = quote.data?.duration ?? wantedSeconds
   const amount = quote.data?.amount
   const tier = pricing.data && seconds > 0n ? tierFor(pricing.data, seconds) : null
-  const offer = useMemo(() => (renewable ? nextOffer(solution, spend, pricing.data, token.decimals) : null), [renewable, solution, spend, pricing.data, token.decimals])
+  const offer = useMemo(() => (renewable ? nextOffer(solution, budgetAmount, pricing.data, token.decimals) : null), [renewable, solution, budgetAmount, pricing.data, token.decimals])
   // by years or by date: is a longer term cheaper, or a discount a small top-up away? (ens-budget's solver)
   const tip = useMemo(() => (renewable && mode === "duration" ? durationTip(pricing.data, label, wantedSeconds, token.decimals) : null), [renewable, mode, pricing.data, label, wantedSeconds, token.decimals])
   const perYear = amount && seconds > 0n ? (amount * YEAR) / seconds : null
@@ -141,7 +139,7 @@ export default function RenewApp() {
       setDurKind("years")
       setYears(String(y))
     } else if (pricing.data && label) {
-      setUsd(fmtToken(priceFor(pricing.data, label, BigInt(y) * YEAR), token.decimals))
+      setUsd(fmtToken(ceilToCent(priceFor(pricing.data, label, BigInt(y) * YEAR), token.decimals), token.decimals))
     }
   }
 
@@ -226,7 +224,7 @@ export default function RenewApp() {
               {pricing.isLoading ? (
                 <Skel className="h-64 !rounded-[28px]" />
               ) : mode === "budget" ? (
-                <BudgetPanel usdText={usdText} setUsd={setUsd} budget={spend} decimals={token.decimals} tiers={tierList} costs={costs} seconds={seconds} offer={offer} busy={busy} />
+                <BudgetPanel usdText={usdText} setUsd={setUsd} budget={budgetAmount} decimals={token.decimals} tiers={tierList} costs={costs} seconds={seconds} offer={offer} busy={busy} />
               ) : (
                 <DurationPanel
                   years={years}
