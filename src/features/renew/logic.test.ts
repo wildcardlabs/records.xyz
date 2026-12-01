@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createPublicClient, custom, encodeAbiParameters, maxUint256 } from "viem"
 import { mainnet } from "viem/chains"
-import { type Pricing, PAY_TOKENS, RENEW, YEAR, parseDollars, renewCalls, solveBudget } from "@/lib/ens/renew"
+import { type Pricing, PAY_TOKENS, RENEW, YEAR, fmtToken, parseDollars, renewCalls, solveBudget, spendable, tierFor } from "@/lib/ens/renew"
 import { REFERRER, durationTip, fmtGain, nextOffer, niceDate, sliderMax, tierCosts, yearsText } from "./logic"
 
 // the mainnet oracle as read on 2026-10-28, priced in USDC (6 decimals)
@@ -43,16 +43,27 @@ describe("extend a name", () => {
   })
 
   it("prices the treasures and the slider", () => {
-    expect(tierCosts(p, "alice", 6)).toEqual([usd("14.01"), usd("16.51"), usd("27.01")])
-    expect(sliderMax(tierCosts(p, "alice", 6))).toBe(usd("43.216"))
+    // exact: a few millionths over the round price, shown to the nearest cent
+    expect(tierCosts(p, "alice", 6).map((c) => fmtToken(c, 6))).toEqual(["14.00", "16.50", "27.00"])
+    expect(tierCosts(p, "alice", 6).every((c, i) => c > [usd("14"), usd("16.5"), usd("27")][i])).toBe(true)
+    expect(fmtToken(sliderMax(tierCosts(p, "alice", 6)), 6)).toBe("43.20")
   })
 
   it("nudges toward the next tier only when it is close", () => {
     const near = nextOffer(solveBudget(p, "alice", usd("27.00")), usd("27.00"), p, 6)!
     expect(near.years).toBe(6)
     expect(near.off).toBe(43.75)
-    expect(near.cost).toBe(usd("27.01"))
+    expect(fmtToken(near.cost, 6)).toBe("27.00")
     expect(nextOffer(solveBudget(p, "alice", usd("8.01")), usd("8.01"), p, 6)).toBeNull()
+  })
+
+  it("lets a budget buy what shows as at most it", () => {
+    // $14.00 buys two years at 14.000037 USDC, $27.00 six years at 27.000071
+    for (const [budget, years] of [["14.00", 2], ["16.50", 3], ["27.00", 6], ["8.00", 1]] as const) {
+      const sol = solveBudget(p, "alice", spendable(usd(budget), 6))!
+      expect(tierFor(p, sol.duration).years >= years || sol.duration >= BigInt(years) * YEAR).toBe(true)
+      expect(fmtToken(sol.amount, 6)).toBe(budget)
+    }
   })
 
   it("speaks plainly", () => {
