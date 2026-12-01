@@ -1,7 +1,7 @@
 {
   "name": "records.xyz",
   "short_name": "records",
-  "description": "Your ENS names, made fun. Look up names, dress up your profile, prove wallets and extend.",
+  "description": "Level up your ENS name. Look up names, dress up your profile, prove wallets and extend.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fff6e8",

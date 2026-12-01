@@ -46,7 +46,7 @@ function Welcome({ hello, still }: { hello: string; still?: boolean }) {
       <Mascot size="min(50vmin, 260px)" mood={still ? "idle" : "wave"} still={still} className="my-[1vmin]" />
       <h1 className="text-[clamp(34px,9.5vmin,64px)] leading-[1.05] font-semibold">{hello}</h1>
       <p className="max-w-[20em] text-[clamp(16px,4.2vw,20px)] leading-snug text-soft">
-        Your <EnsMark className="mx-[0.1em]" /> ENS names, made fun.
+        Level up your <EnsMark className="mx-[0.1em]" /> name.
       </p>
     </>
   )
