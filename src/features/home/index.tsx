@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import { cn } from "cn"
 import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
-import { Art, Avatar, Btn, Hero, Icon, Mascot, MascotCircle, Meter, NameText, Rail, Round, Row, Rows, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
+import { Art, Avatar, Btn, HScroll, Hero, Icon, Mascot, MascotCircle, Meter, NameText, Rail, Round, Row, Rows, Screen, Sheet, Shelf, Tile } from "@/kit"
 import { STICKERS, sfx, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
@@ -10,6 +10,7 @@ import { SOON_DAYS, daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import type { MyName } from "@/lib/ens/names"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { bySoonest } from "@/features/account/sort"
+import { NameRow } from "@/features/account/NameList"
 import { type Pending, usePendingRegistrations } from "@/features/register/store"
 
 
@@ -96,13 +97,8 @@ export default function Home() {
 
         {/* your names */}
         {isConnected && names.length > 0 ? (
-          <Shelf title="Your Names" art="🗂️" action={<Link to="/account" className="text-primary">See all</Link>}>
-            <Rail>
-              {/* two full rows: 6 names on phones (3 across), 8 on wider screens (4 across) */}
-              {names.slice(0, 8).map((n, i) => (
-                <NameTile key={`${n.chainId}:${n.name}`} n={n} tint={NAME_TINTS[i % NAME_TINTS.length]} className={i >= 6 ? "max-sm:hidden" : undefined} />
-              ))}
-            </Rail>
+          <Shelf title="Your Names" art="🗂️" action={<Link to="/account" className="text-primary">See all{names.length > SHELF_MAX ? ` ${names.length}` : ""}</Link>}>
+            <NameShelf names={names} />
           </Shelf>
         ) : null}
 
@@ -188,18 +184,37 @@ function lifeLine(n: MyName) {
   return `${days} ${days === 1 ? "day" : "days"} left`
 }
 
-const NAME_TINTS: Tint[] = ["butter", "mint", "rose", "ice", "peach", "aqua"]
+/** how many names the home shelf carries; the rest are a tap away in Your Names */
+const SHELF_MAX = 20
+const PER_PAGE = 3
 
-function NameTile({ n, tint, className }: { n: MyName; tint: Tint; className?: string }) {
-  const days = n.expiresAt ? daysUntil(n.expiresAt) : null
+/**
+ * Your names as a paged shelf, the way app stores list apps: columns of three rows that swipe
+ * sideways, the next column peeking in so there is plainly more. Soonest to run out first.
+ */
+function NameShelf({ names }: { names: MyName[] }) {
+  const shown = names.slice(0, SHELF_MAX)
+  const pages: MyName[][] = []
+  for (let i = 0; i < shown.length; i += PER_PAGE) pages.push(shown.slice(i, i + PER_PAGE))
+  // a single page needs no carousel: it takes the full width
+  const one = pages.length === 1
   return (
-    <Link to={`/${n.name}`} className={cn("tile", className)} style={{ "--c": TINTS[tint] } as React.CSSProperties}>
-      {days !== null && isSoon(days) ? <span className="tile-badge hot">!</span> : null}
-      <Avatar name={n.name} size={64} className="!size-[46cqw]" />
-      {/* two lines, wrapping after a dot; only really long names are shortened */}
-      <span className="tile-title" title={n.name}>
-        <NameText name={shortName(n.name, 22)} />
-      </span>
-    </Link>
+    <HScroll className="[--gap:12px]" aria-label="your names">
+      {pages.map((page, i) => (
+        <ul key={i} className={cn("rows self-start", one ? "w-full" : "w-[min(86%,400px)] sm:w-[calc((100%-12px)/2)]")}>
+          {page.map((n) => (
+            <NameRow key={`${n.chainId}:${n.name}`} n={n} onlyWhenDue />
+          ))}
+        </ul>
+      ))}
+      {names.length > SHELF_MAX ? (
+        <Link to="/account" className="rows press flex w-[min(40%,180px)] flex-col items-center justify-center gap-2 p-4 text-center">
+          <Art e="🗂️" size={44} />
+          <span className="t-h3">All {names.length}</span>
+          <span className="t-small">See every name</span>
+        </Link>
+      ) : null}
+    </HScroll>
   )
 }
+

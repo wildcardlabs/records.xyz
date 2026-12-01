@@ -159,11 +159,14 @@ function lifeOf(n: MyName): { art: string; text: string; tone: "ok" | "wait" | "
   return { art: "🗓️", text: days > 730 ? `Until ${prettyDay(n.expiresAt)}` : `${days.toLocaleString()} days left`, tone: "plain" }
 }
 
-/** One name: its avatar, badges and time left; tap to open it, or extend it right here. */
-function NameRow({ n }: { n: MyName }) {
+/**
+ * One name: its avatar, badges and time left; tap to open it, or extend it right here.
+ * `onlyWhenDue` keeps the Extend button for names running out (home's shelf).
+ */
+function NameRow({ n, onlyWhenDue }: { n: MyName; onlyWhenDue?: boolean }) {
   const life = lifeOf(n)
-  const canExtend = n.expiresAt !== null && isEthSecondLevel(n.name)
   const urgent = life?.tone === "err" || life?.tone === "wait"
+  const canExtend = n.expiresAt !== null && isEthSecondLevel(n.name) && (!onlyWhenDue || urgent)
   const chain = n.chainId !== DEFAULT_RECORDS_CHAIN.chain.id ? chainById(n.chainId)?.label : null
   return (
     <li className="flex items-center gap-2 pr-3">
@@ -203,4 +206,4 @@ function NameRow({ n }: { n: MyName }) {
   )
 }
 
-export { NameList }
+export { NameList, NameRow }
