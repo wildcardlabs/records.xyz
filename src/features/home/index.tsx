@@ -14,7 +14,7 @@ import { bySoonest } from "@/features/account/sort"
 const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; body: string[] }[] = [
   { art: "⭐", title: "Primary Name", tint: "butter", body: ["Apps show your primary name instead of 0x…", "Each wallet sets its own. The name must point to that wallet."] },
   { art: "🤝", title: "Proven Wallets", tint: "mint", body: ["A wallet signs to prove it belongs to a name.", "Anyone can check it. No money moves.", "It doesn't change where payments to the name go."] },
-  { art: "🐷", title: "Longer Is Cheaper", tint: "lilac", body: ["Extending for 2, 3 or 6 years costs less per year.", "In Extend a Name, choose By budget and set an amount. It shows how many years that buys."] },
+  { art: "🐷", title: "Longer Extensions Cost Less", tint: "lilac", body: ["Extending for 2, 3 or 6 years costs less per year.", "In Extend a Name, choose By budget and set an amount. It shows how many years that buys."] },
 ]
 
 /** Home: hello, the one big thing to do, your names, every tool as a tile, and three tiny lessons. */
