@@ -12,13 +12,8 @@ import { isEthSecondLevel } from "@/lib/ens/renew"
 import { bySoonest } from "@/features/account/sort"
 import { type Pending, usePendingRegistrations } from "@/features/register/store"
 
-const LESSONS: { art: string; title: string; tint: "lilac" | "mint" | "butter"; body: string[] }[] = [
-  { art: "⭐", title: "Primary Name", tint: "butter", body: ["Apps show your primary name instead of 0x…", "Each wallet sets its own. The name must point to that wallet."] },
-  { art: "🤝", title: "Proven Wallets", tint: "mint", body: ["A wallet signs to prove it belongs to a name.", "Anyone can check it. No money moves.", "It doesn't change where payments to the name go."] },
-  { art: "🐷", title: "Longer Extensions Cost Less", tint: "lilac", body: ["Extending for 2, 3 or 6 years costs less per year.", "In Extend a Name, choose By budget and set an amount. It shows how many years that buys."] },
-]
 
-/** Home: hello, the one big thing to do, your names, every tool as a tile, and three tiny lessons. */
+/** Home: hello, the one big thing to do, your names, and every tool as a tile. */
 export default function Home() {
   const { openSearch, openWallet, openSettings } = useShell()
   const { address, isConnected } = useConnection()
@@ -27,7 +22,6 @@ export default function Home() {
   const mine = useMyNames(address)
   // soonest expiry first, the same order as the Your Names list
   const names = useMemo(() => bySoonest(mine.data?.names ?? []), [mine.data])
-  const [lesson, setLesson] = useState<number | null>(null)
   const [bell, setBell] = useState(false)
   // names that can still be extended here and run out soon (already in soonest-first order)
   const soon = useMemo(() => names.filter((n) => n.expiresAt !== null && isEthSecondLevel(n.name) && isSoon(daysUntil(n.expiresAt)) && !(n.renewBy !== null && daysUntil(n.renewBy) < 0)), [names])
@@ -119,9 +113,9 @@ export default function Home() {
             <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} />
             <Tile art="🗂️" title="Your Names" tint="mint" to="/account" />
             <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" />
+            <Tile art="✨" title="Register a Name" tint="aqua" to="/register" />
             <Tile art="🗓️" title="Extend a Name" tint="peach" to="/renew" />
             <Tile art="🏗️" title="Contract Names" tint="ice" to="/contract-names" />
-            <Tile art="💡" title="Learn" tint="aqua" onClick={() => setLesson(-1)} />
           </Rail>
         </Shelf>
       </div>
@@ -130,27 +124,6 @@ export default function Home() {
         <Notifications names={soon} registering={registering} />
       </Sheet>
 
-      <Sheet open={lesson !== null} onOpenChange={(o) => !o && setLesson(null)} title={lesson !== null && lesson >= 0 ? LESSONS[lesson].title : "Learn"} art={lesson !== null && lesson >= 0 ? LESSONS[lesson].art : "💡"}>
-        {lesson === -1 ? (
-          <div className="grid gap-3 pb-4">
-            {LESSONS.map((l, i) => (
-              <button key={l.title} type="button" onClick={() => { sfx.pop(); setLesson(i) }} className="press flex items-center gap-3 rounded-[24px] p-4 text-left" style={{ background: `var(--${l.tint})` }}>
-                <Art e={l.art} size={44} />
-                <span className="t-h3 flex-1">{l.title}</span>
-                <Icon name="arrow" className="text-[22px] text-soft" />
-              </button>
-            ))}
-          </div>
-        ) : lesson !== null ? (
-          <div className="pb-4">
-            {LESSONS[lesson].body.map((t) => (
-              <p key={t} className="t-body mb-3 !text-[17px] !text-ink">{t}</p>
-            ))}
-            <Btn block className="mt-2" onClick={() => setLesson(null)}>Got it</Btn>
-            <button type="button" className="t-small mt-3 w-full font-semibold" onClick={() => setLesson(-1)}>More lessons</button>
-          </div>
-        ) : null}
-      </Sheet>
     </Screen>
   )
 }
