@@ -65,7 +65,8 @@ function railCols(n: number, base: number, alts: number[]): { cols: number; lone
  * The grid tiles sit in: 3 across on phones, 4 on wider screens (`three` keeps 3, `two` makes 2→3).
  * It counts its tiles and picks the columns so that no tile is left alone on the last row.
  */
-function Rail({ two, three, className, children }: { two?: boolean; three?: boolean; className?: string; children: React.ReactNode }) {
+function Rail({ two, three, plain, className, children }: { two?: boolean; three?: boolean; /** a collection: fixed columns, every tile the same size, the last row simply shorter */ plain?: boolean; className?: string; children: React.ReactNode }) {
+  if (plain) return <div className={cn("rail stagger", PHONE[3], WIDE[4], className)}>{children}</div>
   const n = React.Children.toArray(children).length
   const phone = railCols(n, two ? 2 : 3, two ? [3] : [2])
   const wide = railCols(n, two || three ? 3 : 4, two || three ? [4, 2] : [5, 3])

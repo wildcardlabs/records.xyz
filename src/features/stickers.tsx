@@ -18,18 +18,18 @@ export default function StickerBook() {
             <div className="t-small mt-2">{got === STICKERS.length ? "You got them all!" : "Do the things below to get stickers"}</div>
           </div>
         </div>
-        <Rail className="mt-6">
+        <Rail plain className="mt-6">
           {STICKERS.map((s) => {
             const on = !!book[s.id]
             return (
-              // top-aligned, so the titles line up across a row whatever the length of the hint under them
-              <div key={s.id} className={cn("tile !aspect-[1/1.25] !justify-start !gap-1 !pt-[9cqw]", on ? "!bg-white shadow-[var(--shadow)]" : "!bg-ink/5")}>
+              // every title and hint is one line, so the tiles size to their content and all match
+              <div key={s.id} className={cn("tile !aspect-auto !justify-start !gap-1 !py-[9%]", on ? "!bg-white shadow-[var(--shadow)]" : "!bg-ink/5")}>
                 <span className="tile-art !text-[46cqw]">
                   <Art e={s.art} className={cn(!on && "brightness-0 opacity-[.12]")} />
                 </span>
                 <span className="tile-words">
-                  <span className="tile-title">{on ? s.title : "?"}</span>
-                  <span className="tile-sub">{s.how}</span>
+                  <span className="tile-title !block truncate">{on ? s.title : "?"}</span>
+                  <span className="tile-sub block truncate">{s.how}</span>
                 </span>
               </div>
             )
