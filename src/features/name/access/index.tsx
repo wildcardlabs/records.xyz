@@ -3,7 +3,7 @@ import { Link } from "react-router-dom"
 import { useEnsName } from "wagmi"
 import type { Address } from "viem"
 import { cn } from "cn"
-import { Addr, Art, Avatar, Btn, Chip, Danger, Empty, Faq, Hero, Note, Screen, Sheet, Shelf, Skel, TopBar } from "@/kit"
+import { Addr, Art, Avatar, Btn, Chip, Danger, Empty, Faq, Hero, HeroSkel, Note, Screen, Sheet, Shelf, Skel, TopBar } from "@/kit"
 import { sfx } from "@/game"
 import { useHcaOwners } from "@/hooks/useHcaOwners"
 import { hasBigName } from "@/lib/ens/bigname"
@@ -34,7 +34,9 @@ export default function WhoCanEdit() {
   const scopeOf = useScopes(m.recordsChainId, m.stagedTextKeys)
   const rows = m.resolverRoles.data
   const indexed = hasBigName(m.recordsChainId) && rows !== null
-  const loading = m.record.isLoading || (m.hasRoles && m.resolverRoles.isLoading)
+  // the heading also names the other names a key works on: the page waits for them too, so it
+  // fills in once instead of growing after the keys show
+  const loading = m.record.isLoading || (m.hasRoles && m.resolverRoles.isLoading) || (m.hasLinks && m.links.isLoading)
 
   const holders: Holder[] = React.useMemo(() => {
     const by = new Map<string, Holder>()
@@ -129,7 +131,10 @@ export default function WhoCanEdit() {
           </div>
         </section>
 
-        {m.canAdmin ? (
+        {/* until the keys and the wallet's rights are known, hold the button's place */}
+        {m.isConnected && (loading || m.checkingAdmin || m.editBlock?.kind === "checking") ? (
+          <HeroSkel className="mt-4" />
+        ) : m.canAdmin ? (
           <Hero className="mt-4" art="🎁" title="Give a Key" sub="Let another wallet edit" onClick={() => setGiving(true)} />
         ) : m.editBlock ? (
           <EditNote className="mt-4" />

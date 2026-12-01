@@ -39,4 +39,9 @@ function Hero({ title, sub, art, visual, tone = "primary", to, onClick, go, clas
   return <div className={cls}>{body}</div>
 }
 
-export { Hero }
+/** A hero's place while the page works out which one to show: the same size, so nothing jumps. */
+function HeroSkel({ className }: { className?: string }) {
+  return <div aria-hidden className={cn("skel !rounded-[32px]", className)} style={{ height: "max(128px, calc(clamp(64px, 18vw, 96px) + 2 * clamp(20px, 5vw, 30px)))" }} />
+}
+
+export { Hero, HeroSkel }

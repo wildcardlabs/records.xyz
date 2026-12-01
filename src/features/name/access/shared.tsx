@@ -2,7 +2,7 @@ import { shortName } from "@/lib/format"
 import * as React from "react"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
-import { Addr, Art, Avatar, Btn, Chip, Empty, Faq, Hero, Note, Screen, Shelf, Skel, TopBar } from "@/kit"
+import { Addr, Art, Avatar, Btn, Chip, Empty, Faq, Hero, HeroSkel, Note, Screen, Shelf, Skel, TopBar } from "@/kit"
 import { sfx } from "@/game"
 import { type LinkChange, ROOT_NAME, type ResolverLink } from "@/lib/ens/links"
 import { EditNote } from "../EditNote"
@@ -95,7 +95,10 @@ export default function SharedProfile() {
           )}
         </section>
 
-        {canLink ? (
+        {/* until the links and the wallet's rights are known, hold the button's place */}
+        {m.isConnected && (loading || m.checkingLink || m.editBlock?.kind === "checking") ? (
+          <HeroSkel className="mt-4" />
+        ) : canLink ? (
           <Hero className="mt-4" art="🧩" title={myId === "0" ? "Use Another Profile" : "Share the Profile"} sub={myId === "0" ? `Show another name's profile on ${m.name}` : "Link it with another name"} onClick={() => openShare()} />
         ) : m.editBlock ? (
           <EditNote className="mt-4" />
