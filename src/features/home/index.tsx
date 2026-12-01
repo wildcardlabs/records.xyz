@@ -2,11 +2,11 @@ import { useMemo, useState } from "react"
 import { cn } from "cn"
 import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
-import { Art, Avatar, Btn, Hero, Icon, MascotCircle, Meter, NameText, Note, Rail, Round, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
+import { Art, Avatar, Btn, Hero, Icon, Mascot, MascotCircle, Meter, NameText, Rail, Round, Row, Rows, Screen, Sheet, Shelf, Tile, TINTS, type Tint } from "@/kit"
 import { STICKERS, sfx, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
-import { daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
+import { SOON_DAYS, daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import type { MyName } from "@/lib/ens/names"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { bySoonest } from "@/features/account/sort"
@@ -27,6 +27,7 @@ export default function Home() {
   // soonest expiry first, the same order as the Your Names list
   const names = useMemo(() => bySoonest(mine.data?.names ?? []), [mine.data])
   const [lesson, setLesson] = useState<number | null>(null)
+  const [bell, setBell] = useState(false)
   // names that can still be extended here and run out soon (already in soonest-first order)
   const soon = useMemo(() => names.filter((n) => n.expiresAt !== null && isEthSecondLevel(n.name) && isSoon(daysUntil(n.expiresAt)) && !(n.renewBy !== null && daysUntil(n.renewBy) < 0)), [names])
   // the big card: your name if you have one, else picking one (when you own names), else looking one up
@@ -59,9 +60,20 @@ export default function Home() {
               )}
             </span>
           </button>
-          <Round label="Settings" size="sm" onClick={openSettings}>
-            <Art e="⚙️" size={26} />
-          </Round>
+          <div className="flex shrink-0 items-center gap-2">
+            {/* names running out live behind the bell, with a count */}
+            {isConnected ? (
+              <Round label={soon.length ? `Notifications: ${soon.length}` : "Notifications"} size="sm" onClick={() => { sfx.pop(); setBell(true) }}>
+                <Art e="🔔" size={24} />
+                {soon.length ? (
+                  <span className="absolute -top-1 -right-1 grid h-5 min-w-5 animate-popin place-items-center rounded-full bg-red px-1 text-[12px] font-bold text-white">{soon.length}</span>
+                ) : null}
+              </Round>
+            ) : null}
+            <Round label="Settings" size="sm" onClick={openSettings}>
+              <Art e="⚙️" size={26} />
+            </Round>
+          </div>
         </div>
       </div>
 
@@ -83,18 +95,6 @@ export default function Home() {
             </span>
           </Link>
         </div>
-
-        {soon.length > 0 ? (
-          soon.length === 1 ? (
-            <Note side tone="wait" art="⌛" className="mt-4" title={soon[0].name} action={<Btn size="sm" tone="sun" to={`/renew/${soon[0].name}`}>Extend it</Btn>}>
-              {lifeLine(soon[0])}
-            </Note>
-          ) : (
-            <Note side tone="wait" art="⌛" className="mt-4" title={`${soon.length} names need extending`} action={<Btn size="sm" tone="sun" to="/account">See them</Btn>}>
-              {soon.length === 2 ? `${soon[0].name} and ${soon[1].name}` : `${soon[0].name}, ${soon[1].name} and ${soon.length - 2} more`}
-            </Note>
-          )
-        ) : null}
 
         {/* your names */}
         {isConnected && names.length > 0 ? (
@@ -122,6 +122,10 @@ export default function Home() {
         </Shelf>
       </div>
 
+      <Sheet open={bell} onOpenChange={setBell} title="Notifications" art="🔔">
+        <Notifications names={soon} />
+      </Sheet>
+
       <Sheet open={lesson !== null} onOpenChange={(o) => !o && setLesson(null)} title={lesson !== null && lesson >= 0 ? LESSONS[lesson].title : "Learn"} art={lesson !== null && lesson >= 0 ? LESSONS[lesson].art : "💡"}>
         {lesson === -1 ? (
           <div className="grid gap-3 pb-4">
@@ -144,6 +148,38 @@ export default function Home() {
         ) : null}
       </Sheet>
     </Screen>
+  )
+}
+
+/** What the bell holds: names that have expired (and can still be extended), then names running out soon. */
+function Notifications({ names }: { names: MyName[] }) {
+  if (!names.length) {
+    return (
+      <div className="flex flex-col items-center pt-2 pb-6 text-center">
+        <Mascot size={110} mood="happy" />
+        <p className="t-h3 mt-3">You're all caught up</p>
+        <p className="t-small mt-1">None of your names run out in the next {SOON_DAYS} days.</p>
+      </div>
+    )
+  }
+  const expired = names.filter((n) => daysUntil(n.expiresAt!) < 0)
+  const expiring = names.filter((n) => daysUntil(n.expiresAt!) >= 0)
+  const group = (title: string, art: string, list: MyName[]) =>
+    list.length ? (
+      <div>
+        <p className="mb-2 flex items-center gap-2 px-1 text-[15px] font-semibold"><Art e={art} size={20} /> {title}</p>
+        <Rows className="!shadow-none !bg-paper">
+          {list.map((n) => (
+            <Row key={`${n.chainId}:${n.name}`} lead={<Avatar name={n.name} size={44} />} title={<NameText name={shortName(n.name, 24)} />} sub={lifeLine(n)} end={<Btn size="sm" tone="sun" to={`/renew/${n.name}`}>Extend</Btn>} />
+          ))}
+        </Rows>
+      </div>
+    ) : null
+  return (
+    <div className="grid gap-5 pb-4">
+      {group("Expired", "⌛", expired)}
+      {group("Expiring soon", "⏰", expiring)}
+    </div>
   )
 }
 

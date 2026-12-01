@@ -15,7 +15,7 @@ export const STEPS: { id: StepId; art: string; tile: string; title: string; sub:
   { id: "links", art: "🔗", tile: "Links", title: "Add Your Links", sub: "Where people can find you", tint: "ice" },
   { id: "pay", art: "🪙", tile: "Addresses", title: "Where to Pay You", sub: "An address for each chain", tint: "mint" },
   { id: "site", art: "🪐", tile: "Site", title: "Your Onchain Site", sub: "A site that opens at this name", tint: "aqua" },
-  { id: "more", art: "🧰", tile: "All Records", title: "All Records", sub: "Any key, ABI and more", tint: "lilac" },
+  { id: "more", art: "🧰", tile: "Extras", title: "Extras", sub: "Custom keys, ABI and more", tint: "lilac" },
 ]
 export const stepById = (id: string | null | undefined) => STEPS.find((s) => s.id === id)
 
