@@ -1,10 +1,12 @@
 import * as React from "react"
-import { Check, Plus, Search, X } from "lucide-react"
+import { Check, ImageUp, Plus, Search, X } from "lucide-react"
+import { useConnection, useSignMessage } from "wagmi"
 import { cn } from "cn"
 import { Art, Btn, Chip, Dots, Icon, Round, Skel, Tile, HScroll } from "@/kit"
 import { sfx } from "@/game"
 import { canonicalKey, withLabel } from "@/lib/ens/profile"
 import { COIN_TYPE_DEFAULT, type RecordDef, addressDef, contenthashDef, isEvmCoinType, searchDefs, textDef } from "@/lib/records"
+import { ACCEPT, type ImageKind, fitImage, uploadImage } from "@/lib/imageUpload"
 import type { NameModel } from "../model"
 import { ProfileCard } from "./ProfileCard"
 import { ChainBadge, ContentMark, SocialMark, contentTint, socialTint } from "./marks"
@@ -18,8 +20,8 @@ const TEXTAREA = new Set(["text:description", "text:notice", "abi:1"])
 const PLACEHOLDER: Record<string, string> = {
   "text:name": "How you'd like to be called",
   "text:description": "A line or two about you",
-  "text:avatar": "https://… or ipfs://…",
-  "text:header": "https://… a wide picture",
+  "text:avatar": "Or paste a link: https://… or ipfs://…",
+  "text:header": "Or paste a link: https://…",
   "text:location": "Lisbon",
   "text:url": "https://…",
   "text:keywords": "design, music, ethereum",
@@ -55,7 +57,7 @@ function FieldMark({ def, title }: { def: RecordDef; title: string }) {
 }
 
 /** One record as a big friendly field: its picture, its name, what's staged, and any problem. */
-function RecordField({ def, w, m, focus }: { def: RecordDef; w: Wardrobe; m: NameModel; focus?: boolean }) {
+function RecordField({ def, w, m, focus, onUploaded }: { def: RecordDef; w: Wardrobe; m: NameModel; focus?: boolean; onUploaded?: (kind: ImageKind, url: string, file: File) => void }) {
   const id = def.id
   const title = recordTitle(def, m.recordsChainId)
   const value = w.values[id] ?? ""
@@ -79,7 +81,7 @@ function RecordField({ def, w, m, focus }: { def: RecordDef; w: Wardrobe; m: Nam
       : PLACEHOLDER[id] ?? (def.kind === "text" && def.placeholder ? sentence(def.placeholder) : def.placeholder)
   const nft = id === "text:avatar" && /^eip155:/i.test(value.trim())
   const hint =
-    id === "text:avatar" ? (nft ? "NFT pictures show after you publish" : "An image link, or an NFT like eip155:1/erc721:0x…/1")
+    id === "text:avatar" ? (nft ? "NFT pictures show after you publish" : "A square picture works best. An NFT like eip155:1/erc721:0x…/1 works too.")
     : id === "text:header" ? "A wide picture for the top of your profile"
     : def.kind === "address" && def.arg === COIN_TYPE_DEFAULT ? "Used on chains with no address of their own"
     : def.kind === "address" ? (def.longName && def.longName.toLowerCase() !== title.toLowerCase() ? def.longName : undefined)
@@ -90,6 +92,7 @@ function RecordField({ def, w, m, focus }: { def: RecordDef; w: Wardrobe; m: Nam
     : key && canon && canon !== key ? `Apps look for “${canon}”, not “${key}”`
     : key && def.label === key && !canon ? "Shows under Extra Info on the profile"
     : undefined
+  const upload: ImageKind | null = id === "text:avatar" ? "avatar" : id === "text:header" ? "header" : null
   const mono = def.kind !== "text" || (key !== null && !canon && def.label === key)
   const wraps = def.kind === "address" || def.kind === "contenthash" || def.kind === "interface"
   const inputCls = cn("field", mono && "mono !text-[16px]", err && "animate-[wobble_.4s]")
@@ -138,6 +141,79 @@ function RecordField({ def, w, m, focus }: { def: RecordDef; w: Wardrobe; m: Nam
         ) : null}
       </div>
       {err ? <p className="mt-2 px-1 text-[14px] font-medium text-err">{sentence(err)}</p> : hint ? <p className="t-small mt-2 px-1">{hint}</p> : null}
+      {upload ? <UploadButton kind={upload} name={m.name} published={w.current[id]} onUploaded={(url, file) => {
+        w.edit(def, url)
+        w.stage(def, url)
+        onUploaded?.(upload, url, file)
+      }} /> : null}
+    </div>
+  )
+}
+
+/**
+ * Upload a picture or banner from the device: the wallet signs a sign-in message and the picture is
+ * kept at a fixed link for the name, which is then staged as the record.
+ */
+function UploadButton({ kind, name, published, onUploaded }: { kind: ImageKind; name: string; published?: string; onUploaded: (url: string, file: File) => void }) {
+  const { address } = useConnection()
+  const { signMessageAsync } = useSignMessage()
+  const input = React.useRef<HTMLInputElement>(null)
+  const [stage, setStage] = React.useState<null | "prep" | "sign" | "upload">(null)
+  const [pct, setPct] = React.useState(0)
+  const [error, setError] = React.useState<string | null>(null)
+  const [done, setDone] = React.useState<string | null>(null)
+
+  async function send(picked: File) {
+    if (!address) return
+    setError(null)
+    setDone(null)
+    setStage("prep")
+    try {
+      const file = await fitImage(picked, kind)
+      const url = await uploadImage({
+        name,
+        kind,
+        file,
+        address,
+        sign: (message) => signMessageAsync({ message }),
+        onStage: (s, p) => {
+          setStage(s)
+          if (p !== undefined) setPct(Math.round(p))
+        },
+      })
+      sfx.yay()
+      onUploaded(url, file)
+      // uploading again replaces the picture behind the same link
+      setDone(published?.trim() === url ? "Uploaded. Your name already uses this link, so it's live. Apps may take a while to show it." : "Uploaded. Publish to put it on your name.")
+    } catch (e) {
+      sfx.oops()
+      setError((e as Error).message)
+    } finally {
+      setStage(null)
+    }
+  }
+
+  const status = stage === "sign" ? "Sign in your wallet to upload" : stage === "upload" ? `Uploading… ${pct}%` : stage === "prep" ? "Getting it ready…" : null
+  return (
+    <div className="mt-3 px-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Btn tone="white" size="sm" disabled={!!stage || !address} onClick={() => input.current?.click()}>
+          <ImageUp className="size-[18px]" strokeWidth={2.6} /> {kind === "avatar" ? "Upload a picture" : "Upload a banner"}
+        </Btn>
+        {status ? <span className="t-small animate-pulse">{status}</span> : null}
+      </div>
+      {error ? <p className="mt-2 text-[14px] font-medium text-err">{error}</p> : done ? <p className="t-small mt-2">{done}</p> : null}
+      <input
+        ref={input}
+        type="file"
+        accept={ACCEPT}
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0]
+          e.target.value = ""
+          if (f) void send(f)
+        }}
+      />
     </div>
   )
 }
@@ -270,15 +346,23 @@ function FieldMarkInline({ id }: { id: string }) {
 }
 
 /** the live preview: the profile card as it will look, with a label so it isn't mistaken for the real one */
-function LivePreview({ w, name, className }: { w: Wardrobe; name: string; className?: string }) {
+function LivePreview({ w, name, local, className }: { w: Wardrobe; name: string; local: Local; className?: string }) {
   const pv = w.preview
+  // a picture just uploaded shows from the device: its link may still serve the one it replaced
+  const mine = (kind: ImageKind) => {
+    const l = local[kind]
+    return l && (w.values[`text:${kind}`] ?? "").trim() === l.url ? l.blob : null
+  }
   return (
     <div className={cn("relative", className)}>
       <span className="chip info absolute top-3 left-3 z-10 shadow-[var(--shadow)]"><Art e="👀" size={16} /> Live preview</span>
-      <ProfileCard compact name={name} profile={pv?.profile} loading={!w.ready} avatarSrc={pv?.avatarSrc ?? null} headerSrc={pv?.headerSrc ?? null} />
+      <ProfileCard compact name={name} profile={pv?.profile} loading={!w.ready} avatarSrc={mine("avatar") ?? pv?.avatarSrc ?? null} headerSrc={mine("header") ?? pv?.headerSrc ?? null} />
     </div>
   )
 }
+
+/** pictures uploaded on this visit: their link and a copy of the file to show meanwhile */
+type Local = Partial<Record<ImageKind, { url: string; blob: string }>>
 
 /**
  * Dress Up: the live preview, a strip of six steps and the open step's fields. Each step can be
@@ -292,6 +376,14 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
   const defs = w.idsFor(step)
   const shown = new Set(defs.map((d) => d.id))
   const addable = addableIds(step).filter((id) => !shown.has(id))
+  const [local, setLocal] = React.useState<Local>({})
+  const blobs = React.useRef<string[]>([])
+  React.useEffect(() => () => blobs.current.forEach((u) => URL.revokeObjectURL(u)), [])
+  const uploaded = (kind: ImageKind, url: string, file: File) => {
+    const blob = URL.createObjectURL(file)
+    blobs.current.push(blob)
+    setLocal((l) => ({ ...l, [kind]: { url, blob } }))
+  }
 
   const go = (next: StepId) => {
     const bad = w.flush(defs.map((d) => d.id))
@@ -325,7 +417,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
   return (
     <>
       {/* the live preview (the picture step shows it inside its card, next to the picture fields) */}
-      {step === "picture" ? null : <LivePreview w={w} name={m.name} />}
+      {step === "picture" ? null : <LivePreview w={w} name={m.name} local={local} />}
 
       {/* the six steps */}
       <HScroll role="tablist" aria-label="steps" className={cn("sm:!mx-0 sm:!mb-0 sm:!grid sm:grid-cols-6 sm:!overflow-visible sm:!px-0 sm:!pb-0 sm:![mask-image:none] sm:after:!hidden !pt-2", step === "picture" ? "mt-0" : "mt-3 sm:!mt-4")}>
@@ -371,9 +463,9 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
             </>
           ) : (
             <>
-              {step === "picture" ? <LivePreview w={w} name={m.name} className="[&_.card]:!shadow-none [&_.card]:border [&_.card]:border-sand" /> : null}
+              {step === "picture" ? <LivePreview w={w} name={m.name} local={local} className="[&_.card]:!shadow-none [&_.card]:border [&_.card]:border-sand" /> : null}
               {defs.map((d) => (
-                <RecordField key={d.id} def={d} w={w} m={m} focus={focusId === d.id} />
+                <RecordField key={d.id} def={d} w={w} m={m} focus={focusId === d.id} onUploaded={uploaded} />
               ))}
               {step === "picture" ? <Swatches w={w} /> : null}
               {step === "site" ? <SchemePicks w={w} /> : null}

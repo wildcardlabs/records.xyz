@@ -14,8 +14,11 @@ import { WC_CHAINS, WC_PROJECT_ID } from "./config"
  */
 
 const caip = (id: number) => `eip155:${id}`
-/** What the wallet itself is asked to do. Reads go to our own nodes; chain switches are answered here. */
-export const WALLET_METHODS = ["eth_sendTransaction", "eth_signTypedData_v4"]
+/**
+ * What the wallet itself is asked to do. Reads go to our own nodes; chain switches are answered here.
+ * personal_sign is the sign-in message picture uploads ask for.
+ */
+export const WALLET_METHODS = ["eth_sendTransaction", "eth_signTypedData_v4", "personal_sign"]
 
 type Struct = NonNullable<UniversalProvider["session"]>
 
@@ -155,6 +158,8 @@ export async function walletRequest(chainId: number, method: string, params: unk
   const p = await client()
   const session = p.session
   if (!session) throw Object.assign(new Error("WalletConnect isn't connected. Connect again."), { code: 4900 })
+  // a session made before a method was added to WALLET_METHODS doesn't allow it
+  if (!session.namespaces.eip155?.methods.includes(method)) throw Object.assign(new Error("Your wallet connection doesn't allow this yet. Disconnect, then connect again."), { code: 4200 })
   const pending = p.client.request({ topic: session.topic, chainId: caip(chainId), request: { method, params: params as unknown[] } })
   openWallet(p, pending)
   return pending
