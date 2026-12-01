@@ -44,7 +44,7 @@ export default function NameHub() {
       : nextQuest && ready
         ? { tone: "primary" as const, art: nextQuest.art, title: questHeadline(nextQuest.title), sub: `Next quest · ${stars} of ${quests.length} stars`, to: nextQuest.to, quest: true }
         : address && (mine || isMyAddress) && m.canAddAccount && !walletOnRecord && !m.record.isLoading
-          ? { tone: "mint" as const, art: "🤝", title: "Prove Your Wallet", sub: `Sign to show it belongs to ${m.name}`, to: `/${m.name}/wallets` }
+          ? { tone: "mint" as const, art: "🤝", title: "Prove Your Wallet", sub: `Sign to verify it belongs to ${m.name}`, to: `/${m.name}/wallets` }
           : null
 
   // nobody owns it: no owner, no resolver and (for .eth) not registered. Nothing to show but how to get it.

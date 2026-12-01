@@ -267,7 +267,7 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
   }
   return (
     <>
-      <Hero className="mt-5" art="🤝" title="Prove Your Wallet" sub={`Sign to show it belongs to ${m.name}`} onClick={onProve} />
+      <Hero className="mt-5" art="🤝" title="Prove Your Wallet" sub={`Sign to verify it belongs to ${m.name}`} onClick={onProve} />
       {m.can.accounts.allowed ? null : (
         <p className="t-small mt-2.5 flex items-center justify-center gap-1.5 text-center">
           <Art e="🚀" size={16} /> Then the owner of {m.name} publishes it.

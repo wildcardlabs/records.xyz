@@ -28,7 +28,7 @@ Read this whole file before writing a screen. Then look at the finished examples
 ## Copy (the user is picky: say less)
 
 - Bazoo casing: **Title Case** for screen titles, tiles, shelf headings and hero titles
-  ("Extend a Name", "Who Can Edit"). **Sentence case** for everything else ("Sign to show it belongs
+  ("Extend a Name", "Who Can Edit"). **Sentence case** for everything else ("Sign to verify it belongs
   to seg.eth", buttons "Extend it", "Try again").
 - Warm and playful but short: "Yay!", "Nice one!", "Let's…". No blabbering, no filler, no
   explaining what the UI obviously does. One idea per line. Never vague; never wrong.
