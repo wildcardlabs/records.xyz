@@ -443,7 +443,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
       <section ref={cardRef} key={step} className="card mt-3 scroll-mt-24 animate-rise p-4 sm:p-6">
         <div className="flex items-center gap-3">
           <span className="grid size-16 shrink-0 place-items-center rounded-[22px]" style={{ background: `var(--${s.tint})` }}>
-            <Art e={s.art} size={42} className="animate-floaty" />
+            <Art e={s.art} size={40} />
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="t-h2">{s.title}</h2>
