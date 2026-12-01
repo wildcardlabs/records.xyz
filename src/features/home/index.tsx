@@ -182,8 +182,12 @@ function lifeLine(n: MyName) {
   return `${days} ${days === 1 ? "day" : "days"} left`
 }
 
-/** how many names the home shelf carries; the rest are a tap away in Your Names */
-const SHELF_MAX = 20
+/**
+ * How many names the home shelf carries: four pages of three on a phone, two views of two columns
+ * on a wide screen. Few people swipe past the first pages of a carousel, and past this a list is
+ * better: the rest are a tap away in Your Names, which searches and sorts.
+ */
+const SHELF_MAX = 12
 const PER_PAGE = 3
 
 /**
