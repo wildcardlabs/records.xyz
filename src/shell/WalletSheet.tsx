@@ -1,7 +1,12 @@
+import { useEffect } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { useConnect, useConnection, useDisconnect, useEnsAvatar, useEnsName } from "wagmi"
+import { type Connector, useConnect, useConnection, useDisconnect, useEnsAvatar, useEnsName } from "wagmi"
 import { toast } from "sonner"
 import { Addr, Art, Avatar, Btn, Mascot, Row, Rows, Sheet } from "@/kit"
+import { isAndroid, isMobile, warmUp } from "@/lib/wc/client"
+import { closePairing } from "@/lib/wc/connector"
+import { usePairing } from "@/lib/wc/pairing"
+import { WalletConnectView } from "./WalletConnectView"
 
 /** Connect a wallet (big rows, one per wallet found) or, when connected, who you are and the way out. */
 function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -18,6 +23,27 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   const discovered = connectors.filter((c) => c.type === "injected" && c.id !== "injected")
   const hasProvider = typeof window !== "undefined" && !!(window as unknown as { ethereum?: unknown }).ethereum
   const visible = connectors.filter((c) => (c.id === "injected" ? discovered.length === 0 && hasProvider : true))
+  const pairing = usePairing()
+  const phone = isMobile()
+
+  // Android opens the wallet chooser from the tap itself, so have WalletConnect ready before it
+  const hasWc = connectors.some((c) => c.type === "walletConnect")
+  useEffect(() => {
+    if (open && hasWc && isAndroid()) warmUp()
+  }, [open, hasWc])
+
+  const start = (c: Connector) =>
+    connectAsync({ connector: c })
+      .then(() => {
+        onOpenChange(false)
+        toast.success("Connected")
+      })
+      .catch((e: Error) => {
+        // WalletConnect shows its own errors on its screen, and closing that screen isn't an error
+        if (c.type === "walletConnect") return
+        const msg = e.message?.split("\n")[0] ?? "Couldn't connect"
+        toast.error(/rejected|denied/i.test(msg) ? "Rejected in your wallet" : msg.slice(0, 140))
+      })
 
   if (isConnected && address) {
     return (
@@ -43,6 +69,15 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
     )
   }
 
+  if (pairing) {
+    const wcConnector = connectors.find((c) => c.type === "walletConnect")
+    return (
+      <Sheet open={open} onOpenChange={(o) => { if (!o) closePairing(); onOpenChange(o) }} title={phone ? "Open Your Wallet" : "Scan to Connect"} art="📱">
+        <WalletConnectView pairing={pairing} onRetry={() => wcConnector && void start(wcConnector)} />
+      </Sheet>
+    )
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title="Connect a Wallet" art="👛" sub="To edit or extend names">
       {visible.length === 0 ? (
@@ -58,19 +93,9 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
               key={c.uid}
               lead={c.icon ? <img src={c.icon} alt="" className="size-10 rounded-[12px]" /> : <Art e={c.type === "walletConnect" ? "📱" : "👛"} size={36} />}
               title={c.name}
-              sub={c.type === "walletConnect" ? "Scan with your phone" : "In this browser"}
+              sub={c.type === "walletConnect" ? (phone ? "Open a wallet app" : "Scan with your phone") : "In this browser"}
               end={isPending ? <span className="t-small">…</span> : null}
-              onClick={() =>
-                connectAsync({ connector: c })
-                  .then(() => {
-                    onOpenChange(false)
-                    toast.success("Connected")
-                  })
-                  .catch((e: Error) => {
-                    const msg = e.message?.split("\n")[0] ?? "Couldn't connect"
-                    toast.error(/rejected|denied/i.test(msg) ? "Rejected in your wallet" : msg.slice(0, 140))
-                  })
-              }
+              onClick={() => void start(c)}
             />
           ))}
         </Rows>

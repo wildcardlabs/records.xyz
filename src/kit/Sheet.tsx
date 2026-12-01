@@ -38,13 +38,14 @@ function Sheet({ open, onOpenChange, title, art, sub, children, tall, className 
         >
           <div className="mx-auto mt-2.5 mb-1 h-[5px] w-11 shrink-0 rounded-full bg-ink/15 sm:hidden" />
           {title ? (
-            <div className="flex shrink-0 items-start gap-3 px-6 pt-3 pb-2 sm:pt-6">
-              {art ? <Art e={art} size={40} className="mt-0.5 shrink-0" /> : null}
+            // a one-line title sits level with its picture; with a subtitle under it, both start at the top
+            <div className={cn("flex shrink-0 gap-3 px-6 pt-3 pb-2 sm:pt-6", sub ? "items-start" : "items-center")}>
+              {art ? <Art e={art} size={40} className={cn("shrink-0", sub && "mt-0.5")} /> : null}
               <div className="min-w-0 flex-1">
                 <D.Title className="t-h2">{title}</D.Title>
                 {sub ? <D.Description className="t-body mt-1">{sub}</D.Description> : null}
               </div>
-              <D.Close className="round sm -mt-1 -mr-2 shadow-none bg-sand" aria-label="Close">
+              <D.Close className={cn("round sm -mr-2 shadow-none bg-sand", sub && "-mt-1")} aria-label="Close">
                 <Icon name="close" className="text-[22px]" />
               </D.Close>
             </div>
