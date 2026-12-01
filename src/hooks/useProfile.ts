@@ -23,6 +23,10 @@ export function useRecordSet(name: string | undefined, recordsChainId: number, e
     enabled: !!name,
     staleTime: 60_000,
     retry: 1,
+    // The options fill in as the name's other reads arrive (links, sibling names, staged keys), and
+    // each change is a new query. Keep showing the same name's last answer meanwhile, so the page
+    // doesn't blank out and come back on every step.
+    placeholderData: (prev, prevQuery) => (prevQuery && prevQuery.queryKey[1] === recordsChainId && prevQuery.queryKey[2] === name ? prev : undefined),
   })
 }
 
