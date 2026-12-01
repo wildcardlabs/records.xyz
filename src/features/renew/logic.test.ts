@@ -21,7 +21,7 @@ const usd = (s: string) => parseDollars(s, 6)!
 
 describe("extend a name", () => {
   it("always refers renewals to records.xyz", () => {
-    expect(REFERRER.toLowerCase()).toBe("0x0000000000000000000000001208a26faa0f4ac65b42098419eb4daa5e580ac6")
+    expect(REFERRER.toLowerCase()).toBe("0x000000000000000000000000bc9c9a6fd4db085a653a6bb72c5c4088621c5308")
   })
 
   it("puts the referrer in the renew call, after an exact approval when needed", async () => {

@@ -1,9 +1,7 @@
-import { type Hex, pad } from "viem"
 import { type Pricing, type Solution, type Tier, YEAR, ceilToCent, priceFor, solveBudget, tierFor, tiers } from "@/lib/ens/renew"
 
 export const MAINNET = 1
-/** records.xyz is the referrer on every renewal it sends: the address, left-padded to 32 bytes. Never change it. */
-export const REFERRER: Hex = pad("0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6", { size: 32 })
+export { REFERRER } from "@/lib/ens/referrer"
 /** the quick picks in the duration view */
 export const QUICK_YEARS = [1, 2, 3, 6]
 /** a label every oracle prices, used to show prices before a name is picked */
