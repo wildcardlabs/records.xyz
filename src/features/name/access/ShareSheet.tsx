@@ -119,7 +119,18 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
           />
         </div>
 
-        <Note tone="wait" art="✍️" title="Proven wallets only count for the name they signed for" />
+        {/* a proven wallet signed for one name: say which proofs stop counting, only when there are any to lose */}
+        {direction === "theirs-to-mine" ? (
+          m.verified.length > 0 ? (
+            <Note tone="wait" art="✍️" title={`${shown} won't get ${m.name}'s proven wallets`}>
+              It shows them, but they count only for {m.name}.
+            </Note>
+          ) : null
+        ) : other.trim() ? (
+          <Note tone="wait" art="✍️" title={`${m.name} won't get ${other.trim()}'s proven wallets`}>
+            It shows them, but they count only for {other.trim()}.{m.verified.length > 0 ? ` ${m.name}'s own proven wallets stop showing.` : ""}
+          </Note>
+        ) : null}
 
         <Btn block size="lg" disabled={busy || !other.trim()} onClick={() => void stage()}>
           {busy ? "Checking…" : <><Art e="🧩" size={24} /> Link them</>}
