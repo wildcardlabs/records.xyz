@@ -41,9 +41,7 @@ export default function Home() {
         <div className="col topbar-in">
           <button type="button" onClick={openWallet} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={isConnected ? "Your wallet" : "Connect wallet"}>
             {isConnected && address ? (
-              <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-white shadow-[var(--shadow)]">
-                <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={52} />
-              </span>
+              <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={56} ring />
             ) : (
               <MascotCircle size={60} mood="wave" />
             )}
@@ -207,13 +205,6 @@ function NameShelf({ names }: { names: MyName[] }) {
           ))}
         </ul>
       ))}
-      {names.length > SHELF_MAX ? (
-        <Link to="/account" className="rows press flex w-[min(40%,180px)] flex-col items-center justify-center gap-2 p-4 text-center">
-          <Art e="🗂️" size={44} />
-          <span className="t-h3">All {names.length}</span>
-          <span className="t-small">See every name</span>
-        </Link>
-      ) : null}
     </HScroll>
   )
 }

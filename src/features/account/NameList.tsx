@@ -164,7 +164,9 @@ function lifeOf(n: MyName): { art: string; text: string; tone: "ok" | "wait" | "
  * `onlyWhenDue` keeps the Extend button for names running out (home's shelf).
  */
 function NameRow({ n, onlyWhenDue }: { n: MyName; onlyWhenDue?: boolean }) {
-  const life = lifeOf(n)
+  const full = lifeOf(n)
+  // on home's shelf an expired name just says so: every row stays one line under its name
+  const life = onlyWhenDue && full?.tone === "err" ? { ...full, text: "Expired" } : full
   const urgent = life?.tone === "err" || life?.tone === "wait"
   const canExtend = n.expiresAt !== null && isEthSecondLevel(n.name) && (!onlyWhenDue || urgent)
   const chain = n.chainId !== DEFAULT_RECORDS_CHAIN.chain.id ? chainById(n.chainId)?.label : null
