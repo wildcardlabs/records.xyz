@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createPublicClient, custom, encodeAbiParameters, maxUint256 } from "viem"
 import { mainnet } from "viem/chains"
-import { type Pricing, PAY_TOKENS, RENEW, YEAR, parseDollars, renewCalls, solveBudget } from "@/lib/ens/renew"
+import { type Pricing, PAY_TOKENS, RENEW, YEAR, fmtExact, fmtPrice, parseDollars, priceFor, renewCalls, solveBudget } from "@/lib/ens/renew"
 import { REFERRER, durationTip, fmtGain, nextOffer, niceDate, sliderMax, tierCosts, yearsText } from "./logic"
 
 // the mainnet oracle as read on 2026-10-28, priced in USDC (6 decimals)
@@ -53,6 +53,17 @@ describe("extend a name", () => {
     expect(near.off).toBe(43.75)
     expect(near.cost).toBe(usd("27.01"))
     expect(nextOffer(solveBudget(p, "alice", usd("8.01")), usd("8.01"), p, 6)).toBeNull()
+  })
+
+  it("shows a price rounded up, since a round-down amount wouldn't pay it", () => {
+    // two years is 14.000037 USDC: $14.00 can't pay it
+    const two = priceFor(p, "alice", 2n * YEAR)
+    expect(two > usd("14")).toBe(true)
+    expect(fmtPrice(two, 6)).toBe("14.01")
+    expect(fmtPrice(usd("14"), 6)).toBe("14.00")
+    expect(fmtExact(two, 6)).toBe("14.000037")
+    expect(fmtExact(usd("8"), 6)).toBe("8.00")
+    expect(fmtExact(usd("8.5"), 6)).toBe("8.50")
   })
 
   it("speaks plainly", () => {

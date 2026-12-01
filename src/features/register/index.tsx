@@ -10,7 +10,7 @@ import { cheer, sfx } from "@/game"
 import { useRentPricing } from "@/hooks/useRenew"
 import { publicClient } from "@/lib/ens/clients"
 import { fetchAvailability, fetchLimits, quoteRegistration } from "@/lib/ens/register"
-import { PAY_TOKENS, type PayToken, YEAR, ceilToCent, fmtDuration, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
+import { PAY_TOKENS, type PayToken, YEAR, ceilToCent, fmtDuration, fmtPrice, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
 import { shortAddr, shortName } from "@/lib/format"
 import { textDef, validateValue } from "@/lib/records"
 import { ConnectButton } from "@/features/primary/bits"
@@ -191,15 +191,15 @@ export default function RegisterApp() {
               {pricing.isLoading ? (
                 <Skel className="h-64 !rounded-[28px]" />
               ) : mode === "budget" ? (
-                <BudgetPanel usdText={usdText} setUsd={setUsd} budget={budgetAmount} decimals={token.decimals} tiers={tierList} costs={costs.map((c) => c + prem)} seconds={seconds} offer={offer} />
+                <BudgetPanel usdText={usdText} setUsd={setUsd} budget={budgetAmount} decimals={token.decimals} tiers={tierList} costs={costs.map((c) => ceilToCent(c + prem, token.decimals))} seconds={seconds} offer={offer} />
               ) : (
                 <DurationPanel years={years} setYears={setYears} durKind="years" setDurKind={() => {}} untilDate="" setUntilDate={() => {}} seconds={seconds} derivedDate={seconds > 0n ? niceDate(BigInt(Math.floor(Date.now() / 1000)) + seconds) : undefined} dateError={tooShort ? `At least ${minDays} days` : null} />
               )}
               {mode === "duration" ? <DurationTipCard tip={tip} decimals={token.decimals} onPick={(y) => setYears(String(y))} /> : null}
               {mode === "budget" ? (
-                <Treasures items={tierList.map((t, i) => ({ years: t.years, off: t.off, sub: costs[i] ? `$${fmtToken(costs[i] + prem, token.decimals)}` : undefined }))} active={tier?.years ?? -1} onPick={(y) => {
+                <Treasures items={tierList.map((t, i) => ({ years: t.years, off: t.off, sub: costs[i] ? `$${fmtPrice(costs[i] + prem, token.decimals)}` : undefined }))} active={tier?.years ?? -1} onPick={(y) => {
                   const i = tierList.findIndex((t) => t.years === y)
-                  if (i >= 0) setUsd(fmtToken(costs[i] + prem, token.decimals))
+                  if (i >= 0) setUsd(fmtPrice(costs[i] + prem, token.decimals))
                 }} />
               ) : (
                 <Treasures items={QUICK_YEARS.map((y) => ({ years: y, off: pricing.data ? tierFor(pricing.data, yearsToSeconds(y)).off : 0 }))} active={QUICK_YEARS.includes(Number(years)) ? Number(years) : -1} onPick={(y) => setYears(String(y))} />
@@ -234,7 +234,7 @@ export default function RegisterApp() {
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="text-[15px] font-semibold text-soft">{name} for {seconds > 0n ? fmtDuration(seconds) : "—"}</div>
-                  <div className="t-title mt-1 tabular">{amount !== undefined ? `${fmtToken(amount, token.decimals)} ${token.symbol}` : quote.isError ? "—" : seconds >= MIN_SECONDS ? <Skel className="h-8 w-40" /> : "—"}</div>
+                  <div className="t-title mt-1 tabular">{amount !== undefined ? `${fmtPrice(amount, token.decimals)} ${token.symbol}` : quote.isError ? "—" : seconds >= MIN_SECONDS ? <Skel className="h-8 w-40" /> : "—"}</div>
                 </div>
                 {quote.isError ? <Chip tone="err">Couldn't check</Chip> : amount !== undefined && !quote.isFetching ? <Chip tone="ok" className="animate-popin"><Art e="✅" size={16} /> Checked by ENS</Chip> : null}
               </div>
@@ -244,8 +244,8 @@ export default function RegisterApp() {
                 items={[
                   { label: "Yours until", value: seconds > 0n ? niceDate(BigInt(Math.floor(Date.now() / 1000)) + seconds) : "—" },
                   { label: "Discount", value: tier ? (tier.off ? `${tier.off}% off` : "None") : "—" },
-                  { label: "Per year", value: perYear !== null ? `${fmtToken(perYear, token.decimals)} ${token.symbol}` : "—" },
-                  ...(prem > 0n ? [{ label: "Premium", value: <span>{fmtToken(prem, token.decimals)} {token.symbol} <span className="text-soft">· falling</span></span> }] : []),
+                  { label: "Per year", value: perYear !== null ? `${fmtPrice(perYear, token.decimals)} ${token.symbol}` : "—" },
+                  ...(prem > 0n ? [{ label: "Premium", value: <span>{fmtPrice(prem, token.decimals)} {token.symbol} <span className="text-soft">· falling</span></span> }] : []),
                 ]}
               />
               <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">

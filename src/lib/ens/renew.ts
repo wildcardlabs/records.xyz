@@ -119,6 +119,19 @@ export function fmtToken(amount: bigint, decimals: number): string {
   return `${(cents / 100n).toLocaleString("en-US")}.${(cents % 100n).toString().padStart(2, "0")}`
 }
 
+/**
+ * A price to the cent, rounded up: the oracle prices by the second, so a term is a few millionths
+ * over its round price (two years: 14.000037 USDC), and $14.00 wouldn't pay it. Shown as 14.01.
+ */
+export const fmtPrice = (amount: bigint, decimals: number) => fmtToken(ceilToCent(amount, decimals), decimals)
+
+/** every digit the token has, trailing zeros dropped (at least cents): "14.000037" */
+export function fmtExact(amount: bigint, decimals: number): string {
+  const unit = 10n ** BigInt(decimals)
+  const frac = (amount % unit).toString().padStart(decimals, "0").replace(/0+$/, "").padEnd(2, "0")
+  return `${(amount / unit).toLocaleString("en-US")}.${frac}`
+}
+
 /** "$27.01" from a stablecoin amount */
 export const fmtDollars = (amount: bigint, decimals: number) => `$${fmtToken(amount, decimals)}`
 

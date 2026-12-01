@@ -7,7 +7,7 @@ import { cn } from "cn"
 import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Faq, Icon, Screen, Segmented, Sheet, Skel, TopBar, TxSteps, type TxPhase } from "@/kit"
 import { award, cheer, sfx } from "@/game"
 import { useRenewInfo, useRenewQuote, useRentPricing } from "@/hooks/useRenew"
-import { PAY_TOKENS, type PayToken, RENEW, type Tier, YEAR, ceilToCent, fmtDuration, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
+import { PAY_TOKENS, type PayToken, RENEW, type Tier, YEAR, ceilToCent, fmtDuration, fmtExact, fmtPrice, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
 import { daysUntil, fmtDate, isSoon, shortAddr, shortName } from "@/lib/format"
 import { ConnectButton } from "@/features/primary/bits"
 import { Extensions } from "./Extensions"
@@ -275,7 +275,7 @@ export default function RenewApp() {
                 <div className="min-w-0 flex-1">
                   <div className="text-[15px] font-semibold text-soft">{mode === "budget" ? "You get" : "That costs"}</div>
                   <div className={cn("mt-1 tabular", mode === "budget" && fmtDuration(seconds).length > 14 ? "t-h2" : "t-title")}>
-                    {mode === "budget" ? (seconds > 0n ? fmtDuration(seconds) : "—") : amount !== undefined ? `${fmtToken(amount, token.decimals)} ${token.symbol}` : quote.isError ? "—" : <Skel className="h-8 w-40" />}
+                    {mode === "budget" ? (seconds > 0n ? fmtDuration(seconds) : "—") : amount !== undefined ? `${fmtPrice(amount, token.decimals)} ${token.symbol}` : quote.isError ? "—" : <Skel className="h-8 w-40" />}
                   </div>
                 </div>
                 {quote.isError ? (
@@ -293,9 +293,9 @@ export default function RenewApp() {
                 className="mt-5"
                 items={[
                   { label: "New expiry", value: info.data?.expiry && seconds > 0n ? niceDate(info.data.expiry + seconds) : "—" },
-                  mode === "budget" ? { label: "Price", value: amount !== undefined ? `${fmtToken(amount, token.decimals)} ${token.symbol}` : "—" } : { label: "Adds", value: seconds > 0n ? fmtDuration(seconds) : "—" },
+                  mode === "budget" ? { label: "Price", value: amount !== undefined ? `${fmtPrice(amount, token.decimals)} ${token.symbol}` : "—" } : { label: "Adds", value: seconds > 0n ? fmtDuration(seconds) : "—" },
                   { label: "Discount", value: tier ? (tier.off ? `${tier.off}% off` : "None") : "—" },
-                  { label: "Per year", value: perYear !== null ? `${fmtToken(perYear, token.decimals)} ${token.symbol}` : "—" },
+                  { label: "Per year", value: perYear !== null ? `${fmtPrice(perYear, token.decimals)} ${token.symbol}` : "—" },
                   ...(mode === "budget" && budgetAmount !== null && amount !== undefined && budgetAmount - amount >= 10n ** BigInt(token.decimals) / 100n ? [{ label: "Left over", value: <span className="text-soft">{fmtToken(budgetAmount - amount, token.decimals)} {token.symbol}</span> }] : []),
                 ]}
               />
@@ -484,7 +484,7 @@ function ExtendSheet({ open, onOpenChange, name, step, error, amount, token, sec
           items={[
             { label: "Adds", value: fmtDuration(seconds) },
             { label: "New expiry", value: newExpiry ? niceDate(newExpiry) : "—" },
-            { label: step?.kind === "approve" ? "Approve exactly" : "Pays exactly", value: amount !== undefined ? `${fmtToken(amount, token.decimals)} ${token.symbol}` : "—" },
+            { label: step?.kind === "approve" ? "Approve exactly" : "Pays exactly", value: amount !== undefined ? `${fmtExact(amount, token.decimals)} ${token.symbol}` : "—" },
             { label: step?.kind === "approve" ? "For" : "Paid to", value: renewer ? <Addr value={renewer} label={renewer.toLowerCase() === RENEW.registrar.toLowerCase() ? "ETHRegistrar" : "ETHRenewerV1"} plain /> : "—" },
           ]}
         />
@@ -535,7 +535,7 @@ function Receipt({ done, onAgain }: { done: Done; onAgain: () => void }) {
           items={[
             { label: "Added", value: fmtDuration(done.seconds) },
             { label: "Old expiry", value: done.from ? <span className="tabular">{niceDate(done.from)}</span> : "—" },
-            { label: "Paid", value: `${fmtToken(done.amount, done.token.decimals)} ${done.token.symbol}` },
+            { label: "Paid", value: `${fmtExact(done.amount, done.token.decimals)} ${done.token.symbol}` },
             { label: "Transaction", value: <Addr value={done.hash} kind="tx" chars={5} /> },
           ]}
         />

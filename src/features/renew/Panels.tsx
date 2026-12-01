@@ -2,7 +2,7 @@ import { type CSSProperties, useState } from "react"
 import { cn } from "cn"
 import { Art, Round } from "@/kit"
 import { sfx } from "@/game"
-import { type Tier, ceilToCent, fmtDollars, fmtDuration, fmtToken, parseDollars } from "@/lib/ens/renew"
+import { type Tier, ceilToCent, fmtDollars, fmtDuration, fmtPrice, fmtToken, parseDollars } from "@/lib/ens/renew"
 import { type DurationTip, type Offer, fmtGain, tierArt, yearsText } from "./logic"
 import { Piggy } from "./Piggy"
 
@@ -30,7 +30,7 @@ export function DurationTipCard({ tip, decimals, busy, onPick }: { tip: Duration
           <>
             <span className="block text-[17px] leading-tight font-semibold">{years} years costs less!</span>
             <span className="mt-0.5 block text-[14px] font-medium leading-tight text-ink/70">
-              {fmtDollars(tip.tierPrice, decimals)} for {years} years, instead of {fmtDollars(tip.price, decimals)}
+              {fmtDollars(tip.tierPrice, decimals)} for {years} years, instead of ${fmtPrice(tip.price, decimals)}
             </span>
           </>
         ) : (
