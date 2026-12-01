@@ -120,8 +120,6 @@ export default function Home() {
             <Tile art="💡" title="Learn" tint="aqua" onClick={() => setLesson(-1)} />
           </Rail>
         </Shelf>
-
-        <footer className="mt-12 text-center text-[13px] font-medium text-faint">© NamePass LLC</footer>
       </div>
 
       <Sheet open={lesson !== null} onOpenChange={(o) => !o && setLesson(null)} title={lesson !== null && lesson >= 0 ? LESSONS[lesson].title : "Learn"} art={lesson !== null && lesson >= 0 ? LESSONS[lesson].art : "💡"}>
