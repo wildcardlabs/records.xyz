@@ -12,14 +12,6 @@ export function daysUntil(unixSeconds: bigint | number, now = Date.now()): numbe
   return Math.ceil((Number(unixSeconds) * 1000 - now) / 86_400_000)
 }
 
-/**
- * An expiry past the year 3000 isn't a real one. On the old (v1) registrar, ENSv2 holds names that
- * aren't registered until the largest date the contract can store, less the grace period
- * (etax.eth: 2^64 seconds less 90 days), so nobody can register them there.
- */
-export const NEVER_EXPIRES_AFTER = 32_503_680_000n
-export const isForever = (unixSeconds: bigint | number | null | undefined) => unixSeconds !== null && unixSeconds !== undefined && BigInt(unixSeconds) >= NEVER_EXPIRES_AFTER
-
 /** A name expiring within this many days is "soon" everywhere (amber chips, the ! badge). */
 export const SOON_DAYS = 30
 export const isSoon = (days: number) => days <= SOON_DAYS

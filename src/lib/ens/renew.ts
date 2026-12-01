@@ -1,5 +1,4 @@
 import { type Address, type Hex, type PublicClient, keccak256, labelhash, toBytes } from "viem"
-import { isForever } from "@/lib/format"
 import { EnsBudgetError, type Pricing, type Quote, type Solution, addresses, getPricing, prepareRenewal, priceOf, quoteRenewal, solve } from "ens-budget"
 
 /**
@@ -175,10 +174,13 @@ export async function fetchRenewInfo(client: PublicClient, name: string): Promis
     expiry = BigInt(state.expiry)
     graceEnds = expiry + GRACE_V2
     v2 = true
-  } else {
+  } else if (state.status === 1) {
+    // Still on ENSv1 (RESERVED): it stops resolving at its v1 expiry, which the .eth registry doesn't
+    // hold (it keeps that date plus 62 days, with a 28-day grace), so read the v1 registrar.
+    // Only for this status: once a name is released or migrated, the v1 registrar holds a placeholder
+    // (2^64 seconds less 90 days, held by ENSv2's contract), not a registration.
     const v1 = await client.readContract({ address: RENEW.baseRegistrarV1, abi: baseRegistrarAbi, functionName: "nameExpires", args: [BigInt(labelhash(label))] })
-    // a v1 expiry past the year 3000 is ENSv2's hold on a name nobody has registered, not a registration
-    if (v1 > 0n && !isForever(v1) && (state.status === 1 || state.latestOwner === "0x0000000000000000000000000000000000000000")) {
+    if (v1 > 0n) {
       renewer = RENEW.renewerV1
       expiry = v1
       graceEnds = v1 + GRACE_V1

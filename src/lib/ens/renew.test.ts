@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { type Pricing, YEAR, ceilToCent, fmtDollars, fmtDuration, fmtToken, parseDollars, priceFor, solveBudget, tierFor, tiers } from "./renew"
+import { type Pricing, YEAR, ceilToCent, fetchRenewInfo, fmtDollars, fmtDuration, fmtToken, parseDollars, priceFor, solveBudget, tierFor, tiers } from "./renew"
 
 // the mainnet oracle as read on 2026-10-28, priced in USDC (6 decimals)
 const p: Pricing = {
@@ -71,3 +71,42 @@ describe("renewals through ens-budget", () => {
 })
 
 const usd = usdc
+
+describe("which registrar a name's expiry comes from", () => {
+  const NOW = BigInt(Math.floor(Date.now() / 1000))
+  const PLACEHOLDER = 18446744073701775615n // 2^64 - 1 less 90 days: ENSv2's hold on the v1 registrar
+  /** a stand-in client: the .eth registry's state, the v1 registrar's expiry, and every call it was asked */
+  const client = (state: { status: number; expiry: bigint }, v1: bigint) => {
+    const calls: string[] = []
+    const readContract = async ({ functionName }: { functionName: string }) => {
+      calls.push(functionName)
+      if (functionName === "getState") return { ...state, latestOwner: "0x0000000000000000000000000000000000000000", tokenId: 0n, resource: 0n }
+      if (functionName === "nameExpires") return v1
+      if (functionName === "isRenewable") return true
+      throw new Error(functionName)
+    }
+    return { calls, c: { readContract } as unknown as Parameters<typeof fetchRenewInfo>[0] }
+  }
+
+  it("never reads v1 for a released name (etax.eth)", async () => {
+    const { c, calls } = client({ status: 0, expiry: 0n }, PLACEHOLDER)
+    const info = await fetchRenewInfo(c, "etax.eth")
+    expect(info.status).toBe("unregistered")
+    expect(info.expiry).toBeNull()
+    expect(calls).not.toContain("nameExpires")
+  })
+  it("takes the v1 date for a name still on v1", async () => {
+    const v1 = NOW + 10n * 86_400n
+    const { c, calls } = client({ status: 1, expiry: v1 + 62n * 86_400n }, v1)
+    const info = await fetchRenewInfo(c, "safari.eth")
+    expect(calls).toContain("nameExpires")
+    expect(info).toMatchObject({ status: "registered", expiry: v1, graceEnds: v1 + 90n * 86_400n, v2: false })
+  })
+  it("takes the .eth registry's date for a migrated name (its v1 slot is a placeholder)", async () => {
+    const exp = NOW + 100n * 86_400n
+    const { c, calls } = client({ status: 2, expiry: exp }, PLACEHOLDER)
+    const info = await fetchRenewInfo(c, "enscodes.eth")
+    expect(calls).not.toContain("nameExpires")
+    expect(info).toMatchObject({ status: "registered", expiry: exp, graceEnds: exp + 28n * 86_400n, v2: true })
+  })
+})

@@ -7,7 +7,7 @@ import { useShell } from "@/shell/context"
 import { DEFAULT_RECORDS_CHAIN, chainById } from "@/lib/ens/chains"
 import type { MyName } from "@/lib/ens/names"
 import { isEthSecondLevel } from "@/lib/ens/renew"
-import { daysUntil, isForever, isSoon, shortName } from "@/lib/format"
+import { daysUntil, isSoon, shortName } from "@/lib/format"
 import { byName, bySoonest } from "./sort"
 import { fullDay as prettyDay } from "@/features/name/history/story"
 
@@ -149,7 +149,6 @@ function NoIndex({ className }: { className?: string }) {
 /** How long a name has left, in words and colour. */
 function lifeOf(n: MyName): { art: string; text: string; tone: "ok" | "wait" | "err" | "plain" } | null {
   if (n.expiresAt === null) return null
-  if (isForever(n.expiresAt)) return null
   const days = daysUntil(n.expiresAt)
   if (days < 0) {
     const canRenew = n.renewBy !== null && daysUntil(n.renewBy) >= 0
