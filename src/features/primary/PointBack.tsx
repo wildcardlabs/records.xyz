@@ -18,19 +18,19 @@ import { TARGETS, listJoin, targetKey } from "./sky"
  * fewest address records (see planPointBack) on the name and publishes them in one transaction,
  * through the same publisher, permission checks and Basename routing as the name's Profile.
  */
-function PointBack({ name, wallet, failing, open, onOpenChange }: { name: string; wallet: Address; failing: PrimaryTarget[]; open: boolean; onOpenChange: (o: boolean) => void }) {
+function PointBack({ name, wallet, failing, open, onOpenChange, here }: { name: string; wallet: Address; failing: PrimaryTarget[]; open: boolean; onOpenChange: (o: boolean) => void; here?: boolean }) {
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Point It Back" art="🔁" sub={name}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={here ? "Point It Here" : "Point It Back"} art="🔁" sub={name}>
       {open ? (
         <NameProvider name={name}>
-          <Body wallet={wallet} failing={failing} onClose={() => onOpenChange(false)} />
+          <Body wallet={wallet} failing={failing} onClose={() => onOpenChange(false)} here={here} />
         </NameProvider>
       ) : null}
     </Sheet>
   )
 }
 
-function Body({ wallet, failing, onClose }: { wallet: Address; failing: PrimaryTarget[]; onClose: () => void }) {
+function Body({ wallet, failing, onClose, here }: { wallet: Address; failing: PrimaryTarget[]; onClose: () => void; here?: boolean }) {
   const m = useName()
   const qc = useQueryClient()
   const raw = useQuery({ queryKey: ["point-back", m.name, failing.map(targetKey)], queryFn: () => fetchRawAddrs(m.name, failing), staleTime: 30_000, retry: 1 })
@@ -116,7 +116,7 @@ function Body({ wallet, failing, onClose }: { wallet: Address; failing: PrimaryT
       ) : (
         <>
           <Btn block size="lg" tone="sun" disabled={!!reason || !can.allowed || phase !== "idle"} onClick={m.publish.records}>
-            <Art e="🔁" size={24} /> Point it back
+            <Art e="🔁" size={24} /> {here ? "Point it here" : "Point it back"}
           </Btn>
           {reason ? <p className="text-center text-[14px] font-medium text-soft">{reason}</p> : can.allowed ? <p className="text-center text-[13px] text-faint">One transaction on {m.writeChain.chain.name === "Base" ? "Base" : "Ethereum"}</p> : null}
         </>
@@ -125,13 +125,16 @@ function Body({ wallet, failing, onClose }: { wallet: Address; failing: PrimaryT
   )
 }
 
-/** The "Point it back" button and its sheet. */
-function PointBackButton({ name, wallet, failing }: { name: string; wallet: Address; failing: PrimaryTarget[] }) {
+/**
+ * The "Point it back" button and its sheet. `here`: the name points to another wallet now, so it is
+ * "Point it here" (it never pointed to this one).
+ */
+function PointBackButton({ name, wallet, failing, here }: { name: string; wallet: Address; failing: PrimaryTarget[]; here?: boolean }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Btn size="sm" tone="white" onClick={() => setOpen(true)}>Point it back</Btn>
-      <PointBack name={name} wallet={wallet} failing={failing} open={open} onOpenChange={setOpen} />
+      <Btn size="sm" tone="white" onClick={() => setOpen(true)}>{here ? "Point it here" : "Point it back"}</Btn>
+      <PointBack name={name} wallet={wallet} failing={failing} open={open} onOpenChange={setOpen} here={here} />
     </>
   )
 }

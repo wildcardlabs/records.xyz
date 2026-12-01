@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import type { Address } from "viem"
+import { type Address, getAddress } from "viem"
 import { useConnection } from "wagmi"
 import { cn } from "cn"
 import { Art, Avatar, Btn, Chip, Note, Rail, Screen, Skel, Tile, TopBar } from "@/kit"
 import { award } from "@/game"
 import { primaryQueryKey, usePrimaryNames } from "@/hooks/usePrimaryNames"
 import { useMyNames } from "@/hooks/useMyNames"
-import { sameAddr } from "@/lib/format"
+import { sameAddr, shortAddr } from "@/lib/format"
 import type { PrimaryRow, PrimaryTarget } from "@/lib/ens/primary"
 import { ConnectButton, Step } from "./bits"
 import { Mission } from "./Mission"
@@ -56,6 +56,13 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
     return homeName && list.includes(homeName) ? [homeName, ...list.filter((n) => n !== homeName)] : list
   }, [mine.data, homeName])
 
+  // the picked name may point to another wallet on Ethereum (often the owner's other wallet, where it's
+  // already the primary name): say so by name instead of only "doesn't point to your wallet"
+  const homeTarget = TARGETS.find((t) => t.kind === "home")!
+  const pointsTo = fwd.data?.[targetKey(homeTarget)] ?? null
+  const elsewhere = pointsTo && !sameAddr(pointsTo, address) ? pointsTo : undefined
+  const theirs = usePrimaryNames(elsewhere, 1)
+  const elsewherePrimary = !!name && theirs.data?.find((r) => r.target.kind === "home")?.name === name
   const back = (t: PrimaryTarget): boolean | undefined => (fwd.data ? sameAddr(fwd.data[targetKey(t)], address) : undefined)
   const rowFor = (t: PrimaryTarget) => rows?.find((r) => targetKey(r.target) === targetKey(t))
   const allSet = !!name && !!rows && rows.every((r) => r.name === name && back(r.target) !== false)
@@ -140,7 +147,7 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
           </div>
         ) : (
           <div className="grid gap-3">
-            {(rows ?? []).some((r) => r.name === name && shownOn(r) === false) ? null : <PointsNote name={name} wallet={address} mine={myNames.includes(name)} error={fwd.isError} onRetry={() => fwd.refetch()} back={back} />}
+            {(rows ?? []).some((r) => r.name === name && shownOn(r) === false) ? null : <PointsNote name={name} wallet={address} mine={myNames.includes(name)} error={fwd.isError} onRetry={() => fwd.refetch()} back={back} elsewhere={elsewhere} elsewherePrimary={elsewherePrimary} />}
             <Mission {...missionProps(DEFAULT_TARGET)} />
             {/* each chain's own setting: tap its row in the list at the top (their sheets live here) */}
             {PLANETS.map((t) => (
@@ -194,20 +201,29 @@ function WhyWarn({ rows, shownOn, mine, wallet }: { rows?: PrimaryRow[]; shownOn
   const where = listJoin([...mine1.filter((r) => r.target.kind !== "default").map((r) => look(r.target).title), ...(mine1.some((r) => r.target.kind === "default") ? ["other chains"] : [])])
   const fix = names.length === 1 && mine.includes(name) ? <PointBackButton name={name} wallet={wallet} failing={mine1.map((r) => r.target)} /> : undefined
   return (
-    <Note tone="wait" art="⚠️" className="mt-3" title="Why apps don't show it" action={fix}>
+    <Note tone="wait" art="⚠️" className="mt-3" title={names.length === 1 ? `Why apps don't show ${name}` : "Why apps don't show your names"} action={fix}>
       {names.length === 1 ? `${name} must point to your wallet. On ${where} it doesn't yet.` : "Each name must point to your wallet. On the ⚠️ chains it doesn't yet."}
     </Note>
   )
 }
 
 /** The warning when the name doesn't point back everywhere: apps only show a name that does. */
-function PointsNote({ name, mine, error, onRetry, back, wallet }: { name: string; mine: boolean; error: boolean; onRetry: () => void; back: (t: PrimaryTarget) => boolean | undefined; wallet: Address }) {
+function PointsNote({ name, mine, error, onRetry, back, wallet, elsewhere, elsewherePrimary }: { name: string; mine: boolean; error: boolean; onRetry: () => void; back: (t: PrimaryTarget) => boolean | undefined; wallet: Address; elsewhere?: Address; elsewherePrimary?: boolean }) {
   if (error) return <Note tone="info" art="🔭" title={`Couldn't check where ${name} points`} action={<Btn size="sm" tone="white" onClick={onRetry}>Try again</Btn>} />
   const home = TARGETS.find((t) => t.kind === "home")!
   const fails = TARGETS.filter((t) => back(t) === false)
   if (!fails.length) return null
   // only someone who manages the name can change where it points: send them to its profile, tell everyone else who can
-  const fix = mine ? <PointBackButton name={name} wallet={wallet} failing={fails} /> : undefined
+  const fix = mine ? <PointBackButton name={name} wallet={wallet} failing={fails} here={!!elsewhere} /> : undefined
+  if (back(home) === false && elsewhere) {
+    const other = shortAddr(getAddress(elsewhere))
+    return (
+      <Note tone="err" title={`${name} points to another wallet`} action={fix}>
+        {elsewherePrimary ? `It's the primary name of ${other}. To change that, connect ${other}.` : `It points to ${other}. Apps show it only for that wallet.`}
+        {mine ? " Or point it to this wallet instead." : " Its owner can change that."}
+      </Note>
+    )
+  }
   if (back(home) === false) {
     return (
       <Note tone="err" title={`${name} doesn't point to your wallet`} action={fix}>
