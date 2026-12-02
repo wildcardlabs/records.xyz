@@ -35,6 +35,8 @@ export default function NameHub() {
   // a name whose records can't hold wallet proofs gets no Proven Wallets tile (it would lead nowhere)
   const canHoldProofs = !m.basename && (!m.data || m.canAddAccount)
   const nextQuest = mine ? quests.find((q) => !q.done) : undefined
+  // the tiles that depend on the resolver (and, connected, on your primary names) can be decided
+  const exploreKnown = !m.record.isLoading && !(address && m.primaryLoading)
 
   // the one thing to do next, most urgent first
   const hero = m.expired
@@ -155,6 +157,17 @@ export default function NameHub() {
         ) : null}
 
         <Shelf title="Explore" art="🧭">
+          {/* Proven Wallets, Who Can Edit, Shared Profile and Set as Primary depend on the name's
+              resolver and your wallet: until those are known, placeholders for the tiles every name
+              of this kind has, so the row shows its real tiles once instead of adding or dropping one */}
+          {!exploreKnown ? (
+            <Rail>
+              {/* an ENSv2 name (known early, from its expiry check) usually has the resolver tiles too */}
+              {Array.from({ length: 1 + (canRedirect ? 1 : 0) + (hasBigName(m.recordsChainId) ? 1 : 0) + (eth2ld ? 1 : 0) + (m.renewInfo.data?.v2 ? 3 : 0) }, (_, i) => (
+                <div key={i} aria-hidden className="tile skel !rounded-box" />
+              ))}
+            </Rail>
+          ) : (
           <Rail>
             <Tile art="😎" title="Profile" tint="lilac" to={`/${m.name}/profile`} badge={counts.records || undefined} hot={counts.records > 0} />
             {canHoldProofs ? <Tile art="🤝" title="Proven Wallets" tint="mint" to={`/${m.name}/wallets`} badge={counts.accounts || undefined} hot={counts.accounts > 0} /> : null}
@@ -165,6 +178,7 @@ export default function NameHub() {
             {m.hasLinks ? <Tile art="🧩" title="Shared Profile" tint="aqua" to={`/${m.name}/shared`} badge={counts.links || undefined} hot={counts.links > 0} /> : null}
             {isMyAddress && !alreadyPrimary ? <Tile art="⭐" title="Set as Primary" tint="rose" to={`/primary?name=${encodeURIComponent(m.name)}`} /> : null}
           </Rail>
+          )}
         </Shelf>
       </div>
     </Screen>
