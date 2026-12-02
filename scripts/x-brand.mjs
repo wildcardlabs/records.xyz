@@ -25,7 +25,7 @@ const cover = `${base}<div style="position:relative;width:1500px;height:500px;ba
     <div style="display:flex;align-items:center;gap:26px;color:#fff;font-weight:600;font-size:96px;letter-spacing:-1px;line-height:1">${mark(110)}<span>records<span style="color:${BOWL_ON_BLACK}">.xyz</span></span></div>
     <div style="color:#c9c5e3;font-size:44px;font-weight:500;padding-left:4px">Level up your ENS name.</div>
   </div>
-  <img src="data:image/png;base64,${mascot}" style="position:absolute;right:120px;top:58px;height:400px">
+  <img src="data:image/png;base64,${mascot}" style="position:absolute;right:170px;top:105px;height:290px">
 </div>`
 
 const b = await chromium.launch()
