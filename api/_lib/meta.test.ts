@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { inject, metaFor, SITE } from "./meta"
+import { inject, metaFor, shareLink, SITE } from "./meta"
 
 describe("metaFor", () => {
   it("home", () => {
@@ -27,6 +27,19 @@ describe("metaFor", () => {
   it("names with emoji and percent-escapes", () => {
     expect(metaFor("/%F0%9F%A6%8A.eth").title).toBe("🦊.eth · records.xyz")
     expect(() => metaFor("/%E0%A4%A.eth")).not.toThrow()
+  })
+})
+
+describe("share links", () => {
+  it("open the name's page with a celebration card", () => {
+    const reg = shareLink(SITE, "alice.eth", { registered: true })
+    expect(reg).toBe(`${SITE}/alice.eth?share=registered`)
+    const u = new URL(reg)
+    expect(metaFor(u.pathname, u.search)).toMatchObject({ title: "alice.eth · Just registered · records.xyz", image: "/api/og?name=alice.eth&kind=registered", canonical: `${SITE}/alice.eth` })
+    const ext = new URL(shareLink(SITE, "alice.eth", { extended: true, until: 1900000000 }))
+    expect(metaFor(ext.pathname, ext.search).image).toBe("/api/og?name=alice.eth&kind=extended&until=1900000000")
+    expect(metaFor("/alice.eth", "share=extended&until=<script>").image).toBe("/api/og?name=alice.eth&kind=extended")
+    expect(metaFor("/alice.eth/wallets", "share=registered").image).toBe("/api/og?name=alice.eth")
   })
 })
 

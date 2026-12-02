@@ -5,7 +5,8 @@ import { erc20Abi } from "viem"
 import { normalize } from "viem/ens"
 import { useConnection, useReadContract } from "wagmi"
 import { cn } from "cn"
-import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Field, Icon, Mascot, Note, Screen, Segmented, Skel, TextArea, TopBar } from "@/kit"
+import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Field, Icon, Mascot, Note, Screen, Segmented, ShareWin, Skel, TextArea, TopBar } from "@/kit"
+import { shareLink } from "../../../api/_lib/meta"
 import { cheer, sfx } from "@/game"
 import { useRentPricing } from "@/hooks/useRenew"
 import { publicClient } from "@/lib/ens/clients"
@@ -361,6 +362,7 @@ function Progress({ name, flow, setup, onRegister, onRecommit, onRetrySetup, onA
             <Btn tone="white" to={`/${name}`}>Open it</Btn>
             <Btn to={`/${name}/profile?edit=picture`}><Art e="🪄" size={22} /> Dress it up</Btn>
           </div>
+          <ShareWin className="mt-3" url={shareLink(window.location.origin, name, { registered: true })} text={`I just registered ${name} 🎉`} />
         </div>
       </section>
     )

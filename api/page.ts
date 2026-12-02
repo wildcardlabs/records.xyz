@@ -35,7 +35,10 @@ export async function GET(request: Request): Promise<Response> {
   // vercel.json passes the address that was asked for
   const path = `/${url.searchParams.get("path") ?? ""}`
   const html = await load(request, origin)
-  const meta = metaFor(path)
+  // the rest of the query is the page's own (a share link's ?share=…)
+  const rest = new URLSearchParams(url.searchParams)
+  rest.delete("path")
+  const meta = metaFor(path, rest.toString())
   return new Response(inject(html, meta, origin), {
     headers: {
       "content-type": "text/html; charset=utf-8",

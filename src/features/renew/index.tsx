@@ -4,7 +4,8 @@ import { erc20Abi } from "viem"
 import { normalize } from "viem/ens"
 import { useConnection, useReadContract } from "wagmi"
 import { cn } from "cn"
-import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Faq, Icon, Screen, Segmented, Sheet, Skel, TopBar, TxSteps, type TxPhase } from "@/kit"
+import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Faq, Icon, Screen, Segmented, ShareWin, Sheet, Skel, TopBar, TxSteps, type TxPhase } from "@/kit"
+import { shareLink } from "../../../api/_lib/meta"
 import { award, cheer, sfx } from "@/game"
 import { useRenewInfo, useRenewQuote, useRentPricing } from "@/hooks/useRenew"
 import { PAY_TOKENS, type PayToken, RENEW, type Tier, YEAR, ceilToCent, fmtDuration, fmtExact, fmtPrice, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
@@ -543,6 +544,11 @@ function Receipt({ done, onAgain }: { done: Done; onAgain: () => void }) {
           <Btn tone="white" onClick={onAgain}>Extend again</Btn>
           <Btn to={`/${done.name}`}>Open {shortName(done.name, 14)}</Btn>
         </div>
+        <ShareWin
+          className="mt-3"
+          url={shareLink(window.location.origin, done.name, { extended: true, until: until ? Number(until) : null })}
+          text={until ? `I just extended ${done.name} until ${niceDate(until)} 🎉` : `I just extended ${done.name} 🎉`}
+        />
       </div>
     </section>
   )

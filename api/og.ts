@@ -10,11 +10,17 @@ import { TAGLINE } from "./_lib/meta.js"
  *   /api/og?name=alice.eth              the name: its picture, name and bio
  *   /api/og?name=alice.eth&kind=register  …with "Register" over it (or kind=renew: "Extend")
  *   /api/og?page=home                    a fixed page: its title, what it does, and the mascot
+ *   /api/og?name=alice.eth&kind=registered          shared after registering: "Just registered"
+ *   /api/og?name=alice.eth&kind=extended&until=…    shared after extending: "Extended", good until (unix seconds)
+ *
+ * What a celebration card claims is checked against the name's record first; a claim the record
+ * doesn't back (yet: the indexer can lag the transaction by a minute) is left off, and that image
+ * is cached for a minute only, so the next look shows it once the record catches up.
  */
 
 const W = 1200
 const H = 630
-const C = { paper: "#fff6e8", ink: INK, soft: "#666283", primary: PURPLE, lilac: "#dcd9ff", butter: "#ffe3a6", mint: "#cdf3d3", rose: "#ffd3e2" }
+const C = { paper: "#fff6e8", ink: INK, soft: "#666283", primary: PURPLE, ok: "#267a37", lilac: "#dcd9ff", butter: "#ffe3a6", mint: "#cdf3d3", rose: "#ffd3e2" }
 
 const PAGES: Record<string, { title: string; text: string; mascot?: "wave" | "happy" }> = {
   home: { title: TAGLINE, text: "Edit, register and extend names." },
@@ -67,11 +73,38 @@ async function avatar(name: string): Promise<string> {
   return dataUri(await asset("mascot-wave.png"), "image/png")
 }
 
-async function bio(name: string): Promise<string | undefined> {
+type Record_ = { found: boolean; bio?: string; registeredAt?: number; expiresAt?: number }
+
+/** the name's bio, when it was registered, and when it expires (the later of its v1 and v2 dates) */
+async function lookup(name: string): Promise<Record_> {
   const res = await timed(`https://api.bigname.sh/v1/names/${encodeURIComponent(name)}`, 2500)
-  const json = (await res?.json().catch(() => undefined)) as { data?: { records?: { texts?: Record<string, string> } } } | undefined
-  const text = json?.data?.records?.texts?.description?.trim()
-  return text ? text.replace(/\s+/g, " ").slice(0, 160) : undefined
+  type Data = { registered_at?: string; expires_at?: string; ens_v1?: { expires_at?: string }; records?: { texts?: Record<string, string> } }
+  const data = ((await res?.json().catch(() => undefined)) as { data?: Data } | undefined)?.data
+  if (!data) return { found: false }
+  const text = data.records?.texts?.description?.trim()
+  const num = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : undefined)
+  const expiries = [num(data.expires_at), num(data.ens_v1?.expires_at)].filter((n): n is number => n !== undefined)
+  return {
+    found: true,
+    bio: text ? text.replace(/\s+/g, " ").slice(0, 160) : undefined,
+    registeredAt: num(data.registered_at),
+    expiresAt: expiries.length ? Math.max(...expiries) : undefined,
+  }
+}
+
+const DAY = 86_400
+const longDate = (unix: number) => new Date(unix * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
+
+/** a few bits of confetti around the edges, for the celebration cards */
+function confetti(): Node[] {
+  // along the top and down the right edge, clear of the name, its line and the footer
+  const bits: [number, number, number, string][] = [
+    [300, 28, 20, "#ff7eb6"], [470, 44, -30, "#ffd23f"], [640, 24, 15, "#2ed3c6"], [810, 40, -20, "#ff9f43"],
+    [980, 26, 40, "#62cf5c"], [1146, 130, 30, "#4dabff"], [1150, 300, -35, "#ff6b6b"], [1140, 470, 25, "#ffd23f"],
+  ]
+  return bits.map(([left, top, deg, color]) =>
+    h("div", { position: "absolute", left, top, width: 30, height: 14, borderRadius: 7, background: color, transform: `rotate(${deg}deg)`, display: "flex" })
+  )
 }
 
 function blobs(): Node[] {
@@ -93,15 +126,36 @@ function footer(tagline = true): Node {
 /** as big as fits on one line (Fredoka's letters average about 0.56 em), between 40 and 100 px; longer names wrap */
 const nameSize = (n: string) => Math.round(Math.max(40, Math.min(100, (W - 160 - 312 - 64) / ([...n].length * 0.56))))
 
-async function nameCard(name: string, kind: string | null): Promise<Node> {
-  const [pic, about] = await Promise.all([avatar(name), bio(name)])
-  const label = kind === "register" ? "Register" : kind === "renew" ? "Extend" : null
-  // the label says what the page is for; under the name goes its bio, if it has one
-  const text = about ?? null
-  return h(
+async function nameCard(name: string, kind: string | null, claimedUntil: number | null): Promise<{ tree: Node; settled: boolean }> {
+  const [pic, rec] = await Promise.all([avatar(name), lookup(name)])
+  const now = Date.now() / 1000
+  let label: string | null = kind === "register" ? "Register" : kind === "renew" ? "Extend" : null
+  let tone = C.primary
+  let text = rec.bio ?? null
+  let settled = true
+  let party = false
+  if (kind === "registered") {
+    // registered in the last month, or too new for the record yet
+    const recent = rec.registeredAt !== undefined && now - rec.registeredAt < 30 * DAY
+    if (recent || !rec.found) {
+      label = "Just registered"
+      tone = C.ok
+      party = true
+      settled = rec.found
+    }
+  } else if (kind === "extended") {
+    label = "Extended"
+    tone = C.ok
+    party = true
+    // the date shows once the record reaches it (within a day, for the v1 and v2 dates' rounding)
+    if (claimedUntil && rec.expiresAt !== undefined && rec.expiresAt >= claimedUntil - DAY) text = `Good until ${longDate(claimedUntil)}`
+    else if (claimedUntil) settled = false
+  }
+  const tree = h(
     "div",
     { width: W, height: H, display: "flex", position: "relative", background: C.paper, color: C.ink, fontFamily: "Fredoka" },
     ...blobs(),
+    ...(party ? confetti() : []),
     h(
       "div",
       { position: "absolute", left: 80, top: 0, width: W - 160, height: H - 90, display: "flex", alignItems: "center", gap: 64 },
@@ -114,7 +168,7 @@ async function nameCard(name: string, kind: string | null): Promise<Node> {
         "div",
         { display: "flex", flexDirection: "column", width: W - 160 - 312 - 64, gap: 14 },
         label
-          ? h("div", { display: "flex" }, h("div", { display: "flex", background: C.primary, color: "#fff", fontSize: 34, fontWeight: 600, padding: "6px 26px", borderRadius: 40 }, label))
+          ? h("div", { display: "flex" }, h("div", { display: "flex", alignItems: "center", gap: 10, background: tone, color: "#fff", fontSize: 34, fontWeight: 600, padding: "6px 26px", borderRadius: 40 }, label))
           : null,
         h("div", { display: "flex", fontSize: nameSize(name), fontWeight: 600, lineHeight: 1.05, wordBreak: "break-all" }, name),
         text ? h("div", { display: "block", fontSize: 36, fontWeight: 500, color: C.soft, lineHeight: 1.3, lineClamp: 2 }, text) : null
@@ -122,6 +176,7 @@ async function nameCard(name: string, kind: string | null): Promise<Node> {
     ),
     footer()
   )
+  return { tree, settled }
 }
 
 async function pageCard(key: string): Promise<Node> {
@@ -146,7 +201,10 @@ export async function GET(request: Request): Promise<Response> {
   const q = new URL(request.url).searchParams
   const raw = q.get("name")?.trim().toLowerCase()
   const name = raw && raw.length <= 255 && !/[\s/?#]/.test(raw) ? raw : undefined
-  const tree = name ? await nameCard(name, q.get("kind")) : await pageCard(q.get("page") ?? "home")
+  const until = Number(q.get("until"))
+  const { tree, settled } = name
+    ? await nameCard(name, q.get("kind"), Number.isSafeInteger(until) && until > 0 ? until : null)
+    : { tree: await pageCard(q.get("page") ?? "home"), settled: true }
   const [medium, bold] = await Promise.all([asset("fredoka-500.ttf"), asset("fredoka-600.ttf")])
   // the renderer takes plain element objects as well as React ones
   return new ImageResponse(tree as unknown as ReactElement, {
@@ -157,10 +215,10 @@ export async function GET(request: Request): Promise<Response> {
       { name: "Fredoka", data: medium, weight: 500, style: "normal" },
       { name: "Fredoka", data: bold, weight: 600, style: "normal" },
     ],
-    headers: {
-      // a name's picture and bio change rarely; keep the image a day, serve the old one while refreshing
-      "cache-control": "public, max-age=3600",
-      "cdn-cache-control": "public, s-maxage=86400, stale-while-revalidate=604800",
-    },
+    // a name's picture and bio change rarely: keep the image a day, serve the old one while refreshing.
+    // A card waiting on the record to catch up is kept a minute only.
+    headers: settled
+      ? { "cache-control": "public, max-age=3600", "cdn-cache-control": "public, s-maxage=86400, stale-while-revalidate=604800" }
+      : { "cache-control": "public, max-age=60", "cdn-cache-control": "public, s-maxage=60" },
   })
 }

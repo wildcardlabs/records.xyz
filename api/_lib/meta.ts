@@ -62,7 +62,11 @@ const safeDecode = (s: string) => {
   }
 }
 
-export function metaFor(pathname: string): Meta {
+/**
+ * `search` carries what a share link adds to a name's page: `?share=registered`, or
+ * `?share=extended&until=<unix seconds>` (see shareLink). The page is the same; its card celebrates.
+ */
+export function metaFor(pathname: string, search = ""): Meta {
   const parts = pathname.split("/").filter(Boolean).map(safeDecode)
   const home: Meta = {
     title: `${SITE_NAME} · ${TAGLINE}`,
@@ -103,6 +107,18 @@ export function metaFor(pathname: string): Meta {
     const n = first.toLowerCase()
     const { title, description } = page(n)
     const path = second ? `/${encodeURIComponent(n)}/${second.toLowerCase()}` : `/${encodeURIComponent(n)}`
+    const q = new URLSearchParams(search)
+    const shared = !second ? q.get("share") : null
+    const until = q.get("until")
+    if (shared === "registered")
+      return { title: titled(`${n} · Just registered`), description: `${n} was just registered on ${SITE_NAME}.`, image: og({ name: n, kind: "registered" }), canonical: `${SITE}${path}` }
+    if (shared === "extended")
+      return {
+        title: titled(`${n} · Extended`),
+        description: `${n} was just extended on ${SITE_NAME}.`,
+        image: og(until && /^\d{1,12}$/.test(until) ? { name: n, kind: "extended", until } : { name: n, kind: "extended" }),
+        canonical: `${SITE}${path}`,
+      }
     return { title: titled(title), description, image: og({ name: n }), canonical: `${SITE}${path}` }
   }
 
@@ -151,4 +167,10 @@ export function inject(html: string, meta: Meta, origin: string): string {
   const b = html.indexOf(END)
   if (a < 0 || b < a) return html
   return `${html.slice(0, a + START.length)}\n    ${headTags(meta, origin)}\n    ${html.slice(b)}`
+}
+
+/** the link to share after registering or extending a name: its page, with a celebration card */
+export function shareLink(origin: string, name: string, what: { registered: true } | { extended: true; until: number | null }): string {
+  const q = new URLSearchParams("registered" in what ? { share: "registered" } : what.until ? { share: "extended", until: String(what.until) } : { share: "extended" })
+  return `${origin}/${encodeURIComponent(name)}?${q}`
 }
