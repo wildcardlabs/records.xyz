@@ -2,9 +2,7 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import type { ReactElement } from "react"
 import { ImageResponse } from "@vercel/og"
-import { markSvg, INK, PURPLE } from "./_lib/brand.js"
-import qrcode from "qrcode-generator"
-import { SITE, TAGLINE } from "./_lib/meta.js"
+import { TAGLINE } from "./_lib/meta.js"
 
 /**
  * The picture a link shows when it's shared (X, iMessage, Slack, Discord, Telegram…), 1200 × 630.
@@ -67,7 +65,6 @@ async function loadPictures() {
   await Promise.all(ART.map(async (c) => (pics[c] = await png(`art/${c}.png`))))
 }
 const markWhite = () => pics.mark
-const brandMark = () => svgUri(markSvg().replace("<svg ", '<svg width="128" height="128" '))
 
 const files: Record<string, Promise<Buffer>> = {}
 const asset = (file: string) => (files[file] ??= readFile(join(process.cwd(), "api", "_assets", file)))
@@ -127,11 +124,17 @@ const longDate = (unix: number) => new Date(unix * 1000).toLocaleDateString("en-
 const monthYear = (unix: number) => new Date(unix * 1000).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })
 const year = (unix: number) => String(new Date(unix * 1000).getUTCFullYear())
 
-// ------------------------------------------------------------------------------------- the pass
+// ------------------------------------------------------------------------------------- the look: shapes
 
-/** each name gets one of these, always the same one: deep enough for white text, like a Wallet pass */
+/**
+ * One look for every card, after Spotify Wrapped: a solid colour, the logo's own pieces (a quarter
+ * circle, a triangle, a half disc) drawn big in bright colours and bleeding off the edges, type set
+ * huge, and the 3D pictures and the mascot standing on the shapes.
+ */
+
+/** the grounds: each name always gets the same one, all deep enough for white type */
 const PALETTES: [string, string, string][] = [
-  // from, to, the glow and QR ink
+  // the ground, a second shade for a shape, and a deep shade for type on white
   ["#5b5bd6", "#8b7cf6", "#3b3aa8"], // indigo
   ["#262350", "#5a4fc4", "#1b1940"], // midnight
   ["#ff6f61", "#ff4f8b", "#c2334f"], // sunset
@@ -142,147 +145,73 @@ const PALETTES: [string, string, string][] = [
 ]
 const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.codePointAt(0)!) >>> 0, 7)
 const paletteFor = (name: string) => PALETTES[hash(name) % PALETTES.length]
-
-/** a QR code as one SVG path: the pass's barcode, pointing at the name's page */
-function qr(url: string, size: number, ink: string): string {
-  const code = qrcode(0, "M")
-  code.addData(url)
-  code.make()
-  const n = code.getModuleCount()
-  let d = ""
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (code.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`
-  return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${size}" height="${size}" shape-rendering="crispEdges"><path d="${d}" fill="${ink}"/></svg>`)
-}
-
-type Field = { label: string; value: string }
-type PassSpec = { name: string; picture: string; bio?: string; badge?: string; fields: Field[]; url: string; palette: [string, string, string] }
+const SUN = "#ffd23f"
+const PINK = "#ff7eb6"
+const TEAL = "#2ed3c6"
 
 /** as big as fits the line (Fredoka averages about 0.56 em a letter), within limits */
 const fit = (text: string, room: number, max: number, min: number) => Math.round(Math.max(min, Math.min(max, room / ([...text].length * 0.56))))
 
-/** a pass has a card's proportions (ISO/IEC 7810 ID-1, like a bank card or a Wallet pass): 85.6 × 54 mm */
-const CARD = 85.6 / 53.98
-
-/** a Wallet-style pass, `w` wide; everything inside is laid out for 760 wide and scales with it */
-function pass(p: PassSpec, w: number, extra: Record<string, unknown> = {}): Node {
-  const s = w / 760
-  const height = w / CARD
-  const [from, to, deep] = p.palette
-  const pad = 40 * s
-  const pic = 118 * s
-  const room = 760 - 80 - 118 - 26 // for the name and bio, before scaling
-  const label = (t: string) => h("div", { display: "flex", fontFamily: "Inter", fontWeight: 600, fontSize: 12 * s, letterSpacing: 1.8 * s, color: "rgba(255,255,255,.66)" }, t.toUpperCase())
-  const long = [...p.name].length * 0.56 * 32 > room
-  return h(
-    "div",
-    {
-      position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between",
-      width: w, height, padding: pad, borderRadius: 34 * s,
-      backgroundImage: `linear-gradient(135deg, ${from} 0%, ${to} 100%)`,
-      boxShadow: `0 ${22 * s}px ${52 * s}px ${deep}59`,
-      color: "#fff", fontFamily: "Fredoka", ...extra,
-    },
-    // the light across a glossy card, and the mark's pieces as a faint foil, clipped in a layer of
-    // their own: clipping the whole card cuts into its content once the card is turned
-    h(
-      "div",
-      { position: "absolute", left: 0, top: 0, width: w, height, borderRadius: 34 * s, overflow: "hidden", display: "flex" },
-      h("div", { position: "absolute", left: 0, top: 0, width: w, height, backgroundImage: "linear-gradient(150deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 40%, rgba(255,255,255,0) 62%)", display: "flex" }),
-      img(markWhite(), { position: "absolute", right: -110 * s, bottom: -140 * s, width: 420 * s, height: 420 * s, opacity: 0.045 })
-    ),
-    // header: the brand, and what this pass is
-    h(
-      "div",
-      { display: "flex", alignItems: "center", justifyContent: "space-between" },
-      h("div", { display: "flex", alignItems: "center", gap: 10 * s }, img(markWhite(), { width: Math.round(30 * s), height: Math.round(30 * s) }), h("div", { display: "flex", fontSize: 23 * s, fontWeight: 600, letterSpacing: -0.2 * s }, "records.xyz")),
-      p.badge
-        ? h("div", { display: "flex", alignItems: "center", padding: `${7 * s}px ${15 * s}px`, borderRadius: 30 * s, background: "#fff", color: deep, fontFamily: "Inter", fontWeight: 600, fontSize: 13 * s, letterSpacing: 1.5 * s }, p.badge.toUpperCase())
-        : label("ENS name")
-    ),
-    // the primary field: who
-    h(
-      "div",
-      { display: "flex", alignItems: "center", gap: 26 * s },
-      h("div", { display: "flex", width: pic, height: pic, borderRadius: pic, padding: 4 * s, background: "rgba(255,255,255,.92)", flexShrink: 0, boxShadow: `0 ${8 * s}px ${20 * s}px ${deep}55` }, img(p.picture, { width: pic - 8 * s, height: pic - 8 * s, borderRadius: pic, objectFit: "cover" })),
-      h(
-        "div",
-        { display: "flex", flexDirection: "column", width: room * s, gap: 6 * s },
-        // a long name may break before its last dot, never inside ".eth"
-        h("div", { display: "block", fontSize: fit(p.name, room, 62, 32) * s, fontWeight: 600, lineHeight: 1.04, letterSpacing: -0.8 * s, wordBreak: "break-word" }, long ? p.name.replace(/\.(?=[^.]+$)/, "\u200B.") : p.name),
-        p.bio ? h("div", { display: "block", fontFamily: "Inter", fontWeight: 500, fontSize: 19 * s, lineHeight: 1.35, color: "rgba(255,255,255,.84)", lineClamp: 2 }, p.bio) : null
-      )
-    ),
-    // the secondary fields, and the barcode
-    h(
-      "div",
-      { display: "flex", alignItems: "flex-end", justifyContent: "space-between" },
-      h(
-        "div",
-        { display: "flex", gap: 40 * s },
-        ...p.fields.map((f) => h("div", { display: "flex", flexDirection: "column", gap: 5 * s }, label(f.label), h("div", { display: "flex", fontSize: 26 * s, fontWeight: 600, letterSpacing: -0.3 * s }, f.value)))
-      ),
-      h("div", { display: "flex", padding: 9 * s, borderRadius: 15 * s, background: "#fff" }, img(qr(p.url, Math.round(84 * s), deep), { width: 84 * s, height: 84 * s }))
-    ),
-  )
-}
-
-// ------------------------------------------------------------------------------------- shared pieces
-
-const WARM = "#f5f1ea"
-const SOFT = "#5d5a77"
-
-/** the stage a pass sits on: a quiet warm ground with the pass's own colour glowing under it */
-const stage = (glow: string, ...children: Node[]) =>
-  h(
-    "div",
-    { width: W, height: H, display: "flex", position: "relative", alignItems: "center", justifyContent: "center", backgroundColor: WARM, backgroundImage: `radial-gradient(60% 70% at 50% 62%, ${glow}33, rgba(245,241,234,0))`, fontFamily: "Fredoka" },
-    ...children
-  )
-
-/** the logo, for light grounds */
-const lockup = (size = 28, color = INK) =>
-  h("div", { display: "flex", alignItems: "center", gap: size * 0.32, fontSize: size, fontWeight: 600, color, letterSpacing: -0.3 }, img(brandMark(), { width: size * 1.15, height: size * 1.15 }), h("div", { display: "flex" }, "records", h("span", { color: PURPLE }, ".xyz")))
-
 const smallCaps = (text: string, color: string, size = 16) => h("div", { display: "flex", fontFamily: "Inter", fontWeight: 600, fontSize: size, letterSpacing: size * 0.16, color }, text.toUpperCase())
-
-/** a name with its picture, in a white pill */
-const nameChip = (name: string, picture: string, size = 30) =>
-  h(
-    "div",
-    { display: "flex", alignItems: "center", gap: 14, padding: `8px 26px 8px 8px`, borderRadius: 60, background: "#fff", boxShadow: "0 8px 24px rgba(42,37,80,.10)", alignSelf: "flex-start" },
-    img(picture, { width: size * 1.9, height: size * 1.9, borderRadius: size * 2, objectFit: "cover" }),
-    h("div", { display: "flex", fontSize: size, fontWeight: 600, color: INK_DARK, letterSpacing: -0.4 }, name)
-  )
-
 const pic = (code: string, size: number, style: Record<string, unknown> = {}) => img(pics[code], { width: size, height: size, ...style })
+const soft = (text: string, size = 26, style: Record<string, unknown> = {}) => h("div", { display: "block", fontFamily: "Inter", fontWeight: 500, fontSize: size, lineHeight: 1.38, color: "rgba(255,255,255,.84)", ...style }, text)
 
-// ------------------------------------------------------------------------------------- a name: the pass
-
-function profileCard(name: string, picture: string, rec: Record_, badge?: string): Node {
-  const palette = paletteFor(name)
-  const now = Date.now() / 1000
-  const fields: Field[] = []
-  if (rec.registeredAt) fields.push({ label: "Since", value: year(rec.registeredAt) })
-  if (rec.expiresAt) fields.push({ label: rec.expiresAt < now ? "Expired" : "Expires", value: monthYear(rec.expiresAt) })
-  if (rec.records) fields.push({ label: "Records", value: String(rec.records) })
-  return stage(palette[0], pass({ name, picture, bio: rec.bio, badge, fields, url: `${SITE}/${name}`, palette }, 800))
-}
-
-/** the logo in white, for coloured grounds */
+/** the logo in white */
 const lockupWhite = (size = 24) =>
   h("div", { display: "flex", alignItems: "center", gap: size * 0.32, fontSize: size, fontWeight: 600, color: "#fff" }, img(markWhite(), { width: Math.round(size * 1.15), height: Math.round(size * 1.15) }), "records.xyz")
 
-// ------------------------------------------------------------------------------------- the two moments people share: shapes
-
-/** the logo's four pieces, drawn big: a quarter circle, a triangle and a half disc, any colour */
+/** one of the logo's pieces, drawn big: a quarter circle, a triangle or a half disc, turned any way */
 const shape = (kind: "quarter" | "tri" | "half", size: number, color: string, turn = 0, style: Record<string, unknown> = {}) => {
   const d = kind === "quarter" ? "M0 0H100V100A100 100 0 0 1 0 0Z" : kind === "tri" ? "M0 0H100L0 100Z" : "M0 0H50A50 50 0 0 1 50 100H0Z"
   return img(svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><path d="${d}" fill="${color}" transform="rotate(${turn} 50 50)"/></svg>`), { position: "absolute", width: size, height: size, ...style })
 }
 
-function shapesGround(palette: [string, string, string], ...children: Node[]): Node {
+function shapesGround(palette: [string, string, string], ...children: (Node | null)[]): Node {
   return h("div", { width: W, height: H, display: "flex", position: "relative", background: palette[0], fontFamily: "Fredoka", color: "#fff" }, ...children)
 }
+
+/** a picture in a white ring */
+const ringed = (picture: string, size: number, style: Record<string, unknown> = {}) =>
+  h("div", { position: "absolute", display: "flex", width: size, height: size, borderRadius: size, padding: size * 0.04, background: "#fff", boxShadow: "0 20px 40px rgba(0,0,0,.18)", ...style }, img(picture, { width: size * 0.92, height: size * 0.92, borderRadius: size, objectFit: "cover" }))
+
+/** a white pill, like a button or a tag */
+const pill = (text: string, color: string, size = 28, lead?: Node) =>
+  h("div", { display: "flex", alignItems: "center", gap: 10, alignSelf: "flex-start", padding: lead ? `10px 26px 10px 12px` : "14px 30px", borderRadius: 60, background: "#fff", color, fontSize: size, fontWeight: 600, boxShadow: "0 8px 0 rgba(0,0,0,.12)" }, ...(lead ? [lead] : []), text)
+
+// ------------------------------------------------------------------------------------- a name
+
+function profileCard(name: string, picture: string, rec: Record_): Node {
+  const palette = paletteFor(name)
+  const now = Date.now() / 1000
+  const facts: [string, string][] = []
+  if (rec.registeredAt) facts.push(["Since", year(rec.registeredAt)])
+  if (rec.expiresAt) facts.push([rec.expiresAt < now ? "Expired" : "Expires", monthYear(rec.expiresAt)])
+  if (rec.records) facts.push(["Records", String(rec.records)])
+  return shapesGround(
+    palette,
+    shape("quarter", 560, SUN, 180, { right: -80, bottom: -90 }),
+    shape("tri", 200, PINK, 90, { right: -10, top: -10 }),
+    shape("half", 180, palette[1], 90, { left: 620, top: -90 }),
+    ringed(picture, 280, { right: 130, bottom: 120 }),
+    h(
+      "div",
+      { position: "absolute", left: 80, top: 70, width: 640, display: "flex", flexDirection: "column" },
+      smallCaps("ENS name", "rgba(255,255,255,.7)", 18),
+      h("div", { display: "block", marginTop: 14, fontSize: fit(name, 640, 112, 46), fontWeight: 600, lineHeight: 0.98, letterSpacing: -4, wordBreak: "break-word" }, name),
+      rec.bio ? soft(rec.bio, 26, { marginTop: 18, maxWidth: 600, lineClamp: 2 }) : null
+    ),
+    facts.length
+      ? h(
+          "div",
+          { position: "absolute", left: 80, bottom: 120, display: "flex", gap: 44 },
+          ...facts.map(([label, value]) => h("div", { display: "flex", flexDirection: "column", gap: 6 }, smallCaps(label, "rgba(255,255,255,.62)", 14), h("div", { display: "flex", fontSize: 36, fontWeight: 600, color: SUN }, value)))
+        )
+      : null,
+    h("div", { position: "absolute", left: 80, bottom: 52, display: "flex" }, lockupWhite(24))
+  )
+}
+
+// ------------------------------------------------------------------------------------- the two moments people share
 
 function registeredCard(name: string, picture: string, rec: Record_): Node {
   const palette = paletteFor(name)
@@ -329,149 +258,154 @@ function extendedCard(name: string, picture: string, until: number | null): Node
   )
 }
 
-
-// ------------------------------------------------------------------------------------- register: the search
-
-/** the search field with a name typed in and the button to take it */
-function searchField(name: string, palette: [string, string, string], width = 980, placeholder = false): Node {
-  const s = width / 980
-  const btn = 240 * s
-  const room = width - 28 * s - 84 * s - 24 * s - btn - 48 * s
-  return h(
-    "div",
-    { display: "flex", alignItems: "center", width, height: 136 * s, padding: `0 ${16 * s}px 0 ${28 * s}px`, borderRadius: 70 * s, background: "#fff", boxShadow: `0 24px 60px ${palette[2]}33, 0 2px 0 rgba(42,37,80,.04)` },
-    pic("1f50d", 84 * s),
-    h("div", { display: "flex", width: room, marginLeft: 24 * s, fontSize: fit(name, room / s, 64, 30) * s, fontWeight: 600, color: placeholder ? "#a9a4c4" : INK_DARK, letterSpacing: -1 * s }, name),
-    h("div", { display: "flex", alignItems: "center", justifyContent: "center", width: btn, height: 104 * s, marginLeft: "auto", borderRadius: 52 * s, backgroundImage: `linear-gradient(135deg, ${palette[0]}, ${palette[1]})`, color: "#fff", fontSize: 34 * s, fontWeight: 600, boxShadow: `0 ${6 * s}px 0 ${palette[2]}` }, "Register")
-  )
-}
+// ------------------------------------------------------------------------------------- a name to register, a name to extend
 
 function registerCard(name: string): Node {
   const palette = paletteFor(name)
-  return h(
-    "div",
-    { width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", position: "relative", backgroundColor: WARM, backgroundImage: `radial-gradient(70% 60% at 50% 40%, ${palette[0]}24, rgba(245,241,234,0))`, fontFamily: "Fredoka" },
-    h("div", { display: "flex", marginTop: 92 }, smallCaps("Make it yours", palette[2], 18)),
-    h("div", { display: "flex", marginTop: 16, fontSize: 52, fontWeight: 600, color: INK_DARK, letterSpacing: -1 }, "Your next ENS name"),
-    h("div", { display: "flex", marginTop: 44 }, searchField(name, palette)),
+  return shapesGround(
+    palette,
+    shape("quarter", 520, SUN, 180, { right: -60, bottom: -70 }),
+    shape("half", 220, TEAL, 90, { right: 260, top: -110 }),
+    pic("1f50d", 230, { position: "absolute", right: 110, bottom: 110, transform: "rotate(-8deg)" }),
     h(
       "div",
-      { display: "flex", gap: 14, marginTop: 34 },
-      ...([["1f5d3", "By years or by budget"], ["2728", "Profile set up as you go"], ["1fa99", "The exact price, up front"]] as const).map(([c, t]) =>
-        h("div", { display: "flex", alignItems: "center", gap: 10, padding: "10px 20px 10px 12px", borderRadius: 40, background: "#fff", boxShadow: "0 6px 18px rgba(42,37,80,.08)", fontFamily: "Inter", fontWeight: 600, fontSize: 19, color: INK_DARK }, pic(c, 34), t)
-      )
+      { position: "absolute", left: 80, top: 80, width: 640, display: "flex", flexDirection: "column" },
+      smallCaps("Register on ENS", "rgba(255,255,255,.72)", 20),
+      h("div", { display: "block", marginTop: 16, fontSize: fit(name, 640, 116, 46), fontWeight: 600, lineHeight: 0.98, letterSpacing: -4, wordBreak: "break-word" }, name),
+      h("div", { display: "flex", marginTop: 20, fontSize: 48, fontWeight: 600, color: SUN }, "Make it yours."),
+      h("div", { display: "flex", marginTop: 34 }, pill("Register", palette[2], 30))
     ),
-    img(pics.happy, { position: "absolute", left: 870, top: 148, width: 120, height: 132 }),
-    h("div", { position: "absolute", right: 64, bottom: 50, display: "flex" }, lockup(24))
+    h("div", { position: "absolute", left: 80, bottom: 52, display: "flex" }, lockupWhite(24))
   )
 }
 
-// ------------------------------------------------------------------------------------- extend a name: the countdown
-
 function renewCard(name: string, picture: string, rec: Record_): Node {
   const palette = paletteFor(name)
-  const [from, to] = palette
   const now = Date.now() / 1000
   const left = rec.expiresAt ? Math.ceil((rec.expiresAt - now) / DAY) : null
   // after it expires there's a grace period (90 days on ENSv1, 28 on ENSv2) to extend it; then anyone can register it
   const graceEnds = rec.expiresAt ? rec.expiresAt + (rec.v2 ? 28 : 90) * DAY : null
   const gone = graceEnds !== null && now > graceEnds
-  const big = left === null ? "Keep it" : left > 0 ? `${left.toLocaleString("en-US")}` : "Expired"
-  const sub = left === null ? "Extend it in a few taps." : left > 0 ? `${left === 1 ? "day" : "days"} left · until ${longDate(rec.expiresAt!)}` : gone ? `on ${longDate(rec.expiresAt!)}` : `on ${longDate(rec.expiresAt!)} · extend by ${longDate(graceEnds!)}`
-  return h(
-    "div",
-    { width: W, height: H, display: "flex", position: "relative", backgroundColor: WARM, backgroundImage: `radial-gradient(45% 60% at 78% 50%, ${from}30, rgba(245,241,234,0))`, fontFamily: "Fredoka" },
+  const expired = left !== null && left <= 0
+  const label = left === null ? "Keep it" : expired ? "It's" : "Expires in"
+  const big = left === null ? "Extend it" : expired ? "Expired" : left.toLocaleString("en-US")
+  const sub = left === null ? "A few taps on records.xyz." : expired ? (gone ? `On ${longDate(rec.expiresAt!)}.` : `On ${longDate(rec.expiresAt!)}. Extend it by ${longDate(graceEnds!)}.`) : `${left === 1 ? "day" : "days"} · on ${longDate(rec.expiresAt!)}`
+  return shapesGround(
+    palette,
+    shape("half", 420, TEAL, 0, { right: -120, top: 60 }),
+    shape("quarter", 300, SUN, 270, { right: 210, bottom: -110 }),
+    shape("tri", 200, PINK, 90, { left: 560, top: -30 }),
+    pic("23f3", 190, { position: "absolute", right: 110, top: 140, transform: "rotate(12deg)" }),
     h(
       "div",
-      { position: "absolute", left: 80, top: 70, width: 680, display: "flex", flexDirection: "column" },
-      nameChip(name, picture, 28),
-      h("div", { display: "flex", marginTop: 40, fontSize: big.length > 6 ? 150 : 200, fontWeight: 600, lineHeight: 0.92, letterSpacing: -8, color: left !== null && left <= 0 ? "#c62626" : from }, big),
-      h("div", { display: "flex", marginTop: 16, fontSize: 34, fontWeight: 600, color: INK_DARK }, sub),
-      h("div", { display: "flex", alignSelf: "flex-start", marginTop: 34, padding: "16px 30px", borderRadius: 40, backgroundImage: `linear-gradient(135deg, ${from}, ${to})`, color: "#fff", fontSize: 28, fontWeight: 600, boxShadow: `0 5px 0 ${palette[2]}` }, gone ? "Register it" : "Extend it")
+      { position: "absolute", left: 80, top: 70, width: 720, display: "flex", flexDirection: "column" },
+      h("div", { display: "flex", alignItems: "center", gap: 14 }, img(picture, { width: 64, height: 64, borderRadius: 64, objectFit: "cover", border: "3px solid #fff" }), h("div", { display: "flex", fontSize: 34, fontWeight: 600 }, name)),
+      h("div", { display: "flex", marginTop: 26, fontSize: 44, fontWeight: 600, color: "rgba(255,255,255,.8)" }, label),
+      h("div", { display: "flex", fontSize: big.length > 6 ? 170 : 230, fontWeight: 600, lineHeight: 0.86, letterSpacing: -10, color: expired ? PINK : SUN, marginTop: 6 }, big),
+      soft(sub, 26, { marginTop: 14 }),
+      h("div", { display: "flex", marginTop: 26 }, pill(gone ? "Register it" : "Extend it", palette[2], 26))
     ),
-    pic("23f3", 300, { position: "absolute", left: 790, top: 140, transform: "rotate(10deg)" }),
-    h("div", { position: "absolute", right: 64, bottom: 50, display: "flex" }, lockup(24))
+    h("div", { position: "absolute", right: 64, bottom: 52, display: "flex" }, lockupWhite(24))
   )
 }
 
 // ------------------------------------------------------------------------------------- the fixed pages
 
-const sample = (name: string, palette: [string, string, string], fields: Field[]): PassSpec => ({ name, picture: pics.wave, fields, url: `${SITE}/`, palette })
-
-/** the words on the left of a page card */
-const pageWords = (title: string, text: string) =>
-  h(
-    "div",
-    { position: "absolute", left: 80, top: 0, width: 520, height: H, display: "flex", flexDirection: "column", justifyContent: "center", gap: 20 },
-    lockup(30),
-    h("div", { display: "flex", marginTop: 18, fontSize: 64, fontWeight: 600, lineHeight: 1.02, letterSpacing: -1.5, color: INK_DARK }, title),
-    h("div", { display: "block", fontFamily: "Inter", fontWeight: 500, fontSize: 26, lineHeight: 1.4, color: SOFT }, text)
+/** a page card: its colour, the title huge, what it's for, and its picture on the shapes */
+function pageShapes(palette: [string, string, string], title: string, text: string, ...decor: Node[]): Node {
+  return shapesGround(
+    palette,
+    ...decor,
+    h(
+      "div",
+      { position: "absolute", left: 80, top: 0, width: 600, height: H, display: "flex", flexDirection: "column", justifyContent: "center" },
+      lockupWhite(26),
+      h("div", { display: "flex", marginTop: 34, fontSize: 84, fontWeight: 600, lineHeight: 0.98, letterSpacing: -3 }, title),
+      soft(text, 28, { marginTop: 22 })
+    )
   )
+}
 
-const pageGround = (glow: string, ...children: Node[]) =>
-  h("div", { width: W, height: H, display: "flex", position: "relative", backgroundColor: WARM, backgroundImage: `radial-gradient(55% 75% at 78% 55%, ${glow}30, rgba(245,241,234,0))`, fontFamily: "Fredoka", color: INK_DARK }, ...children)
+/** a name in a white pill, with the mascot as its picture */
+const namePill = (name: string, color: string) => pill(name, color, 30, img(pics.wave, { width: 52, height: 57 }))
 
 function pageCard(key: string): Node {
   const page = PAGES[key] ?? PAGES.home
-  const words = pageWords(page.title, page.text)
-  const [indigo, midnight, sunset, ocean, forest] = PALETTES
+  const [indigo, midnight, sunset, ocean, forest, orchid, ember] = PALETTES
   switch (key) {
     case "register":
-      return pageGround(indigo[0], words, h("div", { position: "absolute", left: 590, top: 250, display: "flex", transform: "rotate(-4deg)" }, searchField("yourname.eth", indigo, 560)), img(pics.happy, { position: "absolute", left: 960, top: 360, width: 150, height: 165 }), pic("2728", 60, { position: "absolute", left: 640, top: 160 }))
-    case "renew":
-      return pageGround(sunset[0], words, pass({ ...sample("yourname.eth", sunset, [{ label: "Expires", value: "Mar 17, 2030" }]), badge: "Extended" }, 500, { position: "absolute", left: 630, top: 160, transform: "rotate(-4deg)" }), pic("23f3", 110, { position: "absolute", left: 1070, top: 470, transform: "rotate(12deg)" }))
-    case "primary":
-      return pageGround(
-        ocean[0],
-        words,
-        pass(sample("yourname.eth", ocean, [{ label: "Primary on", value: "4 chains" }]), 480, { position: "absolute", left: 640, top: 120, transform: "rotate(-3deg)" }),
+      return pageShapes(
+        orchid,
+        page.title,
+        page.text,
+        shape("quarter", 500, SUN, 180, { right: -60, bottom: -70 }),
+        shape("tri", 190, PINK, 90, { right: -10, top: -10 }),
         h(
           "div",
-          { position: "absolute", left: 620, top: 450, display: "flex", gap: 10 },
-          ...["Ethereum", "Base", "Optimism", "Arbitrum"].map((c) => h("div", { display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 30, background: "#fff", boxShadow: "0 6px 18px rgba(42,37,80,.10)", fontFamily: "Inter", fontWeight: 600, fontSize: 17, color: INK_DARK }, h("div", { display: "flex", width: 20, height: 20, borderRadius: 20, background: "#267a37", color: "#fff", fontSize: 13, alignItems: "center", justifyContent: "center" }, "✓"), c))
-        )
+          { position: "absolute", left: 680, top: 230, display: "flex", alignItems: "center", gap: 14, padding: "14px 14px 14px 22px", width: 470, borderRadius: 60, background: "#fff", boxShadow: "0 18px 40px rgba(0,0,0,.18)", transform: "rotate(-4deg)" },
+          pic("1f50d", 52),
+          h("div", { display: "flex", flex: 1, fontSize: 32, fontWeight: 600, color: INK_DARK }, "yourname.eth"),
+          h("div", { display: "flex", padding: "12px 22px", borderRadius: 40, background: orchid[0], color: "#fff", fontSize: 24, fontWeight: 600 }, "Register")
+        ),
+        img(pics.happy, { position: "absolute", right: 90, bottom: 40, width: 170, height: 187 })
+      )
+    case "renew":
+      return pageShapes(sunset, page.title, page.text, shape("half", 420, TEAL, 0, { right: -120, top: 60 }), shape("quarter", 300, SUN, 270, { right: 230, bottom: -110 }), pic("23f3", 220, { position: "absolute", right: 110, top: 140, transform: "rotate(12deg)" }), pic("1f5d3", 120, { position: "absolute", right: 360, top: 70, transform: "rotate(-10deg)" }))
+    case "primary":
+      return pageShapes(
+        ocean,
+        page.title,
+        page.text,
+        shape("quarter", 480, SUN, 180, { right: -60, bottom: -60 }),
+        shape("tri", 180, PINK, 90, { right: -10, top: -10 }),
+        pic("1f310", 230, { position: "absolute", right: 150, top: 110 }),
+        h("div", { position: "absolute", left: 660, bottom: 70, width: 480, display: "flex", flexWrap: "wrap", gap: 10 }, ...["Ethereum", "Base", "Optimism", "Arbitrum"].map((c) => pill(c, ocean[2], 20)))
       )
     case "stickers":
-      return pageGround(
-        "#ffd23f",
-        words,
+      return pageShapes(
+        ember,
+        page.title,
+        page.text,
+        shape("quarter", 520, SUN, 180, { right: -60, bottom: -70 }),
+        shape("half", 200, TEAL, 90, { right: 300, top: -100 }),
         h(
           "div",
-          { position: "absolute", left: 650, top: 95, width: 470, display: "flex", flexWrap: "wrap", gap: 22 },
+          { position: "absolute", left: 700, top: 120, width: 440, display: "flex", flexWrap: "wrap", gap: 20 },
           ...["2b50", "1f3c6", "1f48e", "1f511", "1f9e9", "1f389"].map((c, i) =>
-            h("div", { display: "flex", alignItems: "center", justifyContent: "center", width: 142, height: 142, borderRadius: 30, background: "#fff", boxShadow: "0 10px 26px rgba(42,37,80,.12)", transform: `rotate(${[-6, 4, -3, 5, -4, 6][i]}deg)` }, pic(c, 96))
+            h("div", { display: "flex", alignItems: "center", justifyContent: "center", width: 126, height: 126, borderRadius: 28, background: "#fff", boxShadow: "0 10px 0 rgba(0,0,0,.12)", transform: `rotate(${[-6, 4, -3, 5, -4, 6][i]}deg)` }, pic(c, 86))
           )
         )
       )
     case "contract-names":
-      return pageGround(
-        midnight[1],
-        words,
-        h(
-          "div",
-          { position: "absolute", left: 650, top: 150, width: 460, height: 290, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 36, borderRadius: 30, backgroundImage: `linear-gradient(135deg, ${midnight[0]}, ${midnight[1]})`, boxShadow: `0 26px 60px ${midnight[2]}66`, transform: "rotate(-3deg)", color: "#fff" },
-          h("div", { display: "flex", alignItems: "center", justifyContent: "space-between" }, smallCaps("Smart contract", "rgba(255,255,255,.6)", 14), pic("1f3d7", 54)),
-          h("div", { display: "flex", fontFamily: "Inter", fontWeight: 500, fontSize: 30, letterSpacing: 1, color: "rgba(255,255,255,.88)" }, "0x5f3e…a2c4"),
-          h("div", { display: "flex", alignSelf: "flex-start", alignItems: "center", gap: 10, padding: "10px 22px 10px 12px", borderRadius: 40, background: "#fff", color: INK_DARK, fontSize: 30, fontWeight: 600 }, pic("1f3f7", 40), "treasury.eth")
-        )
+      return pageShapes(
+        midnight,
+        page.title,
+        page.text,
+        shape("half", 420, TEAL, 0, { right: -120, top: 60 }),
+        shape("quarter", 280, SUN, 270, { right: 260, bottom: -100 }),
+        pic("1f3d7", 220, { position: "absolute", right: 110, top: 120 }),
+        h("div", { position: "absolute", left: 690, top: 420, display: "flex", transform: "rotate(-5deg)" }, pill("treasury.eth", midnight[2], 32, pic("1f3f7", 46)))
       )
     case "account":
     case "names":
-      // a stack, like the Wallet app: only the top edge of each pass behind the front one
-      return pageGround(
-        forest[0],
-        words,
-        pass(sample("garden.eth", forest, []), 470, { position: "absolute", left: 650, top: 90 }),
-        pass(sample("studio.eth", sunset, []), 470, { position: "absolute", left: 650, top: 160 }),
-        pass(sample("yourname.eth", indigo, [{ label: "Since", value: "2026" }, { label: "Records", value: "12" }]), 470, { position: "absolute", left: 650, top: 230 })
+      return pageShapes(
+        forest,
+        page.title,
+        page.text,
+        shape("quarter", 520, SUN, 180, { right: -60, bottom: -70 }),
+        shape("tri", 190, PINK, 90, { right: -10, top: -10 }),
+        h("div", { position: "absolute", left: 700, top: 130, display: "flex", flexDirection: "column", gap: 18 }, namePill("garden.eth", forest[2]), h("div", { display: "flex", marginLeft: 50 }, namePill("studio.eth", forest[2])), h("div", { display: "flex", marginLeft: 100 }, namePill("yourname.eth", forest[2])))
       )
     default:
-      // home: a fan of passes
-      return pageGround(
-        indigo[1],
-        words,
-        pass(sample("friend.eth", sunset, [{ label: "Since", value: "2021" }]), 420, { position: "absolute", left: 690, top: 100, transform: "rotate(8deg)" }),
-        pass(sample("yourname.eth", indigo, [{ label: "Since", value: "2026" }, { label: "Records", value: "12" }]), 460, { position: "absolute", left: 640, top: 250, transform: "rotate(-5deg)" })
+      // home
+      return pageShapes(
+        indigo,
+        page.title,
+        page.text,
+        shape("quarter", 540, SUN, 180, { right: -70, bottom: -80 }),
+        shape("tri", 210, PINK, 90, { right: -10, top: -10 }),
+        shape("half", 190, TEAL, 90, { right: 330, top: -100 }),
+        img(pics.wave, { position: "absolute", right: 110, bottom: 70, width: 280, height: 308 })
       )
   }
 }
