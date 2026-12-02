@@ -6,7 +6,11 @@ import type { Hex } from "viem"
 import { toast } from "sonner"
 
 /**
- * records.xyz as a Safe App: opened from Safe{Wallet}, inside its frame, the Safe is the wallet.
+ * records.xyz as a Safe App: opened inside a wallet that hosts Safe Apps (Safe{Wallet}, or another
+ * Safe-based wallet with its own app list), the Safe is the wallet.
+ *
+ * Any parent page that answers the Safe Apps messages counts, whatever its domain: hosts other than
+ * app.safe.global speak the same protocol, and records.xyz never holds anything a host could take.
  *
  * Sending through a Safe differs from a plain wallet in two ways that matter here:
  *  - a transaction comes back as the Safe's own id for it (the safeTxHash), not an onchain hash, and
@@ -15,31 +19,33 @@ import { toast } from "sonner"
  *  - a Safe lives on one chain and can't switch, so a step on another chain says where to go instead.
  */
 
-const SAFE_ORIGIN = /^https:\/\/app\.safe\.global$/
+/** Opened inside another page's frame: maybe a Safe host (decided once, at load). */
+export const framed = typeof window !== "undefined" && window.parent !== window
 
-/** Inside Safe{Wallet}'s frame (decided once, at load). */
-export const inSafe = ((): boolean => {
-  if (typeof window === "undefined" || window.parent === window) return false
-  // the parent's origin: Chrome and Safari list it, Firefox leaves the referrer to go by
-  const parent = window.location.ancestorOrigins?.[0] ?? (document.referrer ? new URL(document.referrer).origin : "")
-  return SAFE_ORIGIN.test(parent)
-})()
+let hostAnswered = false
+/** The page around this one answered as a Safe. */
+export const inSafeHost = () => hostAnswered
 
-const CHAIN_NAMES: Record<number, string> = { 1: "Ethereum", 8453: "Base", 10: "Optimism", 42161: "Arbitrum" }
+const CHAIN_NAMES: Record<number, string> = { 1: "Ethereum", 8453: "Base", 10: "Optimism", 42161: "Arbitrum", 100: "Gnosis" }
 const chainName = (id: number) => CHAIN_NAMES[id] ?? `chain ${id}`
 
 /** The step needs `want` but the Safe is on `have`. */
 export const wrongChain = (have: number, want: number) =>
-  new Error(`This Safe is on ${chainName(have)}. This step happens on ${chainName(want)}: open records.xyz from a Safe on ${chainName(want)}.`)
+  new Error(`Your Safe is open on ${chainName(have)}. This step happens on ${chainName(want)}: open records.xyz again with ${chainName(want)} picked.`)
 
-/** The Safe connector, answering only Safe{Wallet}, with a plain reason when asked to switch chains. */
+/** The Safe connector, for any Safe host, with a plain reason when asked to switch chains. */
 export function safeApp() {
-  // the Safe answers in a few ms; the 10 ms default can miss it while the page is still busy loading
-  const base = safe({ allowedDomains: [SAFE_ORIGIN], unstable_getInfoTimeout: 2000 })
+  // hosts answer in a few ms; the 10 ms default can miss it while the page is still busy loading
+  const base = safe({ unstable_getInfoTimeout: 1000 })
   return createConnector((config) => {
     const c = base(config)
     return {
       ...c,
+      async getProvider() {
+        const provider = await c.getProvider()
+        if (provider) hostAnswered = true
+        return provider
+      },
       async switchChain({ chainId }) {
         throw wrongChain(await c.getChainId(), chainId)
       },
