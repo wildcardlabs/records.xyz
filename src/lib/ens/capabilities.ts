@@ -72,13 +72,15 @@ async function collectCode(client: PublicClient, address: Address, depth = 0, se
  * What a deployed resolver can do for ENSIP-28.
  * Reads are probed for real through the Universal Resolver: a resolver that answers
  * `data()` (even with an empty value) supports the profile; one that reverts with
- * UnsupportedResolverProfile does not. Writes are detected from the proxy-resolved
+ * UnsupportedResolverProfile does not. Pass `chainsRead` (a read of accounts-chains already
+ * under way) to use it as the probe. Writes are detected from the proxy-resolved
  * bytecode, because ERC-165 lists lag the deployed builds.
  */
-export async function resolverCapabilities(client: PublicClient, name: string, resolver: Address): Promise<ResolverCapabilities> {
+export async function resolverCapabilities(client: PublicClient, name: string, resolver: Address, chainsRead?: Promise<unknown>): Promise<ResolverCapabilities> {
   const [erc165Data, readsData, { codes, inspected }] = await Promise.all([
     client.readContract({ address: resolver, abi: dataResolverAbi, functionName: "supportsInterface", args: [DATA_INTERFACE_ID] }).catch(() => false),
-    readDataRecord(client, name, "accounts-chains").then(() => true).catch(() => false),
+    // the caller may already be reading accounts-chains (useRecord): the same read answers this
+    (chainsRead ?? readDataRecord(client, name, "accounts-chains")).then(() => true).catch(() => false),
     collectCode(client, resolver),
   ])
   const blob = codes.join("").toLowerCase()

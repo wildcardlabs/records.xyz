@@ -17,7 +17,8 @@ export default function NameHub() {
   const m = useName()
   const { address } = useConnection()
   const p = m.profile.data
-  const loading = m.record.isLoading || m.profile.isLoading
+  // the picture and bio come from the profile alone; the wallet checks fill in their chip when they land
+  const loading = m.profile.isLoading
   const renew = m.renewInfo.data
   // only a registered name has days left (an unregistered one can carry a placeholder expiry)
   const days = renew?.expiry && renew.status === "registered" ? daysUntil(renew.expiry) : null
@@ -32,7 +33,7 @@ export default function NameHub() {
   const { quests, stars, ready } = useQuests(m)
   const canRedirect = m.name.endsWith(".eth") && !m.basename
   // a name whose records can't hold wallet proofs gets no Proven Wallets tile (it would lead nowhere)
-  const canHoldProofs = !m.data || m.canAddAccount
+  const canHoldProofs = !m.basename && (!m.data || m.canAddAccount)
   const nextQuest = mine ? quests.find((q) => !q.done) : undefined
 
   // the one thing to do next, most urgent first

@@ -4,6 +4,7 @@ import { ACCOUNT_CHAINS } from "@/lib/ens/chains"
 import { ENS_REGISTRY } from "@/lib/ens/abis"
 import { loadLinks, siblingsOf } from "@/lib/ens/links"
 import { publicClient } from "@/lib/ens/clients"
+import { isBasename } from "@/lib/ens/basenames"
 import { findResolver, readDataRecord, readDataRecords } from "@/lib/ens/resolve"
 import { type ResolverCapabilities, resolverCapabilities, supportsOwnedAccounts } from "@/lib/ens/capabilities"
 import { CHAINS_KEY, type ProofCheck, decodeChains, decodeListing, listingKey, proofKey, verifyOwnedAccount } from "@/lib/ensip28"
@@ -57,18 +58,33 @@ async function accountKind(chainId: number, account: Address): Promise<AccountKi
 export async function fetchRecord(name: string, recordsChainId: number): Promise<RecordData> {
   const client = publicClient(recordsChainId)
   const node = namehash(name)
+  // A Basename's records live on Base and can't hold wallet proofs: there's nothing on its L1
+  // resolver to probe or list, so ask only which resolver answers for it
+  if (isBasename(name)) {
+    const resolver = await findResolver(client, name)
+    return { name, node, recordsChainId, resolver, supportsData: false, capabilities: null, noResolver: false, chains: [], fetchedAt: Date.now() }
+  }
+  // The wallet listings are read by name (the Universal Resolver finds the resolver itself), so they
+  // start now, alongside finding the resolver and its abilities, rather than after them: on an
+  // offchain name each of these is a trip to its gateway. accounts-chains doubles as the probe of
+  // whether the resolver reads data at all.
+  const chainsRead = readDataRecord(client, name, CHAINS_KEY)
+  chainsRead.catch(() => {})
+  const probed = readDataRecords(client, name, ACCOUNT_CHAINS.map((c) => listingKey(c.chain.id)))
   let resolver = await findResolver(client, name)
   const base: RecordData = { name, node, recordsChainId, resolver, supportsData: false, capabilities: null, noResolver: false, chains: [], fetchedAt: Date.now() }
   if (!resolver) return base
-  let caps = await resolverCapabilities(client, name, resolver)
+  let caps = await resolverCapabilities(client, name, resolver, chainsRead)
   // ENSv2's Universal Resolver answers for an unmigrated v1 name through a read-only mirror of the
   // v1 registry. Writes still go to the resolver the v1 registry names, so use that one when the
   // mirror exposes no setters and the registry has a different resolver with some.
   if (caps.writeFlavour === null && caps.profileWrite === null) {
-    const v1 = await client.readContract({ address: ENS_REGISTRY, abi: registryResolverAbi, functionName: "resolver", args: [node] }).catch(() => null)
     // "no resolver" only when the name has its own registry entry with none set; a name with no entry
     // at all (a wildcard subname such as jesse.base.eth) is answered by its parent's resolver
-    const ownEntry = await client.readContract({ address: ENS_REGISTRY, abi: registryResolverAbi2, functionName: "recordExists", args: [node] }).catch(() => true)
+    const [v1, ownEntry] = await Promise.all([
+      client.readContract({ address: ENS_REGISTRY, abi: registryResolverAbi, functionName: "resolver", args: [node] }).catch(() => null),
+      client.readContract({ address: ENS_REGISTRY, abi: registryResolverAbi2, functionName: "recordExists", args: [node] }).catch(() => true),
+    ])
     // (an unowned name has no entry either, but then nothing answers for it: the resolver found is zero)
     if (v1 && /^0x0{40}$/.test(v1) && (ownEntry || /^0x0{40}$/.test(resolver))) base.noResolver = true
     if (v1 && !/^0x0{40}$/.test(v1) && v1.toLowerCase() !== resolver.toLowerCase()) {
@@ -83,12 +99,17 @@ export async function fetchRecord(name: string, recordsChainId: number): Promise
   base.capabilities = caps
   base.supportsData = supportsOwnedAccounts(caps)
 
-  // which chains to look at: the optional accounts-chains record, else probe every supported chain
-  const chainsValue = await readDataRecord(client, name, CHAINS_KEY).catch(() => "0x" as Hex)
+  // a resolver that can't read data has no listings to look for
+  if (!caps.readsData) return base
+
+  // which chains to look at: the optional accounts-chains record, else every supported chain (read
+  // above); a declared chain outside those is read now
+  const chainsValue = await chainsRead.catch(() => "0x" as Hex)
   const declared = decodeChains(chainsValue)
   const chainIds = declared && declared.length > 0 ? declared : ACCOUNT_CHAINS.map((c) => c.chain.id)
-
-  const listings = await readDataRecords(client, name, chainIds.map((c) => listingKey(c)))
+  const known = await probed
+  const more = chainIds.map((c) => listingKey(c)).filter((k) => !(k in known))
+  const listings = more.length > 0 ? { ...known, ...(await readDataRecords(client, name, more)) } : known
 
   const chains: ChainListing[] = []
   for (const chainId of chainIds) {

@@ -2,6 +2,7 @@ import { type Address, type Hex, type PublicClient, decodeFunctionResult, encode
 import { packetToBytes } from "viem/ens"
 import { profileReadAbi } from "./abis"
 import { fetchBigName, hasBigName } from "./bigname"
+import { isBasename } from "./basenames"
 import { COIN_TYPE_DEFAULT, TEXT_SPECS, type RecordDef, addressDef, contenthashDef, decodeValue, featuredDefs, textDef } from "@/lib/records"
 
 /** Stored values keyed by record id (`text:url`, `address:60`, `contenthash`, …). Raw form, not decoded. */
@@ -71,6 +72,10 @@ export async function fetchRecordSet(client: PublicClient, name: string, records
       for (const ct of Object.keys(bn.addresses)) extraDefs = [...extraDefs, addressDef(Number(ct))]
     }
   } else if (hasBigName(recordsChainId)) {
+    // the indexer has no content hash: read it from chain at the same time, not after. A Basename's
+    // comes from its Base resolver a moment later (the l2 read), not through Coinbase's gateway now
+    const contenthash = isBasename(name) ? Promise.resolve("") : readProfile(client, name, "contenthash", [namehash(name)])
+    contenthash.catch(() => {})
     try {
       const bn = await fetchBigName(recordsChainId, name)
       // an empty answer usually means the indexer doesn't follow this name's resolver (offchain or
@@ -79,8 +84,7 @@ export async function fetchRecordSet(client: PublicClient, name: string, records
       if (bn && indexed) {
         for (const [k, v] of Object.entries(bn.texts)) if (v) values[textDef(k).id] = v
         for (const [ct, v] of Object.entries(bn.addresses)) if (!isEmpty(v)) values[addressDef(Number(ct)).id] = v
-        // the indexer does not carry the content hash; fetch it from chain alongside
-        const ch = await readProfile(client, name, "contenthash", [namehash(name)])
+        const ch = await contenthash
         if (!isEmpty(ch)) values[contenthashDef.id] = ch
         return { values, source: "bigname", asOfBlock: bn.asOfBlock, indexer: bn.indexer }
       }

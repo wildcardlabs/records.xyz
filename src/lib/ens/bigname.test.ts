@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { indexerGet, onIndexerFallback, pinCursor, unpinCursor } from "./bigname"
+import { fetchBigName, forgetBigName, indexerGet, onIndexerFallback, pinCursor, unpinCursor } from "./bigname"
 
 const json = (status: number) => new Response(JSON.stringify({ data: {} }), { status, headers: { "content-type": "application/json" } })
 
@@ -55,6 +55,29 @@ describe("indexer fallback", () => {
     off()
     expect(source).toBe("goldsky")
     expect(heard).toEqual([])
+  })
+
+  it("goes straight to Goldsky for Basenames, and for a name BigName said it can't serve", async () => {
+    const f = vi.fn(async (url: string) => (url.includes("bigname") ? json(409) : json(200)))
+    vi.stubGlobal("fetch", f)
+    await indexerGet(1, "/names/someone.base.eth")
+    expect(f.mock.calls.map(([u]) => u)).toEqual(["https://ens-api.goldsky.com/v1/names/someone.base.eth"])
+    f.mockClear()
+    await indexerGet(1, "/names/odd.eth")
+    await indexerGet(1, "/names/odd.eth/history")
+    expect(f.mock.calls.map(([u]) => String(u).split("/v1")[0])).toEqual(["https://api.bigname.sh", "https://ens-api.goldsky.com", "https://ens-api.goldsky.com"])
+  })
+
+  it("shares one read of a name between callers until it's forgotten", async () => {
+    forgetBigName()
+    const f = vi.fn(async () => json(200))
+    vi.stubGlobal("fetch", f)
+    await Promise.all([fetchBigName(1, "share.eth"), fetchBigName(1, "Share.eth")])
+    await fetchBigName(1, "share.eth")
+    expect(f).toHaveBeenCalledTimes(1)
+    forgetBigName("share.eth")
+    await fetchBigName(1, "share.eth")
+    expect(f).toHaveBeenCalledTimes(2)
   })
 
   it("throws when no indexer answers", async () => {

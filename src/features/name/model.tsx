@@ -5,6 +5,7 @@ import type { Address } from "viem"
 import { type AccountKind, useRecord, recordQueryKey } from "@/hooks/useRecord"
 import { useBasename } from "@/hooks/useBasename"
 import { BASE_CHAIN, baseClient, isBasename } from "@/lib/ens/basenames"
+import { forgetBigName } from "@/lib/ens/bigname"
 import { useNameOwner } from "@/hooks/useNameOwner"
 import { useRenewInfo } from "@/hooks/useRenew"
 import { isEthSecondLevel } from "@/lib/ens/renew"
@@ -226,6 +227,7 @@ function useNameModel(name: string) {
   const summary: "verified" | "expiring" | "expired" | null = record.isLoading || onChain.length === 0 ? null : verified.length === onChain.length ? "verified" : verified.length > 0 ? "expiring" : "expired"
 
   const refetchAll = () => {
+    forgetBigName(name)
     qc.invalidateQueries({ queryKey: recordQueryKey(name, recordsChainId) })
     qc.invalidateQueries({ queryKey: ["profile", recordsChainId, name] })
     qc.invalidateQueries({ queryKey: ["resolver-roles", recordsChainId] })
@@ -327,6 +329,7 @@ function useNameModel(name: string) {
     verified,
     consented,
     primaryFor,
+    primaryLoading: primaryQueries.some((q) => q.isLoading),
     cardAddresses,
     nextExpiry,
     chainCount,

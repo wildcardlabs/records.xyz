@@ -39,6 +39,23 @@ export function unpinCursor(cursor: string | null | undefined): { source?: strin
 }
 
 /**
+ * Names the main indexer can't serve (it answers 409: Basenames, for one) go straight to the next
+ * one, rather than paying a round trip to hear "can't" on every read. Basenames are known up front;
+ * any other name is learnt from its first 409.
+ */
+const notOnMain = new Set<string>()
+const BASENAME = /\.base\.eth$/i
+const pathName = (path: string) => {
+  const m = /^\/names\/([^/?]+)/.exec(path)
+  if (!m) return null
+  try {
+    return decodeURIComponent(m[1]).toLowerCase()
+  } catch {
+    return null
+  }
+}
+
+/**
  * GET `path` (starting with "/", e.g. "/names/alice.eth") from the chain's indexers in order: the next
  * one is tried after a network error, a server error, a rate limit or a timeout (an outage), or a 409
  * (BigName can't serve that one name, e.g. Basenames). A 404 is an answer. Listeners hear only about
@@ -46,7 +63,10 @@ export function unpinCursor(cursor: string | null | undefined): { source?: strin
  * `pin` keeps a paged read on the indexer that started it. Throws when none answers.
  */
 export async function indexerGet(chainId: number, path: string, pin?: string): Promise<{ res: Response; source: string }> {
-  const list = (INDEXERS[chainId] ?? []).filter((x) => !pin || x.id === pin)
+  const all = (INDEXERS[chainId] ?? []).filter((x) => !pin || x.id === pin)
+  const name = pathName(path)
+  const skip = !pin && all.length > 1 && name !== null && (notOnMain.has(name) || BASENAME.test(name))
+  const list = skip ? all.slice(1) : all
   let last: unknown = new Error("no indexer for this chain")
   let outage = false
   for (let i = 0; i < list.length; i++) {
@@ -59,6 +79,7 @@ export async function indexerGet(chainId: number, path: string, pin?: string): P
         if (i > 0 && outage) fallbackListeners.forEach((f) => f(list[0].id, ix.id))
         return { res, source: ix.id }
       }
+      if (res.status === 409 && i === 0 && !skip && name) notOnMain.add(name)
       if (res.status !== 409) outage = true
       last = new Error(`${ix.id} ${res.status}`)
     } catch (e) {
@@ -109,7 +130,31 @@ type Raw = {
 export const hasBigName = (chainId: number) => chainId in BIGNAME_BASE
 
 /** Returns null when the indexer does not know the name (404). Throws on network failure. */
-export async function fetchBigName(chainId: number, name: string): Promise<BigNameRecord | null> {
+/**
+ * A name's page asks for the same name from several places at once (its records, its owner, its
+ * keys); they share one request, and its answer for a few seconds after. forgetBigName drops it
+ * when the name has just changed.
+ */
+const recent = new Map<string, { at: number; p: Promise<BigNameRecord | null> }>()
+const SHARE_MS = 10_000
+
+export function fetchBigName(chainId: number, name: string): Promise<BigNameRecord | null> {
+  const key = `${chainId}:${name.toLowerCase()}`
+  const hit = recent.get(key)
+  if (hit && Date.now() - hit.at < SHARE_MS) return hit.p
+  const p = readBigName(chainId, name)
+  recent.set(key, { at: Date.now(), p })
+  p.catch(() => recent.delete(key))
+  return p
+}
+
+/** after a change to a name (or to everything, with no name): the next read asks the indexer again */
+export function forgetBigName(name?: string) {
+  if (!name) return recent.clear()
+  for (const k of recent.keys()) if (k.endsWith(`:${name.toLowerCase()}`)) recent.delete(k)
+}
+
+async function readBigName(chainId: number, name: string): Promise<BigNameRecord | null> {
   if (!BIGNAME_BASE[chainId]) return null
   const { res, source: indexer } = await indexerGet(chainId, `/names/${encodeURIComponent(name)}`)
   if (res.status === 404) return null
