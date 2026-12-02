@@ -16,18 +16,47 @@ const base = `<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${f
 // avatar: X crops to a circle, so the mark sits well inside it
 const avatar = `${base}<div style="width:400px;height:400px;background:#000;display:grid;place-items:center">${mark(224)}</div>`
 
-// cover, 1500 x 500: X lays the profile picture over the lower left and phones trim the top and
-// bottom, so the words sit in the middle band and the mascot on the right
-const blob = (l, t, s, c, o) => `<i style="position:absolute;left:${l}px;top:${t}px;width:${s}px;height:${s}px;border-radius:50%;background:${c};opacity:${o}"></i>`
-const cover = `${base}<div style="position:relative;width:1500px;height:500px;background:#000;overflow:hidden">
-  ${blob(1060, -170, 520, '#7c6cf0', 0.28)}${blob(1270, 300, 360, '#ffd23f', 0.22)}${blob(-160, 330, 380, '#2ed3c6', 0.16)}${blob(560, -260, 380, '#ff7eb6', 0.12)}
-  <div style="position:absolute;left:330px;top:0;height:500px;display:flex;flex-direction:column;justify-content:center;gap:22px">
-    <div style="display:flex;align-items:center;gap:26px;color:#fff;font-weight:600;font-size:96px;letter-spacing:-1px;line-height:1">${mark(110)}<span>records<span style="color:${BOWL_ON_BLACK}">.xyz</span></span></div>
-    <div style="color:#c9c5e3;font-size:44px;font-weight:500;padding-left:4px">Level up your ENS name.</div>
-  </div>
-  <img src="data:image/png;base64,${mascot}" style="position:absolute;right:170px;top:105px;height:290px">
-</div>`
+// cover, 1500 x 500: the avatar already shows the mark and X shows the name, so the cover doesn't
+// repeat them. The mark's own pieces (quarter circles, triangles, the bowl) make a quilt on the
+// right, dark with a few bright pieces, fading out before the words; the tagline sits top left, clear
+// of the profile picture X lays over the lower left; the mascot peeks up out of the quilt.
+// the mark's four pieces, as tiles: a quarter circle, a triangle, a half disc (the bowl), turned any way
+const C = 125
+const shapes = {
+  quarter: (r) => [`M0 0H1V1A1 1 0 0 1 0 0Z`, r], // corner at top-right... rotated per r
+  tri: (r) => [`M0 0H1L0 1Z`, r],
+  bowl: (r) => [`M0 0H0.5A0.5 0.5 0 0 1 0.5 1H0Z`, r],
+  dot: (r) => [`M0.5 0.08A0.42 0.42 0 1 1 0.5 0.92A0.42 0.42 0 1 1 0.5 0.08Z`, r],
+}
+// a seeded random, so the quilt is the same every time
+let s = 7
+const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647)
+const DARK = ['#17161f', '#1c1b28', '#22213a', '#141320']
+const ACCENT = { purple: '#7c6cf0', white: '#f4f2ff', butter: '#ffd23f', mint: '#2ed3c6', rose: '#ff7eb6' }
+// where the bright pieces go (col,row): placed by hand, so they balance
+const accents = { '6,0': ['bowl', 1, 'purple'], '9,1': ['quarter', 2, 'white'], '11,0': ['tri', 0, 'rose'], '7,2': ['tri', 3, 'butter'], '10,3': ['bowl', 3, 'mint'], '5,3': ['quarter', 1, 'purple'], '11,2': ['dot', 0, 'butter'], '8,1': ['dot', 0, 'purple'] }
+let tiles = ''
+for (let row = 0; row < 4; row++) for (let col = 3; col < 12; col++) {
+  const x = col * C, y = row * C
+  const a = accents[`${col},${row}`]
+  const kind = a ? a[0] : ['quarter', 'tri', 'bowl', 'quarter', 'tri', 'dot', 'none'][Math.floor(rnd() * 7)]
+  const rot = a ? a[1] : Math.floor(rnd() * 4)
+  const fill = a ? ACCENT[a[2]] : DARK[Math.floor(rnd() * DARK.length)]
+  if (kind === 'none') continue
+  const [d] = shapes[kind](rot)
+  // inset each tile a little, like the gaps in the mark
+  tiles += `<g transform="translate(${x + C / 2} ${y + C / 2}) rotate(${rot * 90}) translate(${-C / 2 + 6} ${-C / 2 + 6}) scale(${C - 12})"><path d="${d}" fill="${fill}"/></g>`
+}
 
+const cover = `<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font})} *{margin:0} body{background:#0b0a10}</style>
+<div style="position:relative;width:1500px;height:500px;overflow:hidden;background:radial-gradient(120% 140% at 85% 20%, #1a1830 0%, #0b0a10 55%);font-family:F">
+  <svg width="1500" height="500" style="position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent 470px,#000 880px);mask-image:linear-gradient(90deg,transparent 470px,#000 880px)">${tiles}</svg>
+  <img src="data:image/png;base64,${mascot}" style="position:absolute;left:1010px;top:318px;height:250px;filter:drop-shadow(0 -6px 30px rgba(124,108,240,.35))">
+  <div style="position:absolute;left:96px;top:92px;width:640px">
+    <div style="color:#f4f2ff;font-weight:600;font-size:78px;line-height:1.02;letter-spacing:-1.2px">Level up<br>your <span style="color:#a99dff">ENS</span> name.</div>
+    <div style="margin-top:22px;color:#8f8aae;font-size:27px;font-weight:500;letter-spacing:.1px">Profile · wallets · primary name · renewals</div>
+  </div>
+</div>`
 const b = await chromium.launch()
 for (const [file, html, w, h, scale] of [['x-avatar.png', avatar, 400, 400, 2], ['x-cover.png', cover, 1500, 500, 1], ['x-cover@2x.png', cover, 1500, 500, 2]]) {
   const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale })
