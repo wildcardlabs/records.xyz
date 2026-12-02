@@ -233,7 +233,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
                       {plan.admin ? ", and give this key to others" : ""}.
                     </span>
                   </div>
-                  <p className="t-small mt-1.5 pl-[34px]">Works on every name that shares these settings.</p>
+                  <p className="t-small mt-1.5 pl-[34px]">Works on every name that uses this resolver.</p>
                 </>
               )}
             </div>

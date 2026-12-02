@@ -196,7 +196,7 @@ export default function WhoCanEdit() {
 
         <Faq
           items={[
-            { art: "🏘️", q: "Does a key work on my other names?", a: <>Yes, on every name that shares these settings{namesHere.length > 1 ? `: ${namesHere.join(", ")}` : ""}.</> },
+            { art: "🏘️", q: "Does a key work on my other names?", a: <>Yes, on every name that uses the same resolver{namesHere.length > 1 ? `: ${namesHere.join(", ")}` : ""}.</> },
             ...(sorted.some((h) => hca.data?.[h.address.toLowerCase()])
               ? [{ art: "📱", q: "What is the ENS App key?", a: "An account the ENS App uses to edit these names. Its card shows whose it is. Take its key back and the ENS App can't edit them." }]
               : []),

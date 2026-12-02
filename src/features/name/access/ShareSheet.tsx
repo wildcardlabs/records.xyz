@@ -93,7 +93,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
                   {n}
                 </Pick>
               ))}
-              {matches.length === 0 ? <span className="t-small px-1">None of yours match. Any name that shares these settings works.</span> : null}
+              {matches.length === 0 ? <span className="t-small px-1">None of yours match. Any name on the same resolver works.</span> : null}
             </div>
           ) : m.address && mine.isLoading ? (
             <p className="t-small mt-2 px-1">Finding your names…</p>
