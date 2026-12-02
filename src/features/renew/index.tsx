@@ -8,7 +8,7 @@ import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Faq, Icon, Screen, Segmented
 import { award, cheer, sfx } from "@/game"
 import { useRenewInfo, useRenewQuote, useRentPricing } from "@/hooks/useRenew"
 import { PAY_TOKENS, type PayToken, RENEW, type Tier, YEAR, ceilToCent, fmtDuration, fmtExact, fmtPrice, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
-import { daysUntil, fmtDate, isSoon, shortAddr, shortName } from "@/lib/format"
+import { daysUntil, isoDay, isSoon, shortAddr, shortName } from "@/lib/format"
 import { ConnectButton } from "@/features/primary/bits"
 import { Extensions } from "./Extensions"
 import { MAINNET, QUICK_YEARS, SAMPLE_LABEL, discountTiers, nextOffer, niceDate, tierCosts, durationTip } from "./logic"
@@ -92,7 +92,7 @@ export default function RenewApp() {
     mode === "budget" ? { mode, label, token: token.address, budget: budgetAmount } : { mode, label, token: token.address, renewer: info.data?.renewer ?? null, duration: wantedSeconds, pricing: pricing.data },
     renewable
   )
-  const seconds = quote.data?.duration ?? wantedSeconds
+  const seconds = quote.data && !quote.isPlaceholderData ? quote.data.duration : wantedSeconds
   const amount = quote.data?.amount
   const tier = pricing.data && seconds > 0n ? tierFor(pricing.data, seconds) : null
   const offer = useMemo(() => (renewable ? nextOffer(solution, budgetAmount, pricing.data, token.decimals) : null), [renewable, solution, budgetAmount, pricing.data, token.decimals])
@@ -224,8 +224,8 @@ export default function RenewApp() {
                   untilDate={untilDate}
                   setUntilDate={setUntilDate}
                   seconds={seconds}
-                  minDate={info.data?.expiry ? fmtDate(info.data.expiry + 86_400n) : undefined}
-                  derivedDate={info.data?.expiry && seconds > 0n ? fmtDate(info.data.expiry + seconds) : undefined}
+                  minDate={info.data?.expiry ? isoDay(info.data.expiry + 86_400n) : undefined}
+                  derivedDate={info.data?.expiry && seconds > 0n ? isoDay(info.data.expiry + seconds) : undefined}
                   dateError={dateError}
                   busy={busy}
                 />

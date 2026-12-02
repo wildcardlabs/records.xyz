@@ -8,6 +8,12 @@ export function fmtDate(unixSeconds: bigint | number): string {
   return Number.isFinite(d.getTime()) ? d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) : "—"
 }
 
+/** "2027-12-02" (UTC): the only form a date input takes for its value and min */
+export function isoDay(unixSeconds: bigint | number): string {
+  const d = new Date(Number(unixSeconds) * 1000)
+  return Number.isFinite(d.getTime()) ? d.toISOString().slice(0, 10) : ""
+}
+
 export function daysUntil(unixSeconds: bigint | number, now = Date.now()): number {
   return Math.ceil((Number(unixSeconds) * 1000 - now) / 86_400_000)
 }

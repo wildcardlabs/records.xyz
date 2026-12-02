@@ -11,7 +11,7 @@ import { useRentPricing } from "@/hooks/useRenew"
 import { publicClient } from "@/lib/ens/clients"
 import { fetchAvailability, fetchLimits, quoteRegistration } from "@/lib/ens/register"
 import { PAY_TOKENS, type PayToken, YEAR, ceilToCent, fmtDuration, fmtPrice, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
-import { shortAddr, shortName } from "@/lib/format"
+import { isoDay, shortAddr, shortName } from "@/lib/format"
 import { textDef, validateValue } from "@/lib/records"
 import { ConnectButton } from "@/features/primary/bits"
 import { BudgetPanel, DurationPanel, DurationTipCard, Treasures } from "@/features/renew/Panels"
@@ -68,6 +68,9 @@ export default function RegisterApp() {
   const [token, setToken] = useState<PayToken>(PAY_TOKENS[0])
   const pricing = useRentPricing(token.address)
   const [years, setYears] = useState("1")
+  const [durKind, setDurKind] = useState<"years" | "date">("years")
+  const [untilDate, setUntilDate] = useState("")
+  const now = BigInt(Math.floor(Date.now() / 1000))
   const [usd, setUsd] = useState<string | null>(null)
   const priceLabel = label && open ? label : SAMPLE_LABEL
   const tierList = useMemo(() => (pricing.data ? discountTiers(pricing.data) : []), [pricing.data])
@@ -81,9 +84,16 @@ export default function RegisterApp() {
   const solution = useMemo(() => (mode === "budget" && pricing.data && label && budgetAmount !== null && budgetAmount > prem ? solveBudget(pricing.data, label, budgetAmount - prem) : null), [mode, pricing.data, label, budgetAmount, prem])
   const seconds = useMemo(() => {
     if (mode === "budget") return solution?.duration ?? 0n
+    if (durKind === "date") {
+      // until the start of that day (UTC), from now
+      const target = Date.parse(`${untilDate}T00:00:00Z`)
+      if (!Number.isFinite(target)) return 0n
+      const s = BigInt(Math.floor(target / 1000)) - BigInt(Math.floor(Date.now() / 1000))
+      return s > 0n && s <= 100n * YEAR ? s : 0n
+    }
     const y = Number(years)
     return Number.isFinite(y) && y > 0 ? yearsToSeconds(Math.min(y, 100)) : 0n
-  }, [mode, years, solution])
+  }, [mode, years, solution, durKind, untilDate])
   const tooShort = seconds > 0n && seconds < MIN_SECONDS
   const quote = useQuery({
     queryKey: ["register-quote", label, seconds.toString(), token.address],
@@ -192,16 +202,27 @@ export default function RegisterApp() {
               ) : mode === "budget" ? (
                 <BudgetPanel usdText={usdText} setUsd={setUsd} budget={budgetAmount} decimals={token.decimals} tiers={tierList} costs={costs.map((c) => ceilToCent(c + prem, token.decimals))} seconds={seconds} offer={offer} />
               ) : (
-                <DurationPanel years={years} setYears={setYears} durKind="years" setDurKind={() => {}} untilDate="" setUntilDate={() => {}} seconds={seconds} derivedDate={seconds > 0n ? niceDate(BigInt(Math.floor(Date.now() / 1000)) + seconds) : undefined} dateError={tooShort ? `At least ${minDays} days` : null} />
+                <DurationPanel
+                  years={years}
+                  setYears={setYears}
+                  durKind={durKind}
+                  setDurKind={setDurKind}
+                  untilDate={untilDate}
+                  setUntilDate={setUntilDate}
+                  seconds={seconds}
+                  minDate={isoDay(now + MIN_SECONDS)}
+                  derivedDate={seconds > 0n ? isoDay(now + seconds) : undefined}
+                  dateError={tooShort ? `At least ${minDays} days` : durKind === "date" && untilDate && seconds === 0n ? "Pick a date in the future" : null}
+                />
               )}
-              {mode === "duration" ? <DurationTipCard tip={tip} decimals={token.decimals} onPick={(y) => setYears(String(y))} /> : null}
+              {mode === "duration" ? <DurationTipCard tip={tip} decimals={token.decimals} onPick={(y) => { setDurKind("years"); setYears(String(y)) }} /> : null}
               {mode === "budget" ? (
                 <Treasures items={tierList.map((t, i) => ({ years: t.years, off: t.off, sub: costs[i] ? `$${fmtPrice(costs[i] + prem, token.decimals)}` : undefined }))} active={tier?.years ?? -1} onPick={(y) => {
                   const i = tierList.findIndex((t) => t.years === y)
                   if (i >= 0) setUsd(fmtPrice(costs[i] + prem, token.decimals))
                 }} />
               ) : (
-                <Treasures items={QUICK_YEARS.map((y) => ({ years: y, off: pricing.data ? tierFor(pricing.data, yearsToSeconds(y)).off : 0 }))} active={QUICK_YEARS.includes(Number(years)) ? Number(years) : -1} onPick={(y) => setYears(String(y))} />
+                <Treasures items={QUICK_YEARS.map((y) => ({ years: y, off: pricing.data ? tierFor(pricing.data, yearsToSeconds(y)).off : 0 }))} active={QUICK_YEARS.includes(Number(years)) ? Number(years) : -1} onPick={(y) => { setDurKind("years"); setYears(String(y)) }} />
               )}
             </div>
 
