@@ -232,7 +232,7 @@ export default function RegisterApp() {
                 <Art e="🪄" size={44} className="shrink-0" />
                 <span className="min-w-0 flex-1">
                   <span className="t-h3 block">Add a profile now?</span>
-                  <span className="t-small block">Optional. A bio and your links, saved with the name. Pictures come after, in Dress Up.</span>
+                  <span className="t-small block">Optional. A bio and your links, saved with the name.</span>
                 </span>
                 <Icon name={profileOpen ? "close" : "arrow"} className={cn("text-[22px] text-soft", !profileOpen && "rotate-90")} />
               </button>
