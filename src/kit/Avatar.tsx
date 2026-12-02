@@ -5,6 +5,8 @@ const PAIRS = [
   ["#ffd23f", "#ff9f43"], ["#7c6cf0", "#4dabff"], ["#62cf5c", "#2ed3c6"], ["#ff7eb6", "#ff6b6b"],
   ["#4dabff", "#2ed3c6"], ["#ff9f43", "#ff7eb6"], ["#5b5bd6", "#ff7eb6"], ["#2ed3c6", "#ffd23f"],
 ]
+/** the placeholder circle's colour (the same as .skel's), behind a picture while it fades in */
+const PLACEHOLDER = "#efe9f7"
 const hash = (s: string) => [...s.toLowerCase()].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
 
 /** The art behind a name or address with no avatar: a soft two-colour gradient picked from the text. */
@@ -68,7 +70,14 @@ function Avatar({ src, name, seed, size = 48, className, ring, pending, still }:
   return (
     <span
       className={cn("relative grid shrink-0 place-items-center overflow-hidden rounded-full font-semibold text-white", waiting && "skel !rounded-full", ring && "ring-2 ring-white shadow-[var(--shadow)]", className)}
-      style={{ width: size, height: size, background: waiting ? undefined : still ? `center / cover no-repeat url("${still}")` : under ? `center / cover no-repeat url("${under}"), ${avatarGradient(key)}` : avatarGradient(key), fontSize: size * 0.42 }}
+      style={{
+        width: size,
+        height: size,
+        // behind a picture: the kept copy, the remembered picture, or the placeholder's own colour while
+        // the picture fades in. The coloured circle is only for when there is no picture at all.
+        background: waiting ? undefined : still ? `center / cover no-repeat url("${still}")` : under ? `center / cover no-repeat url("${under}"), ${PLACEHOLDER}` : showImg ? PLACEHOLDER : avatarGradient(key),
+        fontSize: size * 0.42,
+      }}
     >
       {showImg ? (
         <img
