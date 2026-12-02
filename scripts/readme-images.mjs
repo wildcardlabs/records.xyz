@@ -22,7 +22,6 @@ const font = b64(path.join(ROOT, "public/fonts/fredoka.woff2"))
 const shot = (name) => `data:image/png;base64,${b64(path.join(SHOTS, `${name}.png`))}`
 const art = (code) => `data:image/webp;base64,${b64(path.join(ROOT, "public/art", `${code}.webp`))}`
 const mascot = `data:image/png;base64,${b64(path.join(ROOT, "api/_assets/mascot-wave.png"))}`
-const mascotHappy = `data:image/png;base64,${b64(path.join(ROOT, "api/_assets/mascot-happy.png"))}`
 
 const THEMES = {
   light: { page: "#ffffff", card: "#fff6e8", line: "#efe3cf", ink: "#2a2550", soft: "#666283", faint: "#8f8aae", piece: "#2a2550", bowl: "#5b5bd6", accent: "#5b5bd6", tile: "#fffbf4", blobs: ["#ffe3a6", "#dcd9ff", "#cdf3d3", "#ffd3e2"], blobA: 1, box: "#ffffff", arrow: "#b9b2cc", shadow: "0 30px 60px rgba(42,37,80,.18)" },
