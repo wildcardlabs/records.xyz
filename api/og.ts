@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import type { ReactElement } from "react"
 import { ImageResponse } from "@vercel/og"
-import { SITE_NAME, TAGLINE } from "./_lib/meta.js"
+import { markSvg, INK, PURPLE } from "./_lib/brand.js"
+import { TAGLINE } from "./_lib/meta.js"
 
 /**
  * The picture a link shows when it's shared (X, iMessage, Slack, Discord, Telegram…), 1200 × 630.
@@ -13,17 +14,17 @@ import { SITE_NAME, TAGLINE } from "./_lib/meta.js"
 
 const W = 1200
 const H = 630
-const C = { paper: "#fff6e8", ink: "#2a2550", soft: "#666283", primary: "#5b5bd6", lilac: "#dcd9ff", butter: "#ffe3a6", mint: "#cdf3d3", rose: "#ffd3e2" }
+const C = { paper: "#fff6e8", ink: INK, soft: "#666283", primary: PURPLE, lilac: "#dcd9ff", butter: "#ffe3a6", mint: "#cdf3d3", rose: "#ffd3e2" }
 
 const PAGES: Record<string, { title: string; text: string; mascot?: "wave" | "happy" }> = {
-  home: { title: TAGLINE, text: "Look up any name, edit your profile, prove your wallets, and register or extend names." },
-  register: { title: "Register a name", text: "Find a name that's free and make it yours.", mascot: "happy" },
-  renew: { title: "Extend your names", text: "Keep your names, by budget or by how long." },
-  primary: { title: "Set your primary name", text: "Pick the name apps show for your wallet." },
-  "contract-names": { title: "Name your contracts", text: "Give your smart contracts names people can read." },
-  stickers: { title: "Sticker book", text: "Collect stickers as you level up your name.", mascot: "happy" },
-  account: { title: "Your names", text: "Every ENS name your wallet holds." },
-  names: { title: "Your names", text: "Every ENS name your wallet holds." },
+  home: { title: TAGLINE, text: "Edit, register and extend names." },
+  register: { title: "Register a name", text: "Find a free name. Make it yours.", mascot: "happy" },
+  renew: { title: "Extend your names", text: "Keep your names for longer." },
+  primary: { title: "Set your primary name", text: "Pick the name your wallet shows." },
+  "contract-names": { title: "Name your contracts", text: "Give your contracts names." },
+  stickers: { title: "Sticker book", text: "Collect stickers as you go.", mascot: "happy" },
+  account: { title: "Your names", text: "Every name your wallet holds." },
+  names: { title: "Your names", text: "Every name your wallet holds." },
 }
 
 type Node = { type: string; props: Record<string, unknown> }
@@ -36,6 +37,8 @@ const kids = (list: (Node | string | null | false)[]) => {
   return out.length === 1 ? out[0] : out
 }
 const img = (src: string, style: Record<string, unknown>): Node => ({ type: "img", props: { src, style, width: style.width, height: style.height } })
+
+const MARK = `data:image/svg+xml;base64,${Buffer.from(markSvg()).toString("base64")}`
 
 const files: Record<string, Promise<Buffer>> = {}
 const asset = (file: string) => (files[file] ??= readFile(join(process.cwd(), "api", "_assets", file)))
@@ -80,9 +83,10 @@ function blobs(): Node[] {
 function footer(tagline = true): Node {
   return h(
     "div",
-    { position: "absolute", left: 80, bottom: 52, display: "flex", alignItems: "center", gap: 18, fontSize: 32, fontWeight: 600 },
-    h("div", { color: C.primary, display: "flex" }, SITE_NAME),
-    tagline ? h("div", { color: C.soft, fontWeight: 500, display: "flex" }, TAGLINE) : null
+    { position: "absolute", left: 80, bottom: 46, display: "flex", alignItems: "center", gap: 10, fontSize: 36, fontWeight: 600 },
+    img(MARK, { width: 41, height: 41 }),
+    h("div", { display: "flex", color: C.ink, letterSpacing: -0.4 }, "records", h("span", { color: C.primary }, ".xyz")),
+    tagline ? h("div", { color: C.soft, fontWeight: 500, display: "flex", fontSize: 32, marginLeft: 14 }, TAGLINE) : null
   )
 }
 

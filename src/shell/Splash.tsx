@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useLocation } from "react-router-dom"
 import { useConnection, useEnsName } from "wagmi"
 import { cn } from "cn"
-import { Art, Btn, EnsMark, Icon, Mascot } from "@/kit"
+import { Art, Btn, EnsMark, Icon, Logo, Mascot } from "@/kit"
 import { sfx } from "@/game"
 import { useShell } from "./context"
 import { shortName } from "@/lib/format"
@@ -39,11 +39,11 @@ function Blobs() {
   )
 }
 
-/** The middle of the splash: wordmark, the big picture in a white circle, the greeting. */
+/** The middle of the splash: the logo, the big picture in a white circle, the greeting. */
 function Welcome({ hello, still }: { hello: string; still?: boolean }) {
   return (
     <>
-      <p className="text-body sm:text-title3 font-semibold tracking-[.02em] text-primary">records.xyz</p>
+      <Logo className="text-title3 sm:text-title2" />
       {/* the mascot stands in the scene, its shadow on the page, rather than framed in a circle */}
       <Mascot size="min(50vmin, 260px)" mood={still ? "idle" : "wave"} still={still} className="my-[1vmin]" />
       <h1 className="text-[clamp(34px,9.5vmin,64px)] leading-[1.05] font-semibold">{hello}</h1>
