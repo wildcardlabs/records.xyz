@@ -169,4 +169,4 @@ The page titles and share images in [`api/`](api) run as Vercel functions.
 
 ## License
 
-[MIT](LICENSE) © 2025 Wildcard Labs
+[MIT](LICENSE) © 2026 Namepass LLC
