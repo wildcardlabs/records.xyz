@@ -203,7 +203,7 @@ function NameShelf({ names }: { names: MyName[] }) {
   return (
     <HScroll className="[--gap:12px]" aria-label="your names">
       {pages.map((page, i) => (
-        <ul key={i} className={cn("rows self-start", one ? "w-full" : "w-[min(86%,400px)] sm:w-[calc((100%-12px)/2)]")}>
+        <ul key={i} className={cn("rows self-start !shadow-none", one ? "w-full" : "w-[min(86%,400px)] sm:w-[calc((100%-12px)/2)]")}>
           {page.map((n) => (
             <NameRow key={`${n.chainId}:${n.name}`} n={n} onlyWhenDue />
           ))}
