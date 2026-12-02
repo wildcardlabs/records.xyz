@@ -2,10 +2,11 @@ import { useMemo, useState } from "react"
 import { cn } from "cn"
 import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
-import { Art, Avatar, Btn, HScroll, Hero, Icon, Mascot, MascotCircle, Meter, NameText, Rail, Round, Row, Rows, Screen, Sheet, Shelf, Tile } from "@/kit"
+import { Art, Avatar, Btn, HScroll, Hero, HeroSkel, Icon, Mascot, MascotCircle, Meter, NameText, Rail, Round, Row, Rows, Screen, Sheet, Shelf, Tile } from "@/kit"
 import { STICKERS, sfx, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
+import { useAvatarThumb } from "@/lib/thumb"
 import { SOON_DAYS, daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import type { MyName } from "@/lib/ens/names"
 import { isEthSecondLevel } from "@/lib/ens/renew"
@@ -30,7 +31,20 @@ export default function Home() {
   const registering = usePendingRegistrations(isConnected ? address : undefined)
   const alerts = soon.length + registering.length
   // the big card: your name if you have one, else picking one (when you own names), else looking one up
-  const heroIs: "name" | "primary" | "lookup" = primary.data ? "name" : isConnected && !primary.isLoading && names.length > 0 ? "primary" : "lookup"
+  // while a connected wallet's primary name (or its names) is first being read there is nothing to
+  // say yet: hold the hero's place rather than show "Look Up a Name" and swap it out. On a return
+  // visit last time's answers are already here (lib/persist), so this is the first visit only.
+  const heroIs: "name" | "primary" | "lookup" | "wait" = primary.data
+    ? "name"
+    : isConnected && (primary.isLoading || (primary.data === null && mine.isLoading))
+      ? "wait"
+      : isConnected && names.length > 0
+        ? "primary"
+        : "lookup"
+  // the avatar record is read after the name: hold the picture until it's known, then it comes in once
+  const avatarPending = !!primary.data && avatar.isLoading
+  // last visit's copy of your picture, drawn at once under the real one (lib/thumb)
+  const still = useAvatarThumb(primary.data, avatar.data)
   const book = useStickers()
   const got = STICKERS.filter((s) => book[s.id]).length
 
@@ -41,7 +55,7 @@ export default function Home() {
         <div className="col topbar-in">
           <button type="button" onClick={openWallet} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={isConnected ? "Your wallet" : "Connect wallet"}>
             {isConnected && address ? (
-              <Avatar src={avatar.data ?? (primary.data ? undefined : null)} name={primary.data ?? null} seed={address} size={56} ring />
+              <Avatar src={avatar.data ?? (primary.data ? undefined : null)} pending={avatarPending} still={still} name={primary.data ?? null} seed={address} size={56} ring />
             ) : (
               <MascotCircle size={60} mood="wave" />
             )}
@@ -78,7 +92,9 @@ export default function Home() {
         {/* the big thing */}
         <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,1fr)_170px]">
           {heroIs === "name" ? (
-            <Hero visual={<Avatar src={avatar.data ?? undefined} name={primary.data} size={84} ring className="!size-[clamp(64px,21vw,84px)] animate-floaty" />} title={<NameText name={primary.data ?? ""} />} sub="Your primary name" to={`/${primary.data}`} />
+            <Hero visual={<Avatar src={avatar.data ?? undefined} pending={avatarPending} still={still} name={primary.data} size={84} ring className="!size-[clamp(64px,21vw,84px)] animate-floaty" />} title={<NameText name={primary.data ?? ""} />} sub="Your primary name" to={`/${primary.data}`} />
+          ) : heroIs === "wait" ? (
+            <HeroSkel />
           ) : heroIs === "primary" ? (
             <Hero title="Set Your Primary Name" sub="Apps show it instead of 0x…" to="/primary" />
           ) : (
@@ -97,6 +113,11 @@ export default function Home() {
         {isConnected && names.length > 0 ? (
           <Shelf title="Your Names" art="🗂️" action={<Link to="/account" className="text-primary">See all{names.length > SHELF_MAX ? ` ${names.length}` : ""}</Link>}>
             <NameShelf names={names} />
+          </Shelf>
+        ) : isConnected && mine.isLoading ? (
+          // first visit with this wallet: the shelf's place, so Things to Do doesn't jump down
+          <Shelf title="Your Names" art="🗂️">
+            <ShelfSkel />
           </Shelf>
         ) : null}
 
@@ -194,6 +215,23 @@ const PER_PAGE = 3
  * Your names as a paged shelf, the way app stores list apps: columns of three rows that swipe
  * sideways, the next column peeking in so there is plainly more. Soonest to run out first.
  */
+/** three rows where the names will be, the height of one shelf page */
+function ShelfSkel() {
+  return (
+    <ul aria-hidden className="rows !shadow-none">
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="flex items-center gap-3 px-4 py-3">
+          <span className="skel size-11 !rounded-full" />
+          <span className="flex flex-1 flex-col gap-2">
+            <span className="skel h-4 w-2/5" />
+            <span className="skel h-3 w-1/4" />
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function NameShelf({ names }: { names: MyName[] }) {
   const shown = names.slice(0, SHELF_MAX)
   const pages: MyName[][] = []
