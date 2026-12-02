@@ -72,6 +72,17 @@ export default function RegisterApp() {
   const [untilDate, setUntilDate] = useState("")
   const now = BigInt(Math.floor(Date.now() / 1000))
   const [usd, setUsd] = useState<string | null>(null)
+
+  // a different name starts from the default term (By years / By budget stays as picked)
+  const termFor = useRef(name)
+  useEffect(() => {
+    if (termFor.current === name) return
+    termFor.current = name
+    setYears("1")
+    setDurKind("years")
+    setUntilDate("")
+    setUsd(null)
+  }, [name])
   const priceLabel = label && open ? label : SAMPLE_LABEL
   const tierList = useMemo(() => (pricing.data ? discountTiers(pricing.data) : []), [pricing.data])
   const costs = useMemo(() => (pricing.data ? tierCosts(pricing.data, priceLabel, token.decimals) : []), [pricing.data, priceLabel, token.decimals])
