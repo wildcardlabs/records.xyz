@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Phone screenshots of the app for the README (scripts/readme-images.mjs puts them in iPhones).
- * Taken at the screen size an iPhone gives a web app under its status bar, connected as nick.eth's
- * wallet (read-only: a stand-in wallet that signs nothing), against live mainnet data.
+ * Taken at the screen size an iPhone gives a web app under its status bar, with no wallet connected:
+ * what anyone sees looking up a public name, against live mainnet data.
  *
  *   npm run build && npx vite preview --port 4173 &
  *   node scripts/readme-shots.cjs [out-dir]        (default: node_modules/.cache/readme-shots)
@@ -10,11 +10,9 @@
 const { chromium } = require('playwright')
 const fs = require('node:fs')
 const path = require('node:path')
-const { installWallet } = require('./pw-wallet.cjs')
 
 const BASE = process.env.BASE || 'http://localhost:4173'
 const OUT = path.resolve(process.argv[2] || 'node_modules/.cache/readme-shots')
-const WALLET = '0xb8c2C29ee19D8307cb7255e1Cd9CbDE883A267d5' // nick.eth
 // screen 390 x 844, less the 54 px status bar the frame draws
 const VIEW = { width: 390, height: 790 }
 const PAGES = [
@@ -23,7 +21,6 @@ const PAGES = [
   ['profile', '/nick.eth/profile'],
   ['renew', '/renew/nick.eth'],
   ['register', '/register/levelupyourname.eth'],
-  ['primary', '/primary'],
   ['history', '/nick.eth/history'],
   ['stickers', '/stickers'],
 ]
@@ -41,9 +38,11 @@ const PAGES = [
   await ctx.addInitScript(() => {
     localStorage.setItem('records.xyz:welcomed', '1')
     localStorage.setItem('records.xyz:onboarded', '1')
+    // a sticker book about half full, so the Level up phone shows what collecting looks like
+    const book = Object.fromEntries(['explorer', 'time', 'picture', 'story', 'linked', 'primary', 'extender', 'signpost', 'launch', 'upgraded'].map((id) => [id, 1]))
+    if (!localStorage.getItem('records.xyz:stickers:guest')) localStorage.setItem('records.xyz:stickers:guest', JSON.stringify(book))
   })
   const page = await ctx.newPage()
-  await installWallet(page, WALLET)
   const dismiss = async () => {
     for (let i = 0; i < 6; i++) {
       const yay = page.getByRole('button', { name: /Yay/ })
@@ -65,6 +64,13 @@ const PAGES = [
     for (let i = 0; i < 40 && (await page.locator('.skel').count()); i++) await page.waitForTimeout(200)
     await page.waitForTimeout(1200)
     await dismiss()
+    // the history shot leads with the ENSv2 upgrade: say so if a newer moment has taken its place
+    if (name === 'history') {
+      const first = await page.locator('main').innerText()
+      const at = (t) => first.indexOf(t)
+      if (at('Upgraded to ENSv2') < 0 || ['Reserved on ENSv2', 'Updated', 'Renewed', 'Extended'].some((t) => at(t) >= 0 && at(t) < at('Upgraded to ENSv2')))
+        throw new Error('history: "Upgraded to ENSv2" is no longer the top moment; pick a name where it is')
+    }
     await page.screenshot({ path: path.join(OUT, `${name}.png`) })
   }
   await browser.close()

@@ -5,7 +5,7 @@ import { sfx } from "@/game"
 import { useShell } from "./context"
 
 /**
- * Bazoo's tab bar: Home · the big raised button in the middle (look up a name) · You.
+ * The tab bar: Home · the big raised button in the middle (look up a name) · You.
  * Solid glyphs in grey, the open tab in indigo. Full width on phones, a floating pill on wide screens.
  */
 function TabBar() {

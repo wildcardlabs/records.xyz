@@ -4,7 +4,7 @@
  * hash or signature, and forwards every other call to a public mainnet RPC so reads are real.
  *
  *   const { installWallet } = require('./scripts/pw-wallet.cjs')
- *   await installWallet(page, '0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6')
+ *   await installWallet(page, '0x…')
  */
 async function installWallet(page, address, { rpc = 'https://ethereum-rpc.publicnode.com' } = {}) {
   await page.addInitScript(({ owner, rpc }) => {

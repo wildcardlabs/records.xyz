@@ -22,9 +22,9 @@ describe("record links", () => {
 })
 
 describe("scoped grants", () => {
-  const account = "0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6"
+  const account = "0x00000000000000000000000000000000000A11cE"
   it("go through grantSetterRoles with the setter that names the key", () => {
-    const setter = encodeFunctionData({ abi: nameKeyedProfileAbi, functionName: "setText", args: [dnsName("steve.eth"), "avatar", ""] })
+    const setter = encodeFunctionData({ abi: nameKeyedProfileAbi, functionName: "setText", args: [dnsName("bob.eth"), "avatar", ""] })
     const call = buildAccessCall({ account, resource: keyResource("avatar").toString(), roleBitmap: (1n << 4n).toString(), revoke: false, scope: "", setter })
     const d = decodeFunctionData({ abi: accessAbi, data: call })
     expect(d.functionName).toBe("grantSetterRoles")

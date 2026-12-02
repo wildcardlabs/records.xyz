@@ -4,7 +4,7 @@ import { HOME, homeRegistrarAbi, preApprovedSignature, safeAbi, safeExecArgs, se
 
 const contract = "0x61cC5a4aa6748E55b89E8a6d49366DA96598a804"
 const safe = "0xbc9c0000000000000000000000000000000c5308"
-const signer = "0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6"
+const signer = "0x00000000000000000000000000000000000A11cE"
 const resolver = "0x231b0Ee14048e9dCcD1d247744d114a4EB5E8E63"
 
 describe("contract names calls", () => {

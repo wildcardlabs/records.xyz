@@ -3,7 +3,7 @@ import { COIN_TYPE_DEFAULT, COIN_TYPE_ETH, coinTypeForChain } from "@/lib/record
 import { PLANETS, TARGETS } from "./sky"
 import { planPointBack } from "./pointBack"
 
-const me = "0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6" as const
+const me = "0x00000000000000000000000000000000000A11cE" as const
 const them = "0x2208a26faa0f4ac65b42098419eb4daa5e583a9d" as const
 const dflt = TARGETS.find((t) => t.kind === "default")!
 const home = TARGETS.find((t) => t.kind === "home")!

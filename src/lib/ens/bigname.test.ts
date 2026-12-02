@@ -9,7 +9,7 @@ describe("indexer fallback", () => {
   it("uses BigName when it answers", async () => {
     const f = vi.fn(async () => json(200))
     vi.stubGlobal("fetch", f)
-    const { source } = await indexerGet(1, "/names/seg.eth")
+    const { source } = await indexerGet(1, "/names/alice.eth")
     expect(source).toBe("bigname")
     expect(f).toHaveBeenCalledTimes(1)
   })
@@ -19,7 +19,7 @@ describe("indexer fallback", () => {
     vi.stubGlobal("fetch", f)
     const heard: string[] = []
     const off = onIndexerFallback((from, to) => heard.push(`${from}->${to}`))
-    const { source } = await indexerGet(1, "/names/seg.eth")
+    const { source } = await indexerGet(1, "/names/alice.eth")
     off()
     expect(source).toBe("goldsky")
     expect(heard).toEqual(["bigname->goldsky"])
@@ -27,7 +27,7 @@ describe("indexer fallback", () => {
 
   it("falls back on a network error or timeout", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => { if (url.includes("bigname")) throw new TypeError("network down"); return json(200) }))
-    expect((await indexerGet(1, "/names/seg.eth")).source).toBe("goldsky")
+    expect((await indexerGet(1, "/names/alice.eth")).source).toBe("goldsky")
   })
 
   it("treats a 404 as an answer, not a failure", async () => {
@@ -42,7 +42,7 @@ describe("indexer fallback", () => {
   it("keeps a paged read on the indexer that started it", async () => {
     const f = vi.fn(async () => json(200))
     vi.stubGlobal("fetch", f)
-    const { source } = await indexerGet(1, "/names/seg.eth/history?cursor=x", "goldsky")
+    const { source } = await indexerGet(1, "/names/alice.eth/history?cursor=x", "goldsky")
     expect(source).toBe("goldsky")
     expect(String(f.mock.calls[0][0])).toContain("goldsky")
   })
@@ -82,7 +82,7 @@ describe("indexer fallback", () => {
 
   it("throws when no indexer answers", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json(500)))
-    await expect(indexerGet(1, "/names/seg.eth")).rejects.toThrow()
+    await expect(indexerGet(1, "/names/alice.eth")).rejects.toThrow()
   })
 
   it("pins cursors to their indexer", () => {

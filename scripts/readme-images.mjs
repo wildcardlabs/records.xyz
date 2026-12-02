@@ -86,7 +86,7 @@ const banner = (t) =>
       <div style="font-size:76px;font-weight:600;line-height:.98;letter-spacing:-.02em;color:${t.ink}">Level up your<br>ENS name.</div>
       <div style="margin-top:26px;font-size:23px;font-weight:500;line-height:1.38;color:${t.soft}">Look up any name, dress up your profile, prove your wallets and keep your names, all from your phone.</div>
     </div>
-    <div style="position:absolute;left:700px;top:118px;transform:rotate(-7deg);transform-origin:bottom center">${phone("home", 200, `box-shadow:${t.shadow}`)}</div>
+    <div style="position:absolute;left:700px;top:118px;transform:rotate(-7deg);transform-origin:bottom center">${phone("register", 200, `box-shadow:${t.shadow}`)}</div>
     <div style="position:absolute;left:900px;top:64px;transform:rotate(4deg)">${phone("hub", 216, `box-shadow:${t.shadow}`)}</div>
     <img src="${mascot}" style="position:absolute;left:618px;top:350px;height:150px;filter:drop-shadow(0 12px 18px rgba(42,37,80,.18))">
     <img src="${art("2b50")}" style="position:absolute;left:1132px;top:44px;width:46px;transform:rotate(14deg)">
@@ -96,7 +96,7 @@ const banner = (t) =>
 
 // ---------------------------------------------------------------- tour
 const STEPS = [
-  ["hub", "Look up any name", "Its profile, wallets, website and history."],
+  ["history", "Look up any name", "Its profile, wallets, website and history."],
   ["profile", "Make it yours", "Picture, bio and links, in one transaction."],
   ["renew", "Keep it", "Register or extend, by years or by budget."],
   ["stickers", "Level up", "Quests and stickers along the way."],
@@ -147,7 +147,7 @@ const stack = (t) => {
       ${line("M780 352 V380 H813")}${head(813, 380)}
     </svg>
     ${box(t, 30, 190, 290, 120, "1f4f1", "The app", "In your browser.<br>No server between.")}
-    ${box(t, 410, 100, 335, 120, "1f5c2", "Indexers", "BigName, with Goldsky<br>as a backup.")}
+    ${box(t, 410, 100, 335, 120, "1f5c2", "Indexers", "Names, records and<br>history, quick to read.")}
     ${box(t, 410, 292, 335, 120, "1f45b", "Your wallet", "Browser or WalletConnect.<br>Signs every change.")}
     ${box(t, 815, 104, 357, 144, "1f310", "Ethereum", "ENSv2 registry, registrar<br>and resolvers.")}
     ${box(t, 815, 308, 357, 144, "1fa90", "Base, OP, Arbitrum", "Primary names on each<br>chain, and Basenames.")}

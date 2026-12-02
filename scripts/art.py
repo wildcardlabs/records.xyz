@@ -17,7 +17,6 @@ OUT = os.path.join(ROOT, 'public', 'art')
 SIZE = 160
 RAW = 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets'
 NAMES = 'https://cdn.jsdelivr.net/npm/unicode-emoji-json@0.8.0/data-by-emoji.json'
-BAZOO = '/home/user/bazoo/art'  # a local copy of the same set, used when present
 
 EMOJI = re.compile(r'(?:[\U0001F1E6-\U0001F1FF]{2}|[#*0-9]️?⃣|(?:[©®‼-㊙\U0001F000-\U0001FAFF][️\U0001F3FB-\U0001F3FF]?)(?:‍[♀♂⚕-❤\U0001F000-\U0001FAFF][️\U0001F3FB-\U0001F3FF]?)*)')
 plain = lambda s: s.replace('️', '')
@@ -51,9 +50,6 @@ def save(e, data):
     im.save(os.path.join(OUT, code(e) + '.webp'), 'WEBP', quality=88, method=6)
 
 def fetch(e):
-    local = os.path.join(BAZOO, code(e) + '.webp')
-    if os.path.exists(local):
-        save(e, open(local, 'rb').read()); return e, 'bazoo'
     name = lookup(e)
     if not name: return e, None
     folder = name[0].upper() + name[1:]

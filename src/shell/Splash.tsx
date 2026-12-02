@@ -55,7 +55,7 @@ function Welcome({ hello, still }: { hello: string; still?: boolean }) {
 }
 
 /**
- * Bazoo's opening: the splash, then (first time only) how you want to start.
+ * The opening: the splash, then (first time only) how you want to start.
  *
  * Only on someone's very first visit to this browser, and only on the home page: a shared link opens
  * straight onto what was shared, and search engines and link previews never see it. It

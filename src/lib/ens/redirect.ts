@@ -1,5 +1,5 @@
 /**
- * Redirects, the namepoint way (github.com/stevegachau/namepoint): the name's contenthash points at a
+ * Redirects: the name's contenthash points at a
  * small redirect page pinned on IPFS, and the page sends visitors to the name's `url` text record.
  * Repointing is editing `url`; switching off clears the contenthash. The same contenthash as
  * namepoint, so both apps agree on what "redirect on" means.

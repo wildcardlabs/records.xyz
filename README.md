@@ -36,7 +36,7 @@ the way.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/tour-dark.png">
-  <img alt="Four phones: a name's page, its profile, extending it, and the sticker book." src=".github/readme/tour-light.png" width="100%">
+  <img alt="Four phones: a name's history, its profile, extending it, and the sticker book." src=".github/readme/tour-light.png" width="100%">
 </picture>
 
 <br>
@@ -125,7 +125,7 @@ chains through ENS's Universal Resolver, and sends every change through your wal
 | **Proven wallets**: ENSIP-28 keys, consents and live verification | [`src/lib/ensip28/`](src/lib/ensip28) |
 | **Wallets**: browser wallets, and WalletConnect built for phones | [`src/lib/wagmi.ts`](src/lib/wagmi.ts), [`src/lib/wc/`](src/lib/wc) |
 | **The kit**: the playful UI, from tiles and sheets to the mascot | [`src/kit/`](src/kit) |
-| **Links**: page titles and share images, as Vercel functions | [`api/`](api) |
+| **Links**: page titles and share images for links | [`api/`](api) |
 | **Pricing**: the longest renewal a budget buys | [`ens-budget`](https://github.com/wildcardlabs/ens-budget) |
 
 <br>
@@ -161,9 +161,7 @@ Everything works out of the box on public RPCs. To use your own, set any of thes
 | Variable | What it does |
 | :-- | :-- |
 | `VITE_RPC_URL_1`, `VITE_RPC_URL_8453`, `VITE_RPC_URL_10`, `VITE_RPC_URL_42161` | An RPC for Ethereum, Base, Optimism or Arbitrum, tried first |
-| `VITE_WALLETCONNECT_PROJECT_ID` | Your own Reown project for WalletConnect, or `off` to hide it |
-
-The page titles and share images in [`api/`](api) run as Vercel functions.
+| `VITE_WALLETCONNECT_PROJECT_ID` | Your own WalletConnect project, or `off` to hide it |
 
 <br>
 

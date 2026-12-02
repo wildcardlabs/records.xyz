@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest"
 import type { HistoryAction } from "@/lib/ens/actions"
 import { chapters, kindOf, line, pieces, reverseLabel, whenFull } from "./story"
 
-const act = (text: string, at = 1_795_051_247, groups: HistoryAction["groups"] = ["name"]): HistoryAction => ({ id: `${at}:${text}`, at, tx: "0x1", groups, names: ["seg.eth"], text, events: [] })
+const act = (text: string, at = 1_795_051_247, groups: HistoryAction["groups"] = ["name"]): HistoryAction => ({ id: `${at}:${text}`, at, tx: "0x1", groups, names: ["alice.eth"], text, events: [] })
 
 describe("kindOf", () => {
   test.each([
@@ -13,17 +13,17 @@ describe("kindOf", () => {
     ["released · new owner 0xda02…b7f6", "released", "🎈"],
     ["new owner 0x9530…42e5 · resolver set to 0x4976…ba41", "owner", "🎁"],
     ["resolver set to 0x231b…8e63", "resolver", "⚙️"],
-    ["started using seg.eth's profile", "shared", "🧩"],
+    ["started using alice.eth's profile", "shared", "🧩"],
     ["stopped using a shared profile", "shared", "🧩"],
-    ["added wallet 0x1208…0ac6", "wallet-added", "🤝"],
+    ["added wallet 0x0000…a11c", "wallet-added", "🤝"],
     ["added 3 wallets", "wallet-added", "🤝"],
-    ["removed wallet 0x1208…0ac6", "wallet-removed", "👋"],
+    ["removed wallet 0x0000…a11c", "wallet-removed", "👋"],
     ["updated proven wallets", "wallets", "🤝"],
     ["primary name changed", "primary", "⭐"],
-    ["set as primary name for 0x1208…0ac6", "primary", "⭐"],
-    ["allowed 0x1208…0ac6 to edit avatar", "access", "🔑"],
-    ["removed 0x1208…0ac6's access", "access", "🔑"],
-    ["took back 0x1208…0ac6's key to text records", "access", "🔑"],
+    ["set as primary name for 0x0000…a11c", "primary", "⭐"],
+    ["allowed 0x0000…a11c to edit avatar", "access", "🔑"],
+    ["removed 0x0000…a11c's access", "access", "🔑"],
+    ["took back 0x0000…a11c's key to text records", "access", "🔑"],
     ["let 0xe946…ab53 manage all the owner's names", "access", "🔑"],
     ["stopped 0x014d…684d managing the owner's names", "access", "🔑"],
     ["updated avatar", "picture", "🖼️"],
@@ -67,6 +67,6 @@ test("chapters group by month and mark new years", () => {
 
 test("reverseLabel names the wallet's own reverse node", () => {
   const hash = `0x${"ab".repeat(32)}`
-  expect(reverseLabel(`[${"ab".repeat(32)}].addr.reverse`, { hash, label: "0x1208…0ac6" })).toBe("0x1208…0ac6")
-  expect(reverseLabel(`[${"cd".repeat(32)}].addr.reverse`, { hash, label: "0x1208…0ac6" })).toBe("another wallet")
+  expect(reverseLabel(`[${"ab".repeat(32)}].addr.reverse`, { hash, label: "0x0000…a11c" })).toBe("0x0000…a11c")
+  expect(reverseLabel(`[${"cd".repeat(32)}].addr.reverse`, { hash, label: "0x0000…a11c" })).toBe("another wallet")
 })

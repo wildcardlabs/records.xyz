@@ -116,7 +116,7 @@ export type LinkChange = {
   sourceName: string
   /** decimal record id to point at; "0" detaches the name */
   recordId: string
-  /** human label, e.g. "alice.eth shows steve.eth's records" */
+  /** human label, e.g. "alice.eth shows bob.eth's records" */
   scope: string
 }
 

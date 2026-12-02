@@ -5,7 +5,7 @@ import { type ResolverLink, fetchResolverLinks } from "@/lib/ens/links"
 
 /**
  * Which names use each record on a set of resolvers, so a change written to "record 4 on
- * 0xa8cb…" can be shown under seg.eth and stevegachau.eth. One indexer call per resolver.
+ * 0xa8cb…" can be shown under alice.eth and bob.eth. One indexer call per resolver.
  */
 export function useRecordNames(chainId: number, resolvers: (string | undefined)[]) {
   const list = [...new Set(resolvers.filter((r): r is string => !!r).map((r) => r.toLowerCase()))].sort()

@@ -21,7 +21,7 @@ describe("metaFor", () => {
   it("fixed pages; wallet pages stay out of search", () => {
     expect(metaFor("/primary")).toMatchObject({ title: "Set your primary name · records.xyz", canonical: `${SITE}/primary`, image: "/api/og?page=primary" })
     expect(metaFor("/account").noindex).toBe(true)
-    expect(metaFor("/0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6")).toMatchObject({ noindex: true, title: "0x1208…0AC6's names · records.xyz" })
+    expect(metaFor("/0x00000000000000000000000000000000000A11cE")).toMatchObject({ noindex: true, title: "0x0000…11cE's names · records.xyz" })
     expect(metaFor("/nothing-here").noindex).toBe(true)
   })
   it("names with emoji and percent-escapes", () => {

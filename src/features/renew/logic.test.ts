@@ -27,7 +27,7 @@ describe("extend a name", () => {
   it("puts the referrer in the renew call, after an exact approval when needed", async () => {
     const quote = { label: "alice", renewer: RENEW.registrar, token: PAY_TOKENS[0].address, oracle: p.oracle, budget: usd("8"), duration: YEAR, amount: usd("8"), tier: null, nextTier: null }
     const client = (allowance: bigint) => createPublicClient({ chain: mainnet, transport: custom({ request: async ({ method }) => (method === "eth_call" ? encodeAbiParameters([{ type: "uint256" }], [allowance]) : method === "eth_chainId" ? "0x1" : null) }) })
-    const account = "0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6"
+    const account = "0x00000000000000000000000000000000000A11cE"
     const ref = REFERRER.slice(2).toLowerCase()
 
     const two = await renewCalls(client(0n), quote, account, REFERRER)

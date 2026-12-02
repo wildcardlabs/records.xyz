@@ -1,6 +1,6 @@
 ---
 version: "1.0"
-name: "Bazoo"
+name: "records.xyz"
 description: "ENS as a friendly game on your phone: a cream page, white cards and pastel tiles, one indigo for the main action, chunky buttons that sink when pressed, 3D pictures doing the talking, and a mascot."
 colors:
   ink: "#2a2550"
@@ -47,15 +47,14 @@ rounded: { inner: 12px, box: 20px, card: 28px, full: 999px }
 spacing: { gutter: "clamp(16px, 4.5vw, 28px)", column: 720px, tap: 44px, row: 64px, tab-bar: 96px }
 ---
 
-# Bazoo
+# records.xyz design
 
 > ENS as a friendly game on your phone. A cream page, white cards and pastel tiles, one indigo for
 > the thing to do next, chunky buttons that sink when you press them, 3D pictures instead of icons,
 > and a little tag-shaped mascot who cheers you on.
 
-The look comes from Bazoo, a kids' play-and-learn app. The goal is ENS management that even a child
-would find fun, without ever being vague about money or signatures. Every feature is a **mini app**:
-one full screen with one job, reached from a tile.
+The goal is ENS management that even a child would find fun, without ever being vague about money or
+signatures. Every feature is a **mini app**: one full screen with one job, reached from a tile.
 
 ## Where it lives in this repo
 
@@ -144,8 +143,7 @@ Soft and friendly, never flat, never glassy except where content scrolls under.
   short lines), in the text's own colour. Stars and warnings keep their colour wherever they sit.
 - Glyph icons for controls: `<Icon name="…">`. lucide only inside small controls with no sensible
   picture.
-- Avatars (`<Avatar>`): the name's picture, else the ENS metadata service's, else a generated one
-  (DiceBear, seeded with the name or address). A placeholder circle holds the place until the final
+- Avatars (`<Avatar>`): the name's picture, else a generated one, seeded with the name or address. A placeholder circle holds the place until the final
   picture loads, then it fades in once; a picture already shown this session appears at once.
 
 ## The logo and the mascot
@@ -162,7 +160,7 @@ Soft and friendly, never flat, never glassy except where content scrolls under.
 
 ## Components
 
-The kit (`@/kit`). Full props in `src/kit/README.md`.
+The kit (`@/kit`). Props, and how a screen is put together, are in `src/kit/README.md`.
 
 | Component | Use |
 | --- | --- |

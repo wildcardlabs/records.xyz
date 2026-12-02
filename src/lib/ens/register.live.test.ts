@@ -87,7 +87,7 @@ describe.runIf(process.env.LIVE === "1")("registration, simulated on mainnet", (
 
   it("writes records on an existing shared resolver during the wait (no batching)", async () => {
     const client = createPublicClient({ chain: mainnet, transport: http(process.env.LIVE_RPC ?? "https://eth.drpc.org", { timeout: 60_000 }) })
-    // a wallet whose shared resolver is already deployed (it holds enscodes.eth)
+    // a wallet whose shared resolver is already deployed
     const owner = "0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6" as Address
     const label = `recordsxyz-sim-${Math.random().toString(36).slice(2, 10)}`
     const name = `${label}.eth`

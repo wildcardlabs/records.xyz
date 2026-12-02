@@ -15,10 +15,10 @@ describe("keys people write", () => {
   })
 
   it("reads them into the profile and links full urls", () => {
-    const p = profileFromRecordSet(set({ "text:Avatar": "https://pbs.twimg.com/a.jpg", "text:GitHub": "https://github.com/RWA-ID/x402card", "text:Website": "https://x-card.dev", "text:Mood": "sunny" }), "ai.xcard.eth", 1)
+    const p = profileFromRecordSet(set({ "text:Avatar": "https://pbs.twimg.com/a.jpg", "text:GitHub": "https://github.com/alice/hello", "text:Website": "https://x-card.dev", "text:Mood": "sunny" }), "ai.xcard.eth", 1)
     expect(p.avatarUrl).toBe("https://pbs.twimg.com/a.jpg")
     expect(p.url).toBe("https://x-card.dev")
-    expect(p.socials).toEqual([{ key: "com.github", label: "github", value: "RWA-ID/x402card", href: "https://github.com/RWA-ID/x402card" }])
+    expect(p.socials).toEqual([{ key: "com.github", label: "github", value: "alice/hello", href: "https://github.com/alice/hello" }])
     expect(p.other).toEqual([{ key: "Mood", value: "sunny" }])
   })
 

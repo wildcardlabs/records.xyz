@@ -1,6 +1,6 @@
 import { cn } from "cn"
 
-/** Bazoo's solid glyphs (24×24, filled with the text colour). */
+/** Solid glyphs (24×24, filled with the text colour). */
 export const GLYPH = {
   house: "M11.3 3.3a1 1 0 0 1 1.4 0l7.5 7a1 1 0 0 1 .3.7V19a2 2 0 0 1-2 2h-3.2a.8.8 0 0 1-.8-.8V16a1.5 1.5 0 0 0-1.5-1.5h-2A1.5 1.5 0 0 0 9.5 16v4.2a.8.8 0 0 1-.8.8H5.5a2 2 0 0 1-2-2v-8a1 1 0 0 1 .3-.7l7.5-7z",
   book: "M6.5 3A2.5 2.5 0 0 0 4 5.5v13A2.5 2.5 0 0 0 6.5 21H19a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H6.5zm0 14H18v2H6.5a1 1 0 0 1 0-2zm5.5-10.7 1.1 2.3 2.5.4-1.8 1.7.4 2.5-2.2-1.2-2.2 1.2.4-2.5L8.4 9l2.5-.4L12 6.3z",
@@ -18,7 +18,7 @@ export const GLYPH = {
 } as const
 export type GlyphName = keyof typeof GLYPH
 
-/** A solid Bazoo glyph, 1em square, in the current text colour. */
+/** A solid glyph, 1em square, in the current text colour. */
 function Icon({ name, className }: { name: GlyphName; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className={cn("inline-block h-[1em] w-[1em] shrink-0 fill-current", className)}>

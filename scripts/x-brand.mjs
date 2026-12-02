@@ -3,13 +3,15 @@
 //   node --experimental-strip-types scripts/x-brand.mjs path/to/mascot-hi.png
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
-import { MARK_PARTS, MARK_SOFT, MARK_VIEWBOX, partTransform } from '/home/user/records.xyz/api/_lib/brand.ts'
-const { chromium } = createRequire('/opt/node-tools/node_modules/')('playwright')
-const OUT = '/home/user/records.xyz/public/brand/'
+import path from 'node:path'
+import { MARK_PARTS, MARK_SOFT, MARK_VIEWBOX, partTransform } from '../api/_lib/brand.ts'
+const ROOT = path.resolve(import.meta.dirname, '..')
+const { chromium } = createRequire(import.meta.url)('playwright')
+const OUT = path.join(ROOT, 'public/brand') + '/'
 const INK_ON_BLACK = '#ffffff', BOWL_ON_BLACK = '#7c6cf0'
 // the mark in white with its purple bowl, for black
 const mark = (w) => `<svg viewBox="${MARK_VIEWBOX}" width="${w}" height="${w}" xmlns="http://www.w3.org/2000/svg">${MARK_PARTS.map((p) => { const fill = p.fill === '#5b5bd6' ? BOWL_ON_BLACK : INK_ON_BLACK; return `<path d="${p.d}" fill="${fill}" stroke="${fill}" stroke-width="${MARK_SOFT}" stroke-linejoin="round" transform="${partTransform(p.cx, p.cy)}"/>` }).join('')}</svg>`
-const font = fs.readFileSync('/home/user/records.xyz/public/fonts/fredoka.woff2').toString('base64')
+const font = fs.readFileSync(path.join(ROOT, 'public/fonts/fredoka.woff2')).toString('base64')
 const mascot = fs.readFileSync(process.argv[2] ?? 'mascot-hi.png').toString('base64')
 const base = `<style>@font-face{font-family:F;src:url(data:font/woff2;base64,${font})} *{margin:0;box-sizing:border-box} body{background:#000;font-family:F}</style>`
 

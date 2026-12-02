@@ -132,7 +132,7 @@ function recordRow(key: string, value: unknown, recordsChainId: number): Pick<Hi
   return { group: "records", label: key, detail: str ? clip(str) : unknown ? "changed" : "cleared", full: str || undefined, meta: { family: "other", cleared: !unknown && !str } }
 }
 
-/** "\x03seg\x03eth\x00" → "seg.eth" */
+/** "\x05alice\x03eth\x00" → "alice.eth" */
 function decodeDnsName(hex: string): string | undefined {
   const bytes = hex.startsWith("0x") ? hex.slice(2) : hex
   const labels: string[] = []

@@ -24,7 +24,7 @@ type StoryProps = {
   address?: string
   recordsChainId: number
   explorer: string
-  /** the cover's title, e.g. "History of seg.eth" */
+  /** the cover's title, e.g. "History of alice.eth" */
   title: string
   /** a picture on the cover beside the book */
   badge?: React.ReactNode
