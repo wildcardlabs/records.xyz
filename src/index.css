@@ -1,5 +1,5 @@
 /*
-  records.xyz — "Bazoo" design system.
+  records.xyz design system (see design.md).
   A calm cream page, soft tinted cards, one strong indigo for the main action and polished 3D
   pictures doing the talking. Everything is rounded, chunky and pressable. Mobile first: one
   column, big tap targets, a floating tab bar; on wide screens the same column simply breathes.
@@ -9,7 +9,6 @@
 */
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @font-face {
   font-family: Fredoka;
@@ -21,7 +20,7 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* ---- palette (Bazoo) ---- */
+  /* ---- palette ---- */
   --ink: #2a2550;
   /* secondary text: 4.5:1 or more on white (5.8), cream (5.4) and sand (4.7) */
   --soft: #666283;
