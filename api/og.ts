@@ -222,3 +222,9 @@ export async function GET(request: Request): Promise<Response> {
       : { "cache-control": "public, max-age=60", "cdn-cache-control": "public, s-maxage=60" },
   })
 }
+
+/** link checkers and some crawlers ask with HEAD first: the same answer, without the body */
+export async function HEAD(request: Request): Promise<Response> {
+  const res = await GET(request)
+  return new Response(null, { status: res.status, headers: res.headers })
+}
