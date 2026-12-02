@@ -101,7 +101,7 @@ export default function RenewApp() {
   }, [mode, years, durKind, untilDate, info.data?.expiry, solution])
   // the contract-confirmed quote: ens-budget's quoteRenewal for a budget, getRenewPrice for a term
   const quote = useRenewQuote(
-    mode === "budget" ? { mode, label, token: token.address, budget: budgetAmount } : { mode, label, token: token.address, renewer: info.data?.renewer ?? null, duration: wantedSeconds, pricing: pricing.data },
+    mode === "budget" ? { mode, label, token: token.address, budget: budgetAmount, renewer: info.data?.renewer ?? null, pricing: pricing.data } : { mode, label, token: token.address, renewer: info.data?.renewer ?? null, duration: wantedSeconds, pricing: pricing.data },
     renewable
   )
   const seconds = quote.data && !quote.isPlaceholderData ? quote.data.duration : wantedSeconds

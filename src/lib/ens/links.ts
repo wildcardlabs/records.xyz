@@ -37,8 +37,25 @@ export type ResolverLink = {
 
 type RawLinks = { data?: { name?: string; namehash?: string; record_id?: string; default?: boolean }[]; page?: { has_more?: boolean; next_cursor?: string | null } }
 
+/**
+ * A page asks for the same resolver's links from more than one place (the name's links, and the
+ * history's look at every resolver the name has had); they share one read for a few seconds.
+ * forgetResolverLinks drops them after a change.
+ */
+const recentLinks = new Map<string, { at: number; p: Promise<ResolverLink[] | null> }>()
+export function fetchResolverLinks(chainId: number, resolver: Address): Promise<ResolverLink[] | null> {
+  const key = `${chainId}:${resolver.toLowerCase()}`
+  const hit = recentLinks.get(key)
+  if (hit && Date.now() - hit.at < 10_000) return hit.p
+  const p = readResolverLinks(chainId, resolver)
+  recentLinks.set(key, { at: Date.now(), p })
+  p.catch(() => recentLinks.delete(key))
+  return p
+}
+export const forgetResolverLinks = () => recentLinks.clear()
+
 /** `GET /v1/resolvers/{chain}/{resolver}/links`: every name bound to the resolver with its record id. null without an indexer. */
-export async function fetchResolverLinks(chainId: number, resolver: Address): Promise<ResolverLink[] | null> {
+async function readResolverLinks(chainId: number, resolver: Address): Promise<ResolverLink[] | null> {
   if (!BIGNAME_BASE[chainId]) return null
   const out: ResolverLink[] = []
   let cursor: string | null = null

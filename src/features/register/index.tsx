@@ -64,6 +64,9 @@ export default function RegisterApp() {
   const busy = reg.flow.kind !== "idle"
   // a registration under way shows its own progress, whatever the name looks like now
   const open = !!free.data?.valid && (free.data.available || busy)
+  // prices are asked for alongside availability, not after it: a name that turns out taken just
+  // never shows them
+  const pricesWanted = !!label && (open || free.isLoading)
 
   const [mode, setMode] = useState<Mode>("duration")
   const [token, setToken] = useState<PayToken>(PAY_TOKENS[0])
@@ -88,7 +91,14 @@ export default function RegisterApp() {
   const tierList = useMemo(() => (pricing.data ? discountTiers(pricing.data) : []), [pricing.data])
   const costs = useMemo(() => (pricing.data ? tierCosts(pricing.data, priceLabel, token.decimals) : []), [pricing.data, priceLabel, token.decimals])
   // a recently released name carries a premium on top, the same for any term, falling every second
-  const premium = useQuery({ queryKey: ["register-premium", label, token.address], queryFn: () => quoteRegistration(publicClient(MAINNET), label!, YEAR, token.address).then((q) => q.premium), enabled: !!label && open, staleTime: 60_000 })
+  // the one-year quote carries it: the same read as the term's quote while the term is a year
+  const premium = useQuery({
+    queryKey: ["register-quote", label, YEAR.toString(), token.address],
+    queryFn: () => quoteRegistration(publicClient(MAINNET), label!, YEAR, token.address),
+    select: (q) => q.premium,
+    enabled: pricesWanted,
+    staleTime: 30_000,
+  })
   const prem = premium.data ?? 0n
   const oneYear = pricing.data ? ceilToCent(priceFor(pricing.data, priceLabel, YEAR) + prem, token.decimals) : 0n
   const usdText = usd ?? (oneYear > 0n ? fmtToken(oneYear, token.decimals) : "")
@@ -110,7 +120,7 @@ export default function RegisterApp() {
   const quote = useQuery({
     queryKey: ["register-quote", label, seconds.toString(), token.address],
     queryFn: () => quoteRegistration(publicClient(MAINNET), label!, seconds, token.address),
-    enabled: !!label && open && seconds >= MIN_SECONDS,
+    enabled: pricesWanted && seconds >= MIN_SECONDS,
     staleTime: 30_000,
     placeholderData: (prev) => prev,
   })

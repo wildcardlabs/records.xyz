@@ -88,12 +88,12 @@ describe("which registrar a name's expiry comes from", () => {
     return { calls, c: { readContract } as unknown as Parameters<typeof fetchRenewInfo>[0] }
   }
 
-  it("never reads v1 for a released name (etax.eth)", async () => {
-    const { c, calls } = client({ status: 0, expiry: 0n }, PLACEHOLDER)
+  // v1's date is read in the same round as the state (most names are still on v1), and used only for them
+  it("ignores v1's placeholder for a released name (etax.eth)", async () => {
+    const { c } = client({ status: 0, expiry: 0n }, PLACEHOLDER)
     const info = await fetchRenewInfo(c, "etax.eth")
     expect(info.status).toBe("unregistered")
     expect(info.expiry).toBeNull()
-    expect(calls).not.toContain("nameExpires")
   })
   it("takes the v1 date for a name still on v1", async () => {
     const v1 = NOW + 10n * 86_400n
@@ -104,9 +104,8 @@ describe("which registrar a name's expiry comes from", () => {
   })
   it("takes the .eth registry's date for a migrated name (its v1 slot is a placeholder)", async () => {
     const exp = NOW + 100n * 86_400n
-    const { c, calls } = client({ status: 2, expiry: exp }, PLACEHOLDER)
+    const { c } = client({ status: 2, expiry: exp }, PLACEHOLDER)
     const info = await fetchRenewInfo(c, "enscodes.eth")
-    expect(calls).not.toContain("nameExpires")
     expect(info).toMatchObject({ status: "registered", expiry: exp, graceEnds: exp + 28n * 86_400n, v2: true })
   })
 })

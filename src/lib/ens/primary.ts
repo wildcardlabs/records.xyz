@@ -62,15 +62,14 @@ async function registrarName(target: PrimaryTarget, address: Address): Promise<s
 export async function fetchPrimaryNames(address: Address, recordsChainId: number): Promise<PrimaryRow[]> {
   const targets = primaryTargets(recordsChainId)
   const dflt = targets.find((t) => t.kind === "default")!
-  const defaultName = await registrarName(dflt, address)
-  const rows = await Promise.all(
-    targets.map(async (target): Promise<PrimaryRow> => {
-      if (target.kind === "default") return { target, name: defaultName, viaDefault: false }
-      const own = target.kind === "home" ? await homeName(target.chain, address) : await registrarName(target, address)
-      return own ? { target, name: own, viaDefault: false } : { target, name: defaultName, viaDefault: !!defaultName }
-    })
-  )
-  return rows
+  // every chain is asked at once; the default fills in for the chains with no name of their own
+  const defaultP = registrarName(dflt, address)
+  const own = await Promise.all(targets.map((target) => (target.kind === "default" ? defaultP : target.kind === "home" ? homeName(target.chain, address) : registrarName(target, address))))
+  const defaultName = await defaultP
+  return targets.map((target, i): PrimaryRow => {
+    if (target.kind === "default") return { target, name: defaultName, viaDefault: false }
+    return own[i] ? { target, name: own[i], viaDefault: false } : { target, name: defaultName, viaDefault: !!defaultName }
+  })
 }
 
 /** The target that answers for an address record's coin type on this records chain. */

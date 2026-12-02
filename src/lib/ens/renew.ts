@@ -1,4 +1,4 @@
-import { type Address, type Hex, type PublicClient, keccak256, labelhash, toBytes } from "viem"
+import { type Address, type Hex, type PublicClient, keccak256, labelhash, maxUint64, toBytes } from "viem"
 import { EnsBudgetError, type Pricing, type Quote, type Solution, addresses, getPricing, prepareRenewal, priceOf, quoteRenewal, solve } from "ens-budget"
 
 /**
@@ -176,7 +176,13 @@ export const isEthSecondLevel = (name: string) => /^[^.]+\.eth$/.test(name)
 export async function fetchRenewInfo(client: PublicClient, name: string): Promise<RenewInfo> {
   if (!isEthSecondLevel(name)) return { label: name, status: "not-eth", renewer: null, v2: false, expiry: null, graceEnds: null }
   const label = name.slice(0, -4)
-  const state = await client.readContract({ address: RENEW.ethRegistry, abi: ethRegistryAbi, functionName: "getState", args: [BigInt(keccak256(toBytes(label)))] })
+  // everything the answer could need, in one round: which of these count depends on the state
+  const [state, v1Expiry, v2Renewable, v1Renewable] = await Promise.all([
+    client.readContract({ address: RENEW.ethRegistry, abi: ethRegistryAbi, functionName: "getState", args: [BigInt(keccak256(toBytes(label)))] }),
+    client.readContract({ address: RENEW.baseRegistrarV1, abi: baseRegistrarAbi, functionName: "nameExpires", args: [BigInt(labelhash(label))] }).catch(() => 0n),
+    client.readContract({ address: RENEW.registrar, abi: renewerAbi, functionName: "isRenewable", args: [label] }).catch(() => false),
+    client.readContract({ address: RENEW.renewerV1, abi: renewerAbi, functionName: "isRenewable", args: [label] }).catch(() => false),
+  ])
   const now = BigInt(Math.floor(Date.now() / 1000))
   let renewer: Address | null = null
   let expiry: bigint | null = null
@@ -192,7 +198,7 @@ export async function fetchRenewInfo(client: PublicClient, name: string): Promis
     // hold (it keeps that date plus 62 days, with a 28-day grace), so read the v1 registrar.
     // Only for this status: once a name is released or migrated, the v1 registrar holds a placeholder
     // (2^64 seconds less 90 days, held by ENSv2's contract), not a registration.
-    const v1 = await client.readContract({ address: RENEW.baseRegistrarV1, abi: baseRegistrarAbi, functionName: "nameExpires", args: [BigInt(labelhash(label))] })
+    const v1 = v1Expiry
     if (v1 > 0n) {
       renewer = RENEW.renewerV1
       expiry = v1
@@ -200,15 +206,31 @@ export async function fetchRenewInfo(client: PublicClient, name: string): Promis
     }
   }
   if (!renewer || !expiry || !graceEnds) return { label, status: "unregistered", renewer: null, v2, expiry: null, graceEnds: null }
-  const renewable = await client.readContract({ address: renewer, abi: renewerAbi, functionName: "isRenewable", args: [label] }).catch(() => false)
+  const renewable = renewer === RENEW.registrar ? v2Renewable : v1Renewable
   if (!renewable) return { label, status: now < graceEnds ? "unregistered" : "expired", renewer: null, v2, expiry, graceEnds }
   return { label, status: now < expiry ? "registered" : "grace", renewer, v2, expiry, graceEnds }
 }
 
 // ---------------------------------------------------------------------------------- quotes and calls
 
-/** the longest renewal `budget` buys, confirmed against the contract by ens-budget */
-export const quoteBudget = (client: PublicClient, label: string, budget: bigint, token: Address): Promise<Quote> => quoteRenewal(client, { label, budget, token })
+/**
+ * The longest renewal `budget` buys, confirmed against the contract. When the page already knows
+ * the renewer and the prices (it does once the name is read), it solves locally and confirms in one
+ * round: the contract must charge exactly that for the term and more than the budget for a second
+ * longer. Otherwise, or if that check fails (a renewer pricing with another oracle, say),
+ * ens-budget's quoteRenewal looks everything up itself.
+ */
+export async function quoteBudget(client: PublicClient, label: string, budget: bigint, token: Address, known?: { renewer: Address; pricing: Pricing }): Promise<Quote> {
+  if (known && known.pricing.token === token) {
+    const { duration, amount, tier, nextTier } = solve(known.pricing, { label, budget })
+    if (duration > 0n) {
+      const price = (d: bigint) => client.readContract({ address: known.renewer, abi: renewerAbi, functionName: "getRenewPrice", args: [label, d, token] })
+      const [actual, longer] = await Promise.all([price(duration), duration < maxUint64 ? price(duration + 1n) : Promise.resolve(budget + 1n)]).catch(() => [null, null] as const)
+      if (actual === amount && longer !== null && longer > budget) return { label, renewer: known.renewer, token, oracle: known.pricing.oracle, budget, duration, amount, tier, nextTier }
+    }
+  }
+  return quoteRenewal(client, { label, budget, token })
+}
 
 /** a fixed term's price from the contract, shaped like a budget quote so the same calls carry it out */
 export async function quoteDuration(client: PublicClient, pricing: Pricing, renewer: Address, label: string, duration: bigint, token: Address): Promise<Quote> {

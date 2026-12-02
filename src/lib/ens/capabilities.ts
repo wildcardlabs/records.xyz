@@ -32,19 +32,18 @@ const CLONE_SUFFIX = "5af43d82803e903d91602b57fd5bf3"
 async function collectCode(client: PublicClient, address: Address, depth = 0, seen: Address[] = []): Promise<{ codes: Hex[]; inspected: Address[] }> {
   if (depth > 3 || seen.some((s) => isAddressEqual(s, address))) return { codes: [], inspected: [] }
   seen.push(address)
-  let code: Hex = "0x"
-  try {
-    code = (await client.getCode({ address })) ?? "0x"
-  } catch {
-    return { codes: [], inspected: [address] }
-  }
+  // the code and the ERC-1967 implementation slot in one round, not one after the other
+  const [got, slotRead] = await Promise.allSettled([client.getCode({ address }), client.getStorageAt({ address, slot: ERC1967_IMPL_SLOT })])
+  if (got.status === "rejected") return { codes: [], inspected: [address] }
+  const code: Hex = got.value ?? "0x"
   const codes: Hex[] = [code]
   const inspected: Address[] = [address]
   const lower = code.toLowerCase()
 
   // ERC-1967: the implementation pointer lives in the proxy's storage
   try {
-    const slot = await client.getStorageAt({ address, slot: ERC1967_IMPL_SLOT })
+    if (slotRead.status === "rejected") throw slotRead.reason
+    const slot = slotRead.value
     if (slot && slot !== "0x" && BigInt(slot) !== 0n) {
       const impl = getAddress(`0x${slot.slice(-40)}`)
       if (!isAddressEqual(impl, zeroAddress)) {
@@ -76,12 +75,28 @@ async function collectCode(client: PublicClient, address: Address, depth = 0, se
  * under way) to use it as the probe. Writes are detected from the proxy-resolved
  * bytecode, because ERC-165 lists lag the deployed builds.
  */
+/**
+ * A resolver's code, followed through its proxies, once per session: every name on the same
+ * resolver (and every page of one name) shares the walk. A failed walk is forgotten.
+ */
+const walked = new Map<string, Promise<{ codes: Hex[]; inspected: Address[] }>>()
+function resolverCode(client: PublicClient, resolver: Address) {
+  const key = `${client.chain?.id}:${resolver.toLowerCase()}`
+  let p = walked.get(key)
+  if (!p) {
+    p = collectCode(client, resolver)
+    walked.set(key, p)
+    p.then((r) => r.codes.length === 0 && walked.delete(key)).catch(() => walked.delete(key))
+  }
+  return p
+}
+
 export async function resolverCapabilities(client: PublicClient, name: string, resolver: Address, chainsRead?: Promise<unknown>): Promise<ResolverCapabilities> {
   const [erc165Data, readsData, { codes, inspected }] = await Promise.all([
     client.readContract({ address: resolver, abi: dataResolverAbi, functionName: "supportsInterface", args: [DATA_INTERFACE_ID] }).catch(() => false),
     // the caller may already be reading accounts-chains (useRecord): the same read answers this
     (chainsRead ?? readDataRecord(client, name, "accounts-chains")).then(() => true).catch(() => false),
-    collectCode(client, resolver),
+    resolverCode(client, resolver),
   ])
   const blob = codes.join("").toLowerCase()
   const has = (sel: string) => blob.includes(sel)

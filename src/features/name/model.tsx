@@ -13,7 +13,7 @@ import { useProfile } from "@/hooks/useProfile"
 import { usePrimaryNamesFor } from "@/hooks/usePrimaryNames"
 import { targetForCoin } from "@/lib/ens/primary"
 import { useResolverLinks, linksQueryKey } from "@/hooks/useResolverLinks"
-import { effectiveRecord, siblingsOf } from "@/lib/ens/links"
+import { effectiveRecord, forgetResolverLinks, siblingsOf } from "@/lib/ens/links"
 import { useResolverRoles } from "@/hooks/useResolverRoles"
 import { adminBitsFor } from "@/lib/ens/roles"
 import { usePublishAuthority } from "@/hooks/usePublishAuthority"
@@ -228,6 +228,7 @@ function useNameModel(name: string) {
 
   const refetchAll = () => {
     forgetBigName(name)
+    forgetResolverLinks()
     qc.invalidateQueries({ queryKey: recordQueryKey(name, recordsChainId) })
     qc.invalidateQueries({ queryKey: ["profile", recordsChainId, name] })
     qc.invalidateQueries({ queryKey: ["resolver-roles", recordsChainId] })
