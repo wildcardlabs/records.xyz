@@ -1,69 +1,172 @@
-# records.xyz
+<a href="https://records.xyz">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.png">
+    <img alt="records.xyz: level up your ENS name. Look up any name, dress up your profile, prove your wallets and keep your names, all from your phone." src=".github/readme/banner-light.png" width="100%">
+  </picture>
+</a>
 
-**Put your accounts on the record.**
+<p align="center">
+  <a href="https://records.xyz"><b>records.xyz</b></a>
+  &nbsp;·&nbsp;
+  <a href="#what-you-can-do">What you can do</a>
+  &nbsp;·&nbsp;
+  <a href="#how-it-fits-together">How it fits together</a>
+  &nbsp;·&nbsp;
+  <a href="#run-it-locally">Run it locally</a>
+</p>
 
-records.xyz is the public, verifiable record of the accounts an ENS name owns, built on
-[ENSIP-28: ENS Name Owned Accounts](https://docs.ens.domains/ensip/28/). A name lists accounts
-on any chain. Each account signs an EIP-712 consent. Anyone can open `records.xyz/<name>` and
-have every proof verified live in their browser, with no indexer and no trust in records.xyz.
+<p align="center">
+  <img alt="Network: Ethereum, Base, Optimism, Arbitrum" src="https://img.shields.io/badge/network-Ethereum%20·%20Base%20·%20OP%20·%20Arbitrum-627eea?style=flat-square">
+  <img alt="ENSv2 ready" src="https://img.shields.io/badge/ENS-v2%20ready-0080bc?style=flat-square">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-58c4dc?style=flat-square">
+  <a href="https://github.com/wildcardlabs/ens-budget"><img alt="Built with ens-budget" src="https://img.shields.io/badge/built%20with-ens--budget-5b5bd6?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-34c759?style=flat-square"></a>
+</p>
 
-> Owned accounts are **not** payment addresses. The standard forbids showing the name in place
-> of the address and sending funds on the strength of a listing. Address records (ENSIP-1/9)
-> still carry the primary accounts.
+<br>
 
-## What it does
+**records.xyz** is the friendly way to look after an ENS name. Open any name to see who it is,
+then make yours: a picture and a bio, wallets it can prove it owns, the name apps show for you on
+every chain, and the years it stays yours. It's made for your phone, with quests and stickers along
+the way.
 
-| Surface | What happens |
-| --- | --- |
-| `/<name>` | Reads the name's `accounts[<chainId>]` listings and `accounts[<chainId>][<account>]` proofs through the Universal Resolver, verifies each proof (ERC-1271 for contracts, ecrecover for EOAs, expiry at most two years), and draws the result as a ledger. |
-| `/<name>` + connected wallet | The connected account signs a consent for itself on a chosen chain and validity window. Drafts stay in the browser. |
-| `/<name>` + owner wallet | Publishes every listing, proof and removal in one `multicall` on the resolver. |
-| `/design` | The living design system: tokens, primitives, signature components. |
+<br>
 
-Records live on Ethereum mainnet.
+## What you can do
 
-## Stack
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/tour-dark.png">
+  <img alt="Four phones: a name's page, its profile, extending it, and the sticker book." src=".github/readme/tour-light.png" width="100%">
+</picture>
 
-Vite · React 19 · TypeScript · Tailwind v4 · shadcn (base-nova) · wagmi 3 · viem 2 · TanStack Query · vitest.
+<br>
 
-Design system: "Wrap" (see [design.md](./design.md)). Lowercase mono on white graph paper,
-hairline figure frames, one electric blue, one highlighter-yellow call to action.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Look up any name</h3>
+      The profile, wallets, website and history of any ENS name or Basename. No wallet needed to look.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Dress it up</h3>
+      A picture, header, bio, links and addresses. Upload a picture from your phone, then publish every change in one transaction.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Proven wallets</h3>
+      List the accounts a name owns on any chain. Each one signs its consent, and anyone can check the proofs live in their browser.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Primary names everywhere</h3>
+      Choose the name apps show for your wallet on Ethereum, Base, Optimism and Arbitrum, or one default for all of them.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Register on ENSv2</h3>
+      Reserve, wait a minute, register. Wallets that batch reserve the name and set up its profile in one step.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Extend by budget</h3>
+      Name an amount or a number of years. The longest renewal it buys is confirmed against the contract, to the cent.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Redirects and history</h3>
+      Send the name's website to any web address. Read everything that has happened to a name, month by month.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Keys and shared profiles</h3>
+      On ENSv2, give another wallet a key to edit some records, or let several names show one profile.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Contract names</h3>
+      Give a contract you own, or a Safe you sign for, its own primary name.
+    </td>
+    <td width="50%" valign="top">
+      <h3>Quests and stickers</h3>
+      Quests for every name, and 19 stickers to collect as you go.
+    </td>
+  </tr>
+</table>
 
-## Layout
+> [!NOTE]
+> records.xyz never holds your names or your money. Every change is signed in your own wallet, and
+> registrations and renewals pay the ENS contracts directly, naming records.xyz as the referrer.
 
-```
-src/
-  lib/ensip28/     keys, encoding, EIP-712 consent, verification (+ tests against spec constants)
-  lib/ens/         chains, public clients, universal-resolver reads, ownership, publish calldata
-  lib/wagmi.ts     wallet config (injected, Coinbase, WalletConnect, Safe)
-  hooks/           useRecord (read + verify), useNameOwner, useDrafts (local pending changes)
-  components/ui    shadcn primitives restyled to Wrap
-  components/wrap  Figure, Section, LivePill, CellGrid, StatRow, LayerStack, Code, FaqRow, Logo
-  components/record  accounts table, add-account dialog, network select
-  pages/           Home, RecordPage, DesignSystem, NotFound
-```
+<br>
 
-## Develop
+## Made for your phone
 
-```sh
+Add it to your home screen and it opens like an app, with its own launch screen. Your home screen
+and the names you've visited open instantly with what they showed last time, then refresh quietly. Every name has a share card,
+so a link to it looks good on X, iMessage, Telegram or Slack.
+
+<br>
+
+## How it fits together
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stack-dark.png">
+  <img alt="The app reads through indexers and live from the chains, and writes through your wallet to Ethereum, Base, Optimism and Arbitrum." src=".github/readme/stack-light.png" width="100%">
+</picture>
+
+The app runs in your browser. It reads names quickly from indexers, checks what matters live on the
+chains through ENS's Universal Resolver, and sends every change through your wallet.
+
+| Part | Where |
+| :-- | :-- |
+| **Screens**: home, a name's pages, register, extend, primary names, stickers | [`src/features/`](src/features) |
+| **ENS**: reads, publishing, registration, renewal, primary names, ENSv2 roles and links | [`src/lib/ens/`](src/lib/ens) |
+| **Proven wallets**: ENSIP-28 keys, consents and live verification | [`src/lib/ensip28/`](src/lib/ensip28) |
+| **Wallets**: browser wallets, and WalletConnect built for phones | [`src/lib/wagmi.ts`](src/lib/wagmi.ts), [`src/lib/wc/`](src/lib/wc) |
+| **The kit**: the playful UI, from tiles and sheets to the mascot | [`src/kit/`](src/kit) |
+| **Links**: page titles and share images, as Vercel functions | [`api/`](api) |
+| **Pricing**: the longest renewal a budget buys | [`ens-budget`](https://github.com/wildcardlabs/ens-budget) |
+
+<br>
+
+## Built on open standards
+
+| Standard | Used for |
+| :-- | :-- |
+| [ENSIP-28](https://docs.ens.domains/ensip/28) | Accounts a name owns, each with a signed consent |
+| [ENSIP-24](https://docs.ens.domains/ensip/24) | The data records those listings live in |
+| [ENSIP-19](https://docs.ens.domains/ensip/19) | Primary names on each chain, and the default |
+| [EIP-5792](https://eips.ethereum.org/EIPS/eip-5792) | One approval for several steps, where the wallet allows |
+
+<br>
+
+## Run it locally
+
+You need Node 22 or later.
+
+```bash
 npm install
-cp .env.example .env   # optional overrides
-npm run dev
-npm test               # unit tests (spec hashes, encoders, EOA signature round-trip)
-LIVE=1 npm test        # also runs a live mainnet read
+npm run dev                      # http://localhost:5173
+```
+
+```bash
+npm test                         # unit tests
+LIVE=1 npm test                  # also reads mainnet, and rehearses a registration with eth_simulateV1
 npm run lint && npm run typecheck && npm run build
 ```
 
-## Standard notes
+Everything works out of the box on public RPCs. To use your own, set any of these in `.env`:
 
-- Keys, value encodings and the `Consent` struct live in `src/lib/ensip28/`. ENSIP-28 is a draft;
-  a revision should be a change to that module only.
-- Records are ENSIP-24 data records. A name's resolver must implement `data(bytes32,string)`
-  (ERC-165 `0xecbfada3`); the record page says so when it does not.
-- The EIP-712 domain has no `verifyingContract` and uses the chain the records live on, so
-  proofs survive a resolver migration. Tests check our domain separators against the values
-  published in the spec.
+| Variable | What it does |
+| :-- | :-- |
+| `VITE_RPC_URL_1`, `VITE_RPC_URL_8453`, `VITE_RPC_URL_10`, `VITE_RPC_URL_42161` | An RPC for Ethereum, Base, Optimism or Arbitrum, tried first |
+| `VITE_WALLETCONNECT_PROJECT_ID` | Your own Reown project for WalletConnect, or `off` to hide it |
+
+The page titles and share images in [`api/`](api) run as Vercel functions.
+
+<br>
 
 ## License
 
-MIT
+[MIT](LICENSE) © 2025 Wildcard Labs
