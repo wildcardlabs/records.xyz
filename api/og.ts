@@ -9,9 +9,10 @@ import { SITE, TAGLINE } from "./_lib/meta.js"
 /**
  * The picture a link shows when it's shared (X, iMessage, Slack, Discord, Telegram…), 1200 × 630.
  * Each moment gets its own card: a name is a pass, after Apple and Google Wallet (its own colour,
- * picture, name and bio, a row of small fields, a QR code to its page); a new or extended name is that
- * pass beside the moment in words; a name to register is a search with the button to take it; a name
- * to extend is its countdown; and each fixed page shows what it's for.
+ * picture, name and bio, a row of small fields, a QR code to its page); the two moments people share,
+ * a new name and an extension, are bold colour with the logo's own shapes and the name or the year
+ * set huge; a name to register is a search with the button to take it; a name to extend is its
+ * countdown; and each fixed page shows what it's for.
  *
  *   /api/og?name=alice.eth              the name: its picture, name and bio
  *   /api/og?name=alice.eth&kind=register  …with "Register" over it (or kind=renew: "Extend")
@@ -267,87 +268,67 @@ function profileCard(name: string, picture: string, rec: Record_, badge?: string
   return stage(palette[0], pass({ name, picture, bio: rec.bio, badge, fields, url: `${SITE}/${name}`, palette }, 800))
 }
 
-// ------------------------------------------------------------------------------------- the two moments people share
+/** the logo in white, for coloured grounds */
+const lockupWhite = (size = 24) =>
+  h("div", { display: "flex", alignItems: "center", gap: size * 0.32, fontSize: size, fontWeight: 600, color: "#fff" }, img(markWhite(), { width: Math.round(size * 1.15), height: Math.round(size * 1.15) }), "records.xyz")
 
-/** round confetti, a few soft dots of colour: placed by hand, clear of the words */
-const dots = (spots: [number, number, number, string][]) =>
-  spots.map(([left, top, size, color]) => h("div", { position: "absolute", left, top, width: size, height: size, borderRadius: size, background: color, display: "flex" }))
+// ------------------------------------------------------------------------------------- the two moments people share: shapes
 
-/**
- * A moment: the words on the left, the name's own pass on the right (the same object, at a card's
- * proportions, as a name's card), on the warm ground with the pass's colour glowing under it.
- */
-function momentCard(palette: [string, string, string], words: Node[], card: PassSpec, decor: Node[]): Node {
-  return h(
-    "div",
-    { width: W, height: H, display: "flex", position: "relative", backgroundColor: WARM, backgroundImage: `radial-gradient(48% 62% at 74% 52%, ${palette[0]}38, rgba(245,241,234,0))`, fontFamily: "Fredoka", color: INK_DARK },
-    ...dots([[620, 70, 16, `${palette[1]}99`], [1130, 560, 22, "#ffd23f"], [560, 560, 14, `${palette[0]}66`], [1150, 110, 14, `${palette[0]}88`]]),
-    h("div", { position: "absolute", left: 80, top: 0, width: 480, height: H, display: "flex", flexDirection: "column", justifyContent: "center" }, ...words),
-    pass(card, 600, { position: "absolute", left: 540, top: 128, transform: "rotate(-4deg)" }),
-    ...decor
-  )
+/** the logo's four pieces, drawn big: a quarter circle, a triangle and a half disc, any colour */
+const shape = (kind: "quarter" | "tri" | "half", size: number, color: string, turn = 0, style: Record<string, unknown> = {}) => {
+  const d = kind === "quarter" ? "M0 0H100V100A100 100 0 0 1 0 0Z" : kind === "tri" ? "M0 0H100L0 100Z" : "M0 0H50A50 50 0 0 1 50 100H0Z"
+  return img(svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100"><path d="${d}" fill="${color}" transform="rotate(${turn} 50 50)"/></svg>`), { position: "absolute", width: size, height: size, ...style })
 }
 
-const eyebrow = (text: string, color: string) => h("div", { display: "flex" }, smallCaps(text, color, 18))
-const headline = (...parts: (Node | string)[]) => h("div", { display: "flex", flexWrap: "wrap", marginTop: 18, fontSize: 78, fontWeight: 600, lineHeight: 1, letterSpacing: -2 }, ...parts)
-const subline = (text: string) => h("div", { display: "block", marginTop: 22, fontFamily: "Inter", fontWeight: 500, fontSize: 27, lineHeight: 1.38, color: SOFT }, text)
+function shapesGround(palette: [string, string, string], ...children: Node[]): Node {
+  return h("div", { width: W, height: H, display: "flex", position: "relative", background: palette[0], fontFamily: "Fredoka", color: "#fff" }, ...children)
+}
 
 function registeredCard(name: string, picture: string, rec: Record_): Node {
   const palette = paletteFor(name)
-  const now = Date.now() / 1000
-  const fields: Field[] = [{ label: "Registered", value: longDate(rec.registeredAt ?? now) }]
-  if (rec.expiresAt) fields.push({ label: "Expires", value: longDate(rec.expiresAt) })
-  return momentCard(
+  const when = rec.registeredAt ?? Date.now() / 1000
+  return shapesGround(
     palette,
-    [
-      eyebrow("Welcome to ENS", palette[2]),
-      headline("Just registered"),
-      subline(`${name} is yours.`),
-      h("div", { display: "flex", marginTop: 40 }, lockup(24)),
-    ],
-    { name, picture, bio: rec.bio, fields, url: `${SITE}/${name}`, palette },
-    [pic("1f389", 112, { position: "absolute", left: 1084, top: -4, transform: "rotate(10deg)" }), pic("2728", 62, { position: "absolute", left: 506, top: 96 })]
+    shape("quarter", 520, "#ffd23f", 180, { right: -60, bottom: -70 }),
+    shape("tri", 210, "#ff7eb6", 90, { right: -10, top: -10 }),
+    shape("half", 230, palette[1], 0, { left: -60, bottom: -40 }),
+    h("div", { position: "absolute", right: 160, bottom: 150, display: "flex", width: 240, height: 240, borderRadius: 240, padding: 10, background: "#fff", boxShadow: "0 20px 40px rgba(0,0,0,.18)" }, img(picture, { width: 220, height: 220, borderRadius: 220, objectFit: "cover" })),
+    img(pics.happy, { position: "absolute", right: 40, bottom: 30, width: 150, height: 165 }),
+    h(
+      "div",
+      { position: "absolute", left: 80, top: 80, width: 620, display: "flex", flexDirection: "column" },
+      smallCaps("Just registered", "rgba(255,255,255,.75)", 20),
+      h("div", { display: "block", marginTop: 16, fontSize: fit(name, 620, 116, 46), fontWeight: 600, lineHeight: 0.98, letterSpacing: -4, wordBreak: "break-word" }, name),
+      h("div", { display: "flex", marginTop: 22, fontSize: 48, fontWeight: 600, color: "#ffd23f" }, "It's mine!"),
+      h("div", { display: "flex", marginTop: 10, fontFamily: "Inter", fontWeight: 500, fontSize: 24, color: "rgba(255,255,255,.75)" }, `On ENS · ${longDate(when)}`)
+    ),
+    h("div", { position: "absolute", left: 80, bottom: 56, display: "flex" }, lockupWhite(24))
   )
 }
 
-function extendedCard(name: string, picture: string, until: number | null, rec: Record_): Node {
+function extendedCard(name: string, picture: string, until: number | null): Node {
   const palette = paletteFor(name)
-  const thisYear = new Date().getUTCFullYear()
   const untilYear = until ? new Date(until * 1000).getUTCFullYear() : null
-  const years = untilYear ? Array.from({ length: Math.min(untilYear - thisYear, 9) + 1 }, (_, i) => thisYear + i) : []
   const full = until ? new Date(until * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : null
-  const fields: Field[] = []
-  if (until) fields.push({ label: "Expires", value: longDate(until) })
-  if (rec.registeredAt) fields.push({ label: "Since", value: year(rec.registeredAt) })
-  // a dot for every year it's kept
-  const timeline =
-    years.length > 1
-      ? h(
-          "div",
-          { display: "flex", alignItems: "flex-start", marginTop: 38 },
-          ...years.flatMap((y, i) => [
-            ...(i > 0 ? [h("div", { display: "flex", width: Math.min(54, 300 / years.length), height: 4, marginTop: 9, background: `${palette[0]}55` })] : []),
-            h(
-              "div",
-              { display: "flex", flexDirection: "column", alignItems: "center", gap: 8 },
-              h("div", { display: "flex", width: 22, height: 22, borderRadius: 22, background: i === years.length - 1 ? palette[0] : "#fff", border: `4px solid ${palette[0]}` }),
-              h("div", { display: "flex", fontFamily: "Inter", fontWeight: 600, fontSize: 14, color: i === years.length - 1 ? INK_DARK : "#8c88a6" }, String(y))
-            ),
-          ])
-        )
-      : null
-  return momentCard(
+  return shapesGround(
     palette,
-    [
-      untilYear ? headline("Extended to ", h("span", { color: palette[0] }, String(untilYear))) : headline("Extended"),
-      full ? subline(`${name} now expires`) : subline(`${name} was just extended.`),
-      ...(full ? [h("div", { display: "flex", marginTop: 2, fontFamily: "Inter", fontWeight: 600, fontSize: 27, color: INK_DARK }, `${full}.`)] : []),
-      ...(timeline ? [timeline] : []),
-    ],
-    { name, picture, bio: rec.bio, badge: "Extended", fields, url: `${SITE}/${name}`, palette },
-    [pic("2728", 86, { position: "absolute", left: 1090, top: 22 })]
+    shape("half", 420, "#2ed3c6", 0, { right: -120, top: 60 }),
+    shape("quarter", 300, "#ffd23f", 270, { right: 210, bottom: -110 }),
+    shape("tri", 200, "#ff7eb6", 90, { left: 560, top: -30 }),
+    pic("23f3", 170, { position: "absolute", right: 120, top: 150, transform: "rotate(12deg)" }),
+    h(
+      "div",
+      { position: "absolute", left: 80, top: 70, width: 720, display: "flex", flexDirection: "column" },
+      h("div", { display: "flex", alignItems: "center", gap: 14 }, img(picture, { width: 64, height: 64, borderRadius: 64, objectFit: "cover", border: "3px solid #fff" }), h("div", { display: "flex", fontSize: 34, fontWeight: 600 }, name)),
+      h("div", { display: "flex", marginTop: 26, fontSize: 44, fontWeight: 600, color: "rgba(255,255,255,.8)" }, untilYear ? "Extended to" : "Just"),
+      // the year, or (until the record shows the new date) the word itself, as big
+      h("div", { display: "flex", fontSize: untilYear ? 250 : 176, fontWeight: 600, lineHeight: 0.86, letterSpacing: untilYear ? -12 : -7, color: "#ffd23f", marginTop: untilYear ? 0 : 10 }, untilYear ? String(untilYear) : "Extended!"),
+      h("div", { display: "flex", marginTop: 14, fontFamily: "Inter", fontWeight: 500, fontSize: 26, color: "rgba(255,255,255,.85)" }, full ? `Now expires ${full}.` : "Kept on ENS for longer.")
+    ),
+    h("div", { position: "absolute", right: 64, bottom: 56, display: "flex" }, lockupWhite(24))
   )
 }
+
 
 // ------------------------------------------------------------------------------------- register: the search
 
@@ -511,7 +492,8 @@ async function nameCard(name: string, kind: string | null, claimedUntil: number 
   if (kind === "extended") {
     // the date shows once the record reaches it (within a day, for the v1 and v2 dates' rounding)
     const backed = claimedUntil && rec.latestExpiry !== undefined && rec.latestExpiry >= claimedUntil - DAY
-    return { tree: extendedCard(name, picture, backed ? claimedUntil : null, rec), settled: !claimedUntil || !!backed }
+    const at = backed ? claimedUntil : null
+    return { tree: extendedCard(name, picture, at), settled: !claimedUntil || !!backed }
   }
   return { tree: profileCard(name, picture, rec), settled: true }
 }
