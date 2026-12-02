@@ -34,24 +34,24 @@ const titled = (t: string) => `${t} · ${SITE_NAME}`
 
 /** the fixed pages: what each is called and what it does */
 const PAGES: Record<string, { title: string; description: string; noindex?: boolean }> = {
-  register: { title: "Register an ENS name", description: "Find a name that's free and make it yours, in a few taps." },
-  renew: { title: "Extend your ENS names", description: "Keep your names. Extend one or many, by budget or by how long." },
-  primary: { title: "Set your primary name", description: "Pick the name apps show for your wallet, on every chain." },
-  "contract-names": { title: "Name your contracts", description: "Give your smart contracts ENS names people can read." },
-  stickers: { title: "Sticker book", description: "Collect stickers as you level up your ENS name." },
-  account: { title: "Your names", description: "Every ENS name your wallet holds.", noindex: true },
-  names: { title: "Your names", description: "Every ENS name your wallet holds.", noindex: true },
+  register: { title: "Register an ENS name", description: "Search for an available ENS name and register it." },
+  renew: { title: "Extend your ENS names", description: "Extend one or more ENS names, by budget or by length of time." },
+  primary: { title: "Set your primary name", description: "Choose the name apps show for your wallet, on every chain." },
+  "contract-names": { title: "Name your contracts", description: "Give your smart contracts ENS names." },
+  stickers: { title: "Sticker book", description: "Earn stickers as you use records.xyz." },
+  account: { title: "Your names", description: "The ENS names your wallet holds.", noindex: true },
+  names: { title: "Your names", description: "The ENS names your wallet holds.", noindex: true },
 }
 
 /** the name's own pages, and what each is about */
 const NAME_PAGES: Record<string, (n: string) => { title: string; description: string }> = {
-  "": (n) => ({ title: n, description: `See ${n}: its profile, wallets, website and history.` }),
-  profile: (n) => ({ title: `${n} profile`, description: `The picture, bio and links of ${n}.` }),
-  wallets: (n) => ({ title: `${n} wallets`, description: `Where to send coins to ${n}, on every chain.` }),
-  history: (n) => ({ title: `${n} history`, description: `The story of ${n}, from the day it was registered.` }),
-  access: (n) => ({ title: `${n} access`, description: `Who holds the keys to ${n}.` }),
-  shared: (n) => ({ title: `${n} shared names`, description: `The names ${n} has given out.` }),
-  redirect: (n) => ({ title: `${n} redirect`, description: `Where ${n} sends visitors on the web.` }),
+  "": (n) => ({ title: n, description: `The profile, wallets, website and history of ${n}.` }),
+  profile: (n) => ({ title: `${n} profile`, description: `The picture, bio and links on ${n}.` }),
+  wallets: (n) => ({ title: `${n} wallets`, description: `The wallet addresses ${n} uses on each chain.` }),
+  history: (n) => ({ title: `${n} history`, description: `Everything that has happened to ${n} since it was registered.` }),
+  access: (n) => ({ title: `${n} access`, description: `Who can manage ${n}.` }),
+  shared: (n) => ({ title: `${n} shared profile`, description: `The names that show the same profile as ${n}.` }),
+  redirect: (n) => ({ title: `${n} redirect`, description: `The web address ${n} redirects to.` }),
 }
 
 const safeDecode = (s: string) => {
@@ -80,7 +80,7 @@ export function metaFor(pathname: string): Meta {
     if ((lower === "register" || lower === "renew") && second && /^[^\s/?#]{1,255}$/u.test(second) && rest.length === 0) {
       const n = (second.includes(".") ? second : `${second}.eth`).toLowerCase()
       const title = lower === "register" ? `Register ${n}` : `Extend ${n}`
-      const description = lower === "register" ? `${n} could be yours. Register it on ${SITE_NAME}.` : `Keep ${n}. Extend it on ${SITE_NAME}.`
+      const description = lower === "register" ? `Register ${n} on ${SITE_NAME}.` : `Extend ${n} on ${SITE_NAME}.`
       return { title: titled(title), description, image: og({ name: n, kind: lower }), canonical: `${SITE}/${lower}/${encodeURIComponent(n)}` }
     }
     if (second) return notFound()

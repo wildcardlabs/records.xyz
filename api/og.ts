@@ -18,13 +18,13 @@ const C = { paper: "#fff6e8", ink: INK, soft: "#666283", primary: PURPLE, lilac:
 
 const PAGES: Record<string, { title: string; text: string; mascot?: "wave" | "happy" }> = {
   home: { title: TAGLINE, text: "Edit, register and extend names." },
-  register: { title: "Register a name", text: "Find a free name. Make it yours.", mascot: "happy" },
-  renew: { title: "Extend your names", text: "Keep your names for longer." },
-  primary: { title: "Set your primary name", text: "Pick the name your wallet shows." },
-  "contract-names": { title: "Name your contracts", text: "Give your contracts names." },
-  stickers: { title: "Sticker book", text: "Collect stickers as you go.", mascot: "happy" },
-  account: { title: "Your names", text: "Every name your wallet holds." },
-  names: { title: "Your names", text: "Every name your wallet holds." },
+  register: { title: "Register a name", text: "Search for an available name.", mascot: "happy" },
+  renew: { title: "Extend your names", text: "Extend one name or many." },
+  primary: { title: "Set your primary name", text: "Choose the name apps show." },
+  "contract-names": { title: "Name your contracts", text: "Give your smart contracts names." },
+  stickers: { title: "Sticker book", text: "Earn stickers as you use the app.", mascot: "happy" },
+  account: { title: "Your names", text: "The names your wallet holds." },
+  names: { title: "Your names", text: "The names your wallet holds." },
 }
 
 type Node = { type: string; props: Record<string, unknown> }
@@ -90,15 +90,14 @@ function footer(tagline = true): Node {
   )
 }
 
-const nameSize = (n: string) => {
-  const len = [...n].length
-  return len <= 12 ? 100 : len <= 16 ? 84 : len <= 22 ? 66 : len <= 30 ? 52 : 42
-}
+/** as big as fits on one line (Fredoka's letters average about 0.56 em), between 40 and 100 px; longer names wrap */
+const nameSize = (n: string) => Math.round(Math.max(40, Math.min(100, (W - 160 - 312 - 64) / ([...n].length * 0.56))))
 
 async function nameCard(name: string, kind: string | null): Promise<Node> {
   const [pic, about] = await Promise.all([avatar(name), bio(name)])
   const label = kind === "register" ? "Register" : kind === "renew" ? "Extend" : null
-  const text = about ?? (kind === "register" ? "Could be yours." : kind === "renew" ? "Keep it yours." : null)
+  // the label says what the page is for; under the name goes its bio, if it has one
+  const text = about ?? null
   return h(
     "div",
     { width: W, height: H, display: "flex", position: "relative", background: C.paper, color: C.ink, fontFamily: "Fredoka" },
