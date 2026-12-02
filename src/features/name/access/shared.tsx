@@ -205,7 +205,7 @@ export default function SharedProfile() {
                 )
               })}
             </div>
-            <p className="t-small mt-2.5 px-1">{canLink ? "They share these settings. Tap one to link it." : "They share these settings, not this profile."}</p>
+            <p className="t-small mt-2.5 px-1">{canLink ? "They use the same resolver. Tap one to share this profile with it." : "They use the same resolver, but not this profile."}</p>
           </Shelf>
         ) : null}
 
