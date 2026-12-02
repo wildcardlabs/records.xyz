@@ -1,186 +1,222 @@
 ---
-version: "alpha"
-name: "Wrap"
-description: "Lowercase mono on white graph paper: hairline figure frames, dotted grids, square buttons, one electric blue and a highlighter-yellow CTA."
+version: "1.0"
+name: "Bazoo"
+description: "ENS as a friendly game on your phone: a cream page, white cards and pastel tiles, one indigo for the main action, chunky buttons that sink when pressed, 3D pictures doing the talking, and a mascot."
 colors:
-  primary: "#2a1eff"
-  on-primary: "#ffffff"
-  surface: "#ffffff"
-  surface-container: "#f6f5fb"
-  on-surface: "#1a1522"
-  on-surface-variant: "#5d5966"
-  outline: "#d9d8e2"
-  fg-dim: "#918d9a"
-  accent-2: "#7267ff"
-  yellow: "#eef17c"
-  lilac: "#b7a4f2"
-  night: "#0d0a3d"
-  yellow-fg: "#1a1522"
-  cover-bg: "#0d0a3d"
-  ok: "#3f6b3f"
-  err: "#b23a2f"
+  ink: "#2a2550"
+  soft: "#666283"
+  faint: "#837da7"
+  paper: "#fff6e8"
+  cloud: "#ffffff"
+  primary: "#5b5bd6"
+  primary-d: "#4343b4"
+  red: "#ff6b6b"
+  alert: "#d43838"
+  orange: "#ff9f43"
+  sun: "#ffd23f"
+  grass: "#62cf5c"
+  sky: "#4dabff"
+  purple: "#7c6cf0"
+  pink: "#ff7eb6"
+  teal: "#2ed3c6"
+  lilac: "#dcd9ff"
+  butter: "#ffe3a6"
+  mint: "#cdf3d3"
+  rose: "#ffd3e2"
+  peach: "#ffdcc0"
+  ice: "#cfe8ff"
+  aqua: "#c7f2ee"
+  sand: "#efe6d6"
+  ok: "#267a37"
+  ok-bg: "#dcf8dc"
+  wait: "#956000"
+  wait-bg: "#fff0c2"
+  err: "#c62626"
+  err-bg: "#ffe1e1"
 typography:
-  headline-display: { fontFamily: "Azeret Mono", fontSize: 56px, fontWeight: 500, lineHeight: 1.05, letterSpacing: -2px }
-  headline-lg: { fontFamily: "Azeret Mono", fontSize: 34px, fontWeight: 500, lineHeight: 1.3, letterSpacing: -2px }
-  body-md: { fontFamily: "Azeret Mono", fontSize: 13px, fontWeight: 500, lineHeight: 1.65 }
-  label-md: { fontFamily: "Azeret Mono", fontSize: 12px, fontWeight: 600 }
-  label-sm: { fontFamily: "Azeret Mono", fontSize: 10px, fontWeight: 400, letterSpacing: 0.14em }
-rounded: { none: 0px, md: 0px, pill: 20px }
-spacing: { unit: 4px, section: 64px, max-width: 1180px }
+  display: { fontFamily: "Fredoka", fontSize: 34px, fontWeight: 600 }
+  title1: { fontFamily: "Fredoka", fontSize: 28px, fontWeight: 600, lineHeight: 1.08 }
+  title2: { fontFamily: "Fredoka", fontSize: 24px, fontWeight: 600, lineHeight: 1.08, letterSpacing: -0.01em }
+  title3: { fontFamily: "Fredoka", fontSize: 20px, fontWeight: 600, lineHeight: 1.15 }
+  body: { fontFamily: "Fredoka", fontSize: 17px, fontWeight: 500, lineHeight: 1.4 }
+  sub: { fontFamily: "Fredoka", fontSize: 15px, lineHeight: 1.45 }
+  footnote: { fontFamily: "Fredoka", fontSize: 13px, lineHeight: 1.35 }
+  caption: { fontFamily: "Fredoka", fontSize: 12px, fontWeight: 500, lineHeight: 1.3 }
+  code: { fontFamily: "ui-monospace", fontSize: 0.88em }
+rounded: { inner: 12px, box: 20px, card: 28px, full: 999px }
+spacing: { gutter: "clamp(16px, 4.5vw, 28px)", column: 720px, tap: 44px, row: 64px, tab-bar: 96px }
 ---
 
-# Wrap
+# Bazoo
 
-> An engineering notebook for a developer platform: lowercase monospace on white graph paper, every product shot drawn as a numbered figure in a hairline frame, one electric-blue ink and one highlighter-yellow button.
+> ENS as a friendly game on your phone. A cream page, white cards and pastel tiles, one indigo for
+> the thing to do next, chunky buttons that sink when you press them, 3D pictures instead of icons,
+> and a little tag-shaped mascot who cheers you on.
 
-Source: https://flavors.design/f/wrap
-
-Everything is set in Azeret Mono, a wide geometric mono from Google Fonts; Inter covers the few sans labels inside figures.
+The look comes from Bazoo, a kids' play-and-learn app. The goal is ENS management that even a child
+would find fun, without ever being vague about money or signatures. Every feature is a **mini app**:
+one full screen with one job, reached from a tile.
 
 ## Where it lives in this repo
 
 | Piece | File |
 | --- | --- |
-| Tokens, page grid, type utilities, figure CSS, motion | `src/index.css` |
-| Restyled shadcn primitives (button, badge, input, label, table, tabs, …) | `src/components/ui/*` |
-| Signature components (Figure, Section, LivePill, CellGrid, StatRow, LayerStack, Code, FaqRow, Logo) | `src/components/wrap/*` |
-| Nav, footer, shell | `src/components/layout/*` |
-| Living showcase | `/design` → `src/pages/DesignSystem.tsx` |
-
-Token renames versus the reference CSS below, to avoid clashing with shadcn's hover-wash `--accent`: `--accent` → `--blue`, `--accent-fg` → `--blue-fg`, `--accent-2` → `--blue-2`.
-
-## Overview
-
-Wrap reads like a lab notebook that ships software. The page is white, laid over a 22px dot grid and six faint vertical column rules that run the full height of the page, so every section sits on visible graph paper. Everything is monospace, mostly lowercase, weight 500, tightly tracked in the headlines (-2px). Product is never screenshotted: it is drawn as **numbered figures** — a pale lavender panel with a hairline frame and a title bar reading `>_ ——— [ fig. 2 · quickstart ] ——— ⌗` — holding cell grids, YAML, line charts, run lists and a layered stack diagram.
-
-Colour is almost absent: ink `#1a1522`, a warm grey for body, and one electric blue `#2a1eff` used for eyebrows, numbers, links and, once, a full-bleed band. The single loud thing is a highlighter-yellow `#eef17c` "book a demo" button. It is for developer platforms, infra, CI and agent tooling. It is not dark-mode terminal cosplay, not glassy, not rounded, and never uses gradients as decoration.
+| Tokens, component classes, motion | `src/index.css` |
+| The kit: every building block a screen uses | `src/kit/` (exported from `@/kit`) |
+| How a screen is made, with copy rules | `src/kit/README.md` |
+| The logo mark | `api/_lib/brand.ts`, drawn by `src/kit/Logo.tsx` |
+| The mascot | `src/kit/Mascot.tsx` |
+| 3D pictures | `public/art/` (fetched by `npm run art`) |
+| Sounds | `src/game/sfx.ts` |
+| Finished screens to copy from | `src/features/home/`, `src/features/name/NameHub.tsx`, `src/features/stickers.tsx` |
 
 ## Colors
 
-| Role | Value | Notes |
+| Role | Value | Use |
 | --- | --- | --- |
-| bg | `#ffffff` | paper, under the dot grid |
-| bg-2 | `#f6f5fb` | cool-white figure panels |
-| fg | `#1a1522` | "space" ink: headlines, primary button fill |
-| fg-muted | `#5d5966` | body copy and ledes |
-| fg-dim | `#918d9a` | captions, fig bars, footer headings, axis labels |
-| accent | `#2a1eff` | "8-bit blue": eyebrows, numbers, links, subnav, one band |
-| accent-fg | `#ffffff` | text on blue |
-| accent-2 | `#7267ff` | chart lines, lit grid cells |
-| yellow | `#eef17c` | the one highlighter CTA; blue buttons hover to it |
-| lilac | `#b7a4f2` | subnav key brackets, yellow button hover |
-| night | `#0d0a3d` | base of every hairline (16%) and grid line (7%) |
-| yellow-fg | `#1a1522` | text on the yellow CTA (stays dark in every scheme) |
-| cover-bg | `#0d0a3d` | customer story cover behind the white wordmark |
-| border | `color-mix(in srgb,var(--night) 16%,transparent)` | every frame and rule |
-| ok / wait / err | `#3f6b3f` / `#8a7d1a` / `#b23a2f` | pass, pending, fail in tables and badges; olive, not neon |
+| paper | `#fff6e8` | the page, behind everything |
+| cloud | `#ffffff` | cards, rows, fields, round buttons |
+| ink | `#2a2550` | headings and body text |
+| soft | `#666283` | secondary text; at least 4.5:1 on white (5.8), cream (5.4) and sand (4.7) |
+| faint | `#837da7` | icons, placeholders and disabled things only (3:1), never text to read |
+| primary | `#5b5bd6` | the main action: the hero card, primary buttons, links, the search button |
+| primary-d | `#4343b4` | the ledge under primary buttons, text on lilac |
+| tints | lilac `#dcd9ff`, butter `#ffe3a6`, mint `#cdf3d3`, rose `#ffd3e2`, peach `#ffdcc0`, ice `#cfe8ff`, aqua `#c7f2ee`, sand `#efe6d6` | tile and card backgrounds, one per tile |
+| brights | sun `#ffd23f`, grass `#62cf5c`, sky `#4dabff`, purple `#7c6cf0`, pink `#ff7eb6`, teal `#2ed3c6`, orange `#ff9f43`, red `#ff6b6b` | decoration: confetti, sunbursts, progress, the mascot's world |
+| alert | `#d43838` | red with white text on it (badges, danger buttons): 4.7:1 |
+| status | ok `#267a37` on `#dcf8dc`, wait `#956000` on `#fff0c2`, err `#c62626` on `#ffe1e1` | chips and notes: always the text colour on its own tint |
 
-Scheme: light. Contrast rule: ink on white is ~17:1, body grey ~6.8:1; dim grey `#918d9a` is for captions only.
-Color rules: blue is ink, not paint — it colours text and 1px outlines, and fills only the subnav, the primary blue button and one full-bleed case-study band. Yellow appears on at most two buttons per page. Status colours are muted olive/ochre/brick. No gradients except the flat tints used to draw grids and hover washes.
+Scheme: light only. Never hardcode a hex in a component: use the Tailwind names (`bg-paper`,
+`text-soft`, `bg-lilac`) or the CSS variables. Text colours must reach 4.5:1 on what they sit on.
 
 ## Typography
 
-- Display: `"Azeret Mono", ui-monospace, monospace` — weight 500, 56px hero / 34px section, line-height 1.05 / 1.3, tracking -2px, sentence case
-- Body: same mono — 13px/1.65 weight 500, grey; ledes 13.5px
-- Inside figures, one scale only: titles 13px/600 (`.t-fig-title`), body 12px/1.6 (`.t-fig-body`), tables and code 12px. A figure never carries an 18px title; section headlines stay outside the frame.
-- Labels: 10–10.5px uppercase with 0.1–0.14em tracking for fig titles, edge labels and chips; eyebrows are lowercase `# section name` in blue at 11px
-- Sans (Inter): only inside figures — layer titles, chart labels
-- Scale: 9.5 / 10.5 / 11 / 12 / 12.5 / 13 / 18 / 22 / 34 / 56
-- Load: `<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Inter:wght@400;500&display=swap">`
-- Rules: buttons and nav are lowercase at 600; feature titles lowercase with the first letter capitalised; never bold above 600; never italic
+- **Fredoka** everywhere, self-hosted (`public/fonts/fredoka.woff2`). Headings at 600, body at 500.
+- **One scale, no sizes in between and none under 12:** caption 12, footnote 13, sub 15, body 17,
+  title3 20, title2 24, title1 28, display 34. Tailwind: `text-caption` … `text-display`.
+- Screen classes: `t-title` and `t-hello` 24 (28 from 640px up), `t-h2` 20 (24), `t-h3` 17,
+  `t-body` 15 soft, `t-small` 13 soft, `t-tiny` 12.
+- Addresses and hashes are mono (`<Addr>`, or `.mono` at 0.88em, never under 12px).
+- Long ENS names are one long word: `<NameText>` wraps them after a dot rather than mid-word, and
+  headings break anything longer rather than run off the screen.
+- Casing: **Title Case** for screen titles, tiles, shelf headings and hero titles ("Extend a Name");
+  sentence case for everything else, buttons included ("Extend it").
 
 ## Layout
 
-- Max width 1180px with 24px gutters; the column rules sit at sixths of that width
-- Base unit 4px; spacing 4 / 8 / 14 / 20 / 24 / 32 / 48 / 64
-- Section rhythm: 64px top and bottom, each section closed by a full-bleed 1px rule
-- Every section: blue `# eyebrow`, 34px headline, one-line grey lede, then a full-width figure 36px below
-- Grids: hero is left-aligned text only (the figure below does the showing); features are a 50/50 rail (clickable list left, figure right); quality loop is three equal figure columns; the case study is a 50/50 blue band; stories are three columns; footer is five columns
-- Density: balanced — lots of paper around sections, dense tabular content inside figures
-
-## Elevation & Depth
-
-Flat graph paper. Depth comes from hairlines and the dot grid, not from shadows.
-
-- Page: `radial-gradient(circle at 1px 1px, night-at-7% 1px, transparent 0) 0 0/22px 22px` over white, plus a centred `::before` with 1px `night-at-7%` borders and five 1px linear-gradient column lines at sixths.
-- Frames: `1px solid color-mix(in srgb, #0d0a3d 16%, transparent)` on figures, buttons (ghost), fig-bar icons, stat cells, tier dividers, FAQ rows. Rows inside run lists use the softer 7% line.
-- Figure panels are `#f6f5fb` with their own denser dot grid (`1.2px` dots every 26px).
-- Nav is separated by a dotted rule: `radial-gradient(circle, border 1px, transparent 1.1px) 0 50%/7px 3px`, 3px tall.
-- Hover and active wash: `linear-gradient(night-7%, night-7%), var(--bg)` — a flat tint, never a lift.
-- The only shadow is `0 8px 22px color-mix(in srgb, #0d0a3d 10%, transparent)` on the floating benchmark tooltip. The picked pricing tier gets `inset 0 2px 0 var(--accent)`.
+- **One column** for every screen: `max-width: 720px`, centred, with a gutter of
+  `clamp(16px, 4.5vw, 28px)` (`.col`).
+- A **sticky top bar** (`TopBar`) on a frosted cream, with the round back button.
+- A **floating tab bar** at the bottom: Home, a big indigo search button, You. Full width on phones,
+  a 420px pill from 700px up. Screens keep 96px free for it.
+- **Rails of tiles** (`Rail`): 3 across on phones, 4 on wide screens (2 or 3 for `two`/`three`). Rail
+  picks the column count so no tile is left alone on the last row; if one is, it lies across it.
+- **Side-scrolling rows** (`HScroll`) bleed to the screen edge, start and end with the same room,
+  snap gently and fade an edge only while there's more that way. `wrapWide` wraps them on wide
+  screens; `track` sets them in a sand track.
+- Sections are a `Shelf`: a 20px title with a picture, then its content.
 
 ## Shapes
 
-- Radius 0 on everything structural: buttons, figures, cards, inputs, stat cells, covers, layer bars
-- 20px pills only for status chips (LIVE, run badges, layer tags); 50% circles for the live dot, run dots and avatars
-- Grid cells are 18px squares; badges are square-cornered outlined rectangles
-- The logo is the records.xyz mark: four cells on a 2×2 grid (triangle, half-disc tab, two quarter-discs). Three cells in ink, the tab in blue; all cells in one colour on the blue band. Source: `public/brand/logo-original.svg`, clean build in `src/components/wrap/Logo.tsx` and `public/favicon.svg`.
+- **Three corner sizes and full:** inner 12, box 20, card 28, and fully round (`rounded-inner`,
+  `rounded-box`, `rounded-card`, `rounded-full`).
+- Cards, rows, heroes, sheets and tracks are 28. Tiles, standalone notes and toasts are 20. Anything
+  nested inside a card or sheet is 12, the outer radius less the padding between them, so the corners
+  stay concentric. Buttons, chips, pills and avatars are fully round.
+- Tiles are slightly taller than wide (1 : 1.12) and size their picture and title to their own width.
+
+## Elevation
+
+Soft and friendly, never flat, never glassy except where content scrolls under.
+
+- Cards and rows: white on cream with `--shadow`, a 2px ledge plus a soft blur
+  (`0 2px 0 rgba(42,37,80,.05), 0 10px 24px rgba(42,37,80,.09)`). `--shadow-lg` for things that float.
+- **Buttons have a solid ledge** under the face (`0 5px 0` in a darker shade of the button) and sink
+  into it when pressed. This is the signature touch.
+- The hero card is indigo with a soft indigo glow and two translucent circles in its corners.
+- The top bar and tab bar are frosted (backdrop blur) so content can scroll under them.
+
+## Pictures and icons
+
+- **3D pictures do the talking:** `<Art e="🔑" />` draws Microsoft's Fluent 3D emoji from
+  `public/art/`. Any emoji works; after adding one, run `npm run art` and commit its picture.
+- **At 20px and under, a line icon stands in** for the 3D picture (inside chips, fact rows, tabs and
+  short lines), in the text's own colour. Stars and warnings keep their colour wherever they sit.
+- Glyph icons for controls: `<Icon name="…">`. lucide only inside small controls with no sensible
+  picture.
+- Avatars (`<Avatar>`): the name's picture, else the ENS metadata service's, else a generated one
+  (DiceBear, seeded with the name or address). A placeholder circle holds the place until the final
+  picture loads, then it fades in once; a picture already shown this session appears at once.
+
+## The logo and the mascot
+
+- **The mark** is an R built from four pieces on a 2 × 2 grid: a triangle, a half-disc bowl and two
+  quarter circles. Ink pieces with an indigo bowl, set slightly apart with softened corners. On black
+  it's white with a purple (`#7c6cf0`) bowl. Source of truth: `api/_lib/brand.ts`.
+- **The lockup** (`<Logo>`): the mark at 1.15em beside "records**.xyz**" in Fredoka 600, `.xyz` in
+  primary. 1.15em puts the mark just above the letters (top of the "d" to the bottom of the "y" is
+  0.95em).
+- **The mascot** is a yellow, tag-shaped character with a purple loop (`<Mascot mood>`): idle, wave,
+  happy, think, point, sleep, sad. It greets people on the splash, fills empty states and cheers on
+  celebrations. It stands in the scene with its own shadow rather than inside a frame.
 
 ## Components
 
-- **Numbered figure (signature).** Frame + `fig-bar`: `>_` icon box, a 1px rule, `[ fig. N · name ]` in 10.5px dim tracked mono, another rule, a `⌗` icon box. Body is the lavender dotted panel. Use it for every product visual.
-- **Cell grid hero figure.** 16×7 grid of 18px outlined squares with a handful filled `accent-2` (count is a knob), one dash, an uppercase `KITCHEN.YAML` edge label and a `● LIVE` pill, then a four-cell stat row underneath.
-- **Feature rail.** Left: stacked buttons, 20px padding, blue `01` number at 11px, 13px/600 title, 12px grey body (the figure scale); the active row gets the 7% wash. Right: a figure whose `<pre>` swaps to the matching YAML/CLI snippet (keys blue, strings olive, comments dim).
-- **Quality loop.** Three figure columns: title, outlined `PASS`/`BEST` badge plus a 20px number, a thin `accent-2` polyline chart with dim axis labels, and a three-row table with pass/fail in olive/brick.
-- **Blue case-study band.** Full-bleed `#2a1eff` with a white dot grid, 28px white headline at line-height 1.65, a white button with blue text that hovers to yellow, and a scatter chart card with a blue-edged "benchmark winner" tooltip.
-- **Layer stack.** Four horizontal bars, each wider than the one above, filled with blue at 5% / 14% / 30% / 100%; tiny uppercase `LAYER 01`, a sans title, pill tags and right-aligned mono copy.
-- **Control plane.** Stacked area chart in three tints next to a run list: dot, truncated task, model pill, coloured source pill, round initial avatar, age.
-- Buttons: 600 12px mono, lowercase, `9px 14px`, square. Primary = ink fill → blue on hover; ghost = white with hairline → blue border and text; accent = yellow → lilac; nav CTAs add `letter-spacing:.02em` and more padding.
-- Nav: 62px white bar, pixel logo, five 12px/500 lowercase links with a blue underline on hover, "Sign In ⌄", yellow and ink buttons. After the hero a 64px blue **subnav** slides down: `[L] Line  [T] Taste loop …` with the bracketed key in lilac and a white "request early access" button.
-- FAQ: full-width rows with a hairline under each, blue `>` prompt, lowercase question, `[+]` / `[−]` on the right.
-- Footer: five columns, dim lowercase headings, grey 12px links that turn blue, then a hairline and "All Rights Reserved © 2026".
+The kit (`@/kit`). Full props in `src/kit/README.md`.
 
-## Do's and Don'ts
-
-- Do draw every product visual as a numbered figure with the `>_ — [ fig. N · name ] — ⌗` bar.
-- Do keep the page on graph paper: 22px dot grid plus column rules at sixths, visible behind every section.
-- Do set everything in one monospace at 500, lowercase for buttons, links and questions.
-- Do use blue as ink (eyebrows, numbers, links, outlines) and fill with it only for the subnav and one band.
-- Do reserve the highlighter yellow for one or two call-to-action buttons.
-- Do use real-looking data in figures: timestamps, costs, pass/fail, PR numbers.
-- Do hover by recolouring (ink → blue, blue → yellow, border → blue), not by moving.
-
-- Don't round corners on buttons, cards or figures; only chips are pills.
-- Don't add drop shadows to cards or buttons.
-- Don't use screenshots or photos inside the page chrome; draw the product.
-- Don't use neon greens or reds for status; keep olive, ochre and brick.
-- Don't set headlines in a sans or at positive tracking.
-- Don't hardcode a colour outside `:root`; derive tints with `color-mix()`.
-- Don't let gradients read as gradients; they only draw dots, rules and flat washes.
+| Component | Use |
+| --- | --- |
+| `Screen` | every route's root; slides in |
+| `TopBar` | the sticky header of a mini app, with the round back button |
+| `Shelf` | a section: title, picture, optional action |
+| `Rail` + `Tile` | the grid of mini-app tiles, each on its own tint |
+| `Hero` | the big card at the top: the one thing to do next (at most one per screen) |
+| `Btn` | the chunky button. Tones: primary, green, blue, sun, pink, white, danger, soft-danger |
+| `Round` | the white circle button (back, settings, share) |
+| `Chip` | a small status pill: ok, wait, err, info, white |
+| `Rows` + `Row`, `Facts` | thumb-friendly lists (64px rows), and label/value pairs |
+| `Field`, `TextArea`, `Segmented`, `Switch` | inputs: big, rounded, 56px tall |
+| `Sheet` | every dialog: a bottom sheet on phones, a card on desktop |
+| `Note`, `Danger`, `Empty` | callouts; the solid red "careful" card; empty and error states |
+| `Skel`, `HeroSkel`, `Loading` | placeholders while data or code arrives |
+| `Avatar`, `Addr`, `NameText` | a name's picture; an address (short, copy, explorer); a long name |
+| `HScroll`, `Meter`, `Dots`, `TxSteps` | side-scrolling rows; progress bars and dots; a transaction's steps |
+| `Logo`, `Mascot`, `Art`, `Icon` | the brand and the pictures |
+| `ShareButton`, `ShareWin` | share a page; share a win after registering or extending |
+| `celebrate` | confetti from a point on screen |
 
 ## Motion
 
-- Duration 150ms, easing `ease`
-- What animates: background, border-colour and colour on buttons, nav links, feature rows and footer links; the subnav slides in over 250ms once the hero is past
-- What never animates: layout, figures, section entrances
-- Signature move: the `● LIVE` dot blinks on a 2s `step-end`, and lit grid cells pulse from `accent-2` to `accent` in steps, like a status board
-- All of it sits inside `@media (prefers-reduced-motion: no-preference)`
+- Easing: `--ease` `cubic-bezier(.22,.8,.24,1)` for most things, `--spring`
+  `cubic-bezier(.3,1.6,.5,1)` for things that pop.
+- Screens slide in sideways (0.34s) or up (0.3s); lists rise in turn (`stagger`, 40ms apart); new
+  things pop (`animate-popin`, 0.38s spring); buttons and tiles shrink a little when pressed.
+- **Decorative motion plays a few times and rests** (WCAG 2.2.2): pictures float 3 times, the
+  hero's arrow nudges 3 times, the mascot breathes, blinks and waves a few times, sunbursts turn
+  twice. Only loading shimmers keep going, because they mean "still loading".
+- `prefers-reduced-motion` turns it all off.
+- **Nothing jumps on load:** a section that will appear holds its place with a placeholder, answers
+  from last visit show at once and refresh in place, and a picture arrives once.
 
-## Tweaks
+## Sound
 
-Five knobs. `--dot-gap` (12–40px) is the page dot-grid pitch; `--grid-alpha` (3–16%) drives the column rules, grid dots and hover wash; `--head-track` (−4 to 1px) is the headline tracking; `--lit-cells` (0–30) is how many squares are lit in the hero figure; `--stack-step` (0–12) is how much narrower each layer bar is than the next.
+Tiny synthesized sounds, no files (`src/game/sfx.ts`): a soft pop for taps that matter, a happy chime,
+and a fanfare for a new sticker. Browsers only allow sound after a tap, so the splash's "Let's go"
+switches it on. Settings can mute it.
 
-## Reference CSS
+## Do's and Don'ts
 
-```css
-:root {
-  --bg:#ffffff; --bg-2:#f6f5fb; --fg:#1a1522; --fg-muted:#5d5966; --fg-dim:#918d9a;
-  --accent:#2a1eff; --accent-fg:#ffffff; --accent-2:#7267ff; --yellow:#eef17c; --lilac:#b7a4f2;
-  --night:#0d0a3d; --yellow-fg:#1a1522; --cover-bg:#0d0a3d; --ok:#3f6b3f; --wait:#8a7d1a; --err:#b23a2f;
-  --border:color-mix(in srgb,var(--night) 16%,transparent);
-  --line-soft:color-mix(in srgb,var(--night) var(--grid-alpha),transparent);
-  --font-mono:"Azeret Mono", ui-monospace, monospace; --font-sans:"Inter", system-ui, sans-serif;
-  --radius:0px; --radius-pill:20px;
-  --space-1:4px; --space-2:8px; --space-3:14px; --space-4:20px; --space-5:24px; --space-6:32px; --space-7:48px; --space-8:64px;
-  --shadow:0 8px 22px color-mix(in srgb,var(--night) 10%,transparent);
-  --ease:ease; --dur:150ms; --max-width:1180px; --dot-gap:22px; --grid-alpha:7%; --head-track:-2px; --lit-cells:6; --stack-step:8;
-}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--fg);font:600 12px/1.65 var(--font-mono);text-transform:lowercase}
-.btn-primary{background:var(--fg);border-color:var(--fg);color:var(--bg)}
-.btn-primary:hover{background:var(--accent);border-color:var(--accent)}
-.btn-accent{background:var(--yellow);border-color:var(--yellow);color:var(--yellow-fg)}
-.fig{border:1px solid var(--border);background:var(--bg-2)}
-.fig-bar{display:flex;align-items:center;gap:14px;padding:8px 12px;border-bottom:1px solid var(--border);color:var(--fg-dim);font-size:10.5px;letter-spacing:.1em}
-.fig-bar .rule{flex:1;height:1px;background:var(--border)}
-.fig-bar .ic{padding:1px 5px;border:1px solid var(--border)}
-```
+- Do give every screen one job, and at most one `Hero`: the thing to do next.
+- Do let 3D pictures carry meaning; keep words short.
+- Do keep tap areas at least 44 × 44 (`.hit` reaches it without looking bigger) and rows 64px.
+- Do use the three corner sizes, nesting at the inner size.
+- Do show exact amounts, tokens, names and contracts before anything is signed.
+- Do make dangerous actions look different: `Danger`, solid red, not a pastel.
+- Do hold a placeholder's place instead of letting content pop in and push things around.
+
+- Don't hardcode a colour, a font size or a corner radius outside the tokens.
+- Don't use a size under 12px, or `faint` for text people need to read.
+- Don't loop decorative animation forever.
+- Don't put a 3D picture at text size; let the line icon stand in.
+- Don't show a stand-in picture that then gets swapped for the real one.
+- Don't explain what the UI obviously does; no filler.

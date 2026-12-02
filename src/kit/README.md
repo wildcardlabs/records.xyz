@@ -20,7 +20,7 @@ Read this whole file before writing a screen. Then look at the finished examples
   after adding new ones run `npm run art` to fetch their pictures into `public/art/` (commit them).
   Use lucide icons only inside small controls when there is no sensible picture; for glyph icons use
   `<Icon name="…">` (Bazoo's solid glyphs).
-- Big tap targets (≥44px, rows 64px), rounded everything (18–32px radius), chunky buttons that sink
+- Big tap targets (≥44px, rows 64px), rounded everything (corners of 12, 20 or 28px, see `design.md`), chunky buttons that sink
   when pressed (`<Btn>`). One `<Hero>` per screen at most: the one thing to do here.
 - Motion: screens slide in (`<Screen>`), lists rise (`stagger` class, `Rail` does it), pictures
   float (`animate-floaty`), new things pop (`animate-popin`). Respect reduced motion (CSS does it).
