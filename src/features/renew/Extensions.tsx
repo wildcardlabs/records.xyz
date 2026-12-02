@@ -9,7 +9,7 @@ import { MOMENT_LOOK } from "@/features/name/history/story"
 import { MAINNET, niceDate } from "./logic"
 
 const EXTENSION_ACTIONS = new Set(["registration_renewed", "expiry_changed", "registration_granted", "registration_reserved"])
-const SHOWN = 10
+const SHOWN = 3
 
 export type FreshExtension = { tx: Hex; at: number; until: bigint }
 type What = "extended" | "upgraded" | "reserved" | "registered"

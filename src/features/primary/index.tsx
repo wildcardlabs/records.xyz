@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { type Address, getAddress } from "viem"
 import { useConnection } from "wagmi"
+import { ChevronDown } from "lucide-react"
 import { cn } from "cn"
 import { Art, Avatar, Btn, Chip, Note, Rail, Screen, Skel, Tile, TopBar } from "@/kit"
 import { award } from "@/game"
@@ -55,6 +56,7 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
   const name = asked ?? (raw ? null : homeName && (homeShown || myNames.includes(homeName)) ? homeName : null)
   const fwd = useQuery({ queryKey: ["primary-points-to", name], queryFn: () => fetchPointsTo(name!), enabled: !!name, staleTime: 60_000, retry: 1 })
   const [picker, setPicker] = useState(false)
+  const [each, setEach] = useState(false)
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [signing, setSigning] = useState<string | null>(null)
 
@@ -101,10 +103,17 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
     <>
       <Sky address={address} rows={rows} shownOn={shownOn} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name && !stuck ? setOpenKey(key) : setPicker(true))} />
       <WhyWarn rows={rows} shownOn={shownOn} mine={myNames} wallet={address} />
-      {/* the same, in words: each chain's name, where it comes from, and whether it shows */}
-      <div className="mt-3">
-        <Overview address={address} rows={rows} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name && !stuck ? setOpenKey(key) : setPicker(true))} />
-      </div>
+      {/* the same, in words: each chain's name, where it comes from, and whether it shows. The
+          diagram above answers it at a glance (and opens each chain), so the list waits for a tap */}
+      <button type="button" onClick={() => setEach((o) => !o)} aria-expanded={each} className="hit mx-auto mt-3 flex items-center gap-1 text-sub font-semibold text-primary">
+        {each ? "Hide each chain" : "See each chain"}
+        <ChevronDown className={cn("size-4 transition-transform", each && "rotate-180")} strokeWidth={3} />
+      </button>
+      {each ? (
+        <div className="mt-3 animate-rise">
+          <Overview address={address} rows={rows} loading={primary.isLoading} error={primary.isError} onRetry={() => primary.refetch()} onTap={(key) => (name && !stuck ? setOpenKey(key) : setPicker(true))} />
+        </div>
+      ) : null}
 
       <Step n={1} done={!!name} title="Pick a Name" art="🏷️">
         {name ? (

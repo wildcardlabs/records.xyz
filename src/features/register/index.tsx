@@ -16,7 +16,6 @@ import { textDef, validateValue } from "@/lib/records"
 import { ConnectButton } from "@/features/primary/bits"
 import { BudgetPanel, DurationPanel, DurationTipCard, Treasures } from "@/features/renew/Panels"
 import { QUICK_YEARS, SAMPLE_LABEL, discountTiers, durationTip, nextOffer, niceDate, tierCosts } from "@/features/renew/logic"
-import { YearsTrack } from "@/features/renew/YearsTrack"
 import { type Flow, type Setup, type Stage, useRegister } from "./useRegister"
 
 const MAINNET = 1
@@ -238,7 +237,6 @@ export default function RegisterApp() {
                 </div>
                 {quote.isError ? <Chip tone="err">Couldn't check</Chip> : amount !== undefined && !quote.isFetching ? <Chip tone="ok" className="animate-popin"><Art e="✅" size={16} /> Checked by ENS</Chip> : null}
               </div>
-              <YearsTrack seconds={seconds} from={BigInt(Math.floor(Date.now() / 1000))} tiers={tierList} onPick={(y) => (mode === "duration" ? setYears(String(y)) : undefined)} className="mt-4" />
               <Facts
                 className="mt-5"
                 items={[

@@ -15,7 +15,6 @@ import { MAINNET, QUICK_YEARS, SAMPLE_LABEL, discountTiers, nextOffer, niceDate,
 import { BudgetPanel, DurationPanel, DurationTipCard, Treasures } from "./Panels"
 import { Piggy } from "./Piggy"
 import { type Done, type Step, useExtend } from "./useExtend"
-import { YearsTrack } from "./YearsTrack"
 import { YourNames, useEthNames } from "./YourNames"
 
 type Mode = "budget" | "duration"
@@ -133,15 +132,6 @@ export default function RenewApp() {
   const yours = !!name && myNames.some((n) => n.name === name)
   const showDone = done && done.name === name ? done : null
   const dateError = mode === "duration" && durKind === "date" && untilDate && wantedSeconds === 0n && info.data?.expiry ? `Pick a date after ${niceDate(info.data.expiry)}` : null
-  const pickYears = (y: number) => {
-    sfx.pop()
-    if (mode === "duration") {
-      setDurKind("years")
-      setYears(String(y))
-    } else if (pricing.data && label) {
-      setUsd(fmtToken(ceilToCent(priceFor(pricing.data, label, BigInt(y) * YEAR), token.decimals), token.decimals))
-    }
-  }
 
   return (
     <Screen>
@@ -287,7 +277,6 @@ export default function RenewApp() {
                 ) : null}
               </div>
 
-              <YearsTrack seconds={seconds} from={info.data?.expiry ?? null} tiers={tierList} onPick={busy ? undefined : pickYears} className="mt-4" />
 
               <Facts
                 className="mt-5"
