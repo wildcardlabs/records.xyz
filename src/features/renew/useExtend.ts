@@ -7,7 +7,8 @@ import { renewInfoKey } from "@/hooks/useRenew"
 import { publicClient } from "@/lib/ens/clients"
 import { type PayToken, type Quote, renewCalls } from "@/lib/ens/renew"
 import { shortAddr } from "@/lib/format"
-import { asChainId } from "@/lib/wagmi"
+import { asChainId, wagmiConfig } from "@/lib/wagmi"
+import { onchainHash, safeWaiting } from "@/lib/safe"
 import { MAINNET, REFERRER } from "./logic"
 
 export type Done = { hash: Hex; seconds: bigint; name: string; amount: bigint; token: PayToken; from: bigint | null; at: number }
@@ -40,7 +41,7 @@ export function useExtend({ onApproved, onDone }: { onApproved?: () => void; onD
         const isApproval = calls.length === 2 && i === 0
         const kind = isApproval ? "approve" : "renew"
         setStep({ kind, stage: "sign", index: i, total: calls.length })
-        hash = await sendTransactionAsync({ to: call.to, data: call.data, chainId: asChainId(MAINNET) })
+        hash = await onchainHash(wagmiConfig, await sendTransactionAsync({ to: call.to, data: call.data, chainId: asChainId(MAINNET) }), safeWaiting)
         setStep({ kind, stage: "mining", hash, index: i, total: calls.length })
         const receipt = await publicClient(MAINNET).waitForTransactionReceipt({ hash })
         if (receipt.status !== "success") throw new Error(`Transaction ${shortAddr(hash, 6)} failed`)

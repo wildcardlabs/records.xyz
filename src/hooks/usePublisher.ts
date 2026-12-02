@@ -5,7 +5,8 @@ import { useConnection, useSwitchChain, useWaitForTransactionReceipt, useWriteCo
 import { dataResolverAbi } from "@/lib/ens/abis"
 import type { PublishFlavours } from "@/lib/ens/write"
 import { type PublishPlan, buildPublishCalls } from "@/lib/ens/write"
-import { asChainId } from "@/lib/wagmi"
+import { asChainId, wagmiConfig } from "@/lib/wagmi"
+import { onchainHash, safeWaiting } from "@/lib/safe"
 import { shortAddr } from "@/lib/format"
 
 /** The four kinds of change a record page publishes, each from its own section. */
@@ -39,7 +40,7 @@ export function usePublisher(name: string | undefined, recordsChainId: number, r
     setSigning(group)
     try {
       if (walletChainId !== recordsChainId) await switchChainAsync({ chainId: asChainId(recordsChainId) })
-      const hash = await writeContractAsync({ address: resolver, abi: dataResolverAbi, functionName: "multicall", args: [calls], chainId: asChainId(recordsChainId) })
+      const hash = await onchainHash(wagmiConfig, await writeContractAsync({ address: resolver, abi: dataResolverAbi, functionName: "multicall", args: [calls], chainId: asChainId(recordsChainId) }), safeWaiting)
       setTx({ hash, group, onMined })
       toast("Sent. Waiting for it to confirm.", { description: shortAddr(hash, 8) })
     } catch (e) {

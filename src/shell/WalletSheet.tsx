@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { Addr, Art, Avatar, Btn, Mascot, Row, Rows, Sheet } from "@/kit"
 import { isAndroid, isMobile, warmUp } from "@/lib/wc/client"
 import { closePairing } from "@/lib/wc/connector"
+import { inSafe } from "@/lib/safe"
 import { usePairing } from "@/lib/wc/pairing"
 import { WalletConnectView } from "./WalletConnectView"
 
@@ -61,9 +62,12 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
               <Art e="🗂️" size={24} /> Your names
             </Btn>
           )}
-          <Btn block tone="white" onClick={() => { disconnect(); onOpenChange(false); toast("Disconnected") }}>
-            Disconnect
-          </Btn>
+          {/* inside Safe{Wallet} the Safe is the only wallet there is: nothing to switch to */}
+          {inSafe ? null : (
+            <Btn block tone="white" onClick={() => { disconnect(); onOpenChange(false); toast("Disconnected") }}>
+              Disconnect
+            </Btn>
+          )}
         </div>
       </Sheet>
     )
@@ -93,7 +97,7 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
               key={c.uid}
               lead={c.icon ? <img src={c.icon} alt="" className="size-10 rounded-inner" /> : <Art e={c.type === "walletConnect" ? "📱" : "👛"} size={36} />}
               title={c.name}
-              sub={c.type === "walletConnect" ? (phone ? "Open a wallet app" : "Scan with your phone") : "In this browser"}
+              sub={c.type === "walletConnect" ? (phone ? "Open a wallet app" : "Scan with your phone") : c.type === "safe" ? "The Safe you opened this from" : "In this browser"}
               end={isPending ? <span className="t-small">…</span> : null}
               onClick={() => void start(c)}
             />

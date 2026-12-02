@@ -106,6 +106,9 @@ Add it to your home screen and it opens like an app, with its own launch screen.
 and the names you've visited open instantly with what they showed last time, then refresh quietly. Every name has a share card,
 so a link to it looks good on X, iMessage, Telegram or Slack.
 
+It's a Safe App too. In Safe{Wallet}, add `https://records.xyz` as a custom app and it opens with
+your Safe already connected. Changes wait for your other owners to sign, then go onchain.
+
 <br>
 
 ## How it fits together

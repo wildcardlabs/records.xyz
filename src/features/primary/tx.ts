@@ -3,7 +3,8 @@ import type { Hex } from "viem"
 import { useWaitForTransactionReceipt } from "wagmi"
 import type { TxPhase } from "@/kit"
 import { sfx } from "@/game"
-import { asChainId } from "@/lib/wagmi"
+import { asChainId, wagmiConfig } from "@/lib/wagmi"
+import { onchainHash, safeWaiting } from "@/lib/safe"
 
 type Job = { phase: TxPhase; chainId: number; hash?: Hex; error?: string }
 
@@ -58,7 +59,7 @@ export function useTx(onDone?: (hash: Hex) => void) {
   const run = useCallback(async (chainId: number, send: () => Promise<Hex>) => {
     setJob({ phase: "sign", chainId })
     try {
-      const hash = await send()
+      const hash = await onchainHash(wagmiConfig, await send(), safeWaiting)
       setJob({ phase: "mining", chainId, hash })
       return hash
     } catch (e) {

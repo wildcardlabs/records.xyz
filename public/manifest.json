@@ -1,0 +1,6 @@
+{
+  "name": "records.xyz",
+  "description": "Level up your Safe's ENS names: dress up the profile, set its primary name, and extend or register names.",
+  "icons": [{ "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }],
+  "safe_apps_permissions": ["clipboard-write", "web-share"]
+}

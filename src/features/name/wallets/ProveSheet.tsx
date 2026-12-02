@@ -16,6 +16,7 @@ import { nowSeconds, sameAddr, shortAddr } from "@/lib/format"
 import { useName } from "../model"
 import { STATUS, WalletFace, chainLook, niceDate } from "./bits"
 import { ShareCard } from "./ShareCard"
+import { signedOrThrow } from "@/lib/safe"
 
 const DAY = 86400n
 const PRESETS = [
@@ -121,7 +122,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
       setPhase((p) => ({ ...p, [chainId]: "sign" }))
       try {
         const typed = consentTypedData(m.recordsChainId, { node: m.data.node, accountChainId: BigInt(chainId), account: address, expiresAt })
-        const signature = await signTypedDataAsync(typed)
+        const signature = signedOrThrow(await signTypedDataAsync(typed))
         setPhase((p) => ({ ...p, [chainId]: "check" }))
         const ok = await validateConsentSignature(publicClient(chainId), address, typed, signature)
         if (!ok) {

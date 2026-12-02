@@ -23,6 +23,7 @@ import {
   sharedResolver,
 } from "@/lib/ens/register"
 import { asChainId, wagmiConfig } from "@/lib/wagmi"
+import { onchainHash, safeWaiting } from "@/lib/safe"
 import { type Pending, dropPending, pendingFor, savePending, updatePending } from "./store"
 
 const MAINNET = 1
@@ -104,7 +105,7 @@ export function useRegister(name: string | null, owner: Address | undefined) {
   const send = async (what: What, call: { to: Address; data: Hex }, report: (s: Stage) => void) => {
     const w = await wallet()
     report({ what, state: "sign" })
-    const hash = await w.sendTransaction({ account: owner!, chain: w.chain, to: call.to, data: call.data })
+    const hash = await onchainHash(wagmiConfig, await w.sendTransaction({ account: owner!, chain: w.chain, to: call.to, data: call.data }), safeWaiting)
     report({ what, state: "mining", hash })
     const receipt = await client().waitForTransactionReceipt({ hash })
     if (receipt.status !== "success") throw new Error("The transaction failed.")

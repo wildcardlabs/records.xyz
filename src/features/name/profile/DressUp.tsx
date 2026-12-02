@@ -14,6 +14,7 @@ import { ProfileCard } from "./ProfileCard"
 import { ChainBadge, ContentMark, SocialMark, contentTint, socialTint } from "./marks"
 import { isHexColor, recordTitle, sentence, siteFor, siteKind } from "./site"
 import { STEPS, type StepId, type Wardrobe, addableIds, stepOf } from "./wardrobe"
+import { signedOrThrow } from "@/lib/safe"
 
 const ART: Record<string, string> = {
   name: "🏷️", description: "📝", avatar: "🖼️", header: "🏞️", location: "📍", timezone: "🕰️", keywords: "🔖", notice: "📣",
@@ -177,7 +178,7 @@ function UploadButton({ kind, name, published, onUploaded }: { kind: ImageKind; 
         kind,
         file,
         address,
-        sign: (message) => signMessageAsync({ message }),
+        sign: async (message) => signedOrThrow(await signMessageAsync({ message })),
         onStage: (s, p) => {
           setStage(s)
           if (p !== undefined) setPct(Math.round(p))
