@@ -3,13 +3,17 @@ import { join } from "node:path"
 import type { ReactElement } from "react"
 import { ImageResponse } from "@vercel/og"
 import { markSvg, INK, PURPLE } from "./_lib/brand.js"
-import { TAGLINE } from "./_lib/meta.js"
+import qrcode from "qrcode-generator"
+import { SITE, TAGLINE } from "./_lib/meta.js"
 
 /**
  * The picture a link shows when it's shared (X, iMessage, Slack, Discord, Telegram…), 1200 × 630.
+ * Each is a pass, after Apple and Google Wallet: the name's own colour, its picture, name and bio as
+ * the primary field, a row of small fields, and a QR code to its page.
+ *
  *   /api/og?name=alice.eth              the name: its picture, name and bio
  *   /api/og?name=alice.eth&kind=register  …with "Register" over it (or kind=renew: "Extend")
- *   /api/og?page=home                    a fixed page: its title, what it does, and the mascot
+ *   /api/og?page=home                    a fixed page: its title, what it does, and a fan of passes
  *   /api/og?name=alice.eth&kind=registered          shared after registering: "Just registered"
  *   /api/og?name=alice.eth&kind=extended&until=…    shared after extending: "Extended", good until (unix seconds)
  *
@@ -20,7 +24,7 @@ import { TAGLINE } from "./_lib/meta.js"
 
 const W = 1200
 const H = 630
-const C = { paper: "#fff6e8", ink: INK, soft: "#666283", primary: PURPLE, ok: "#267a37", lilac: "#dcd9ff", butter: "#ffe3a6", mint: "#cdf3d3", rose: "#ffd3e2" }
+const INK_DARK = "#17152b"
 
 const PAGES: Record<string, { title: string; text: string; mascot?: "wave" | "happy" }> = {
   home: { title: TAGLINE, text: "Edit, register and extend names." },
@@ -43,8 +47,11 @@ const kids = (list: (Node | string | null | false)[]) => {
   return out.length === 1 ? out[0] : out
 }
 const img = (src: string, style: Record<string, unknown>): Node => ({ type: "img", props: { src, style, width: style.width, height: style.height } })
+const svgUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`
 
-const MARK = `data:image/svg+xml;base64,${Buffer.from(markSvg()).toString("base64")}`
+/** the mark for a coloured pass: white pieces, the bowl a softer white */
+const markOn = (bowl: string) =>
+  svgUri(markSvg().replace(new RegExp(INK, "g"), "#ffffff").replace(new RegExp(PURPLE, "g"), bowl))
 
 const files: Record<string, Promise<Buffer>> = {}
 const asset = (file: string) => (files[file] ??= readFile(join(process.cwd(), "api", "_assets", file)))
@@ -73,127 +80,184 @@ async function avatar(name: string): Promise<string> {
   return dataUri(await asset("mascot-wave.png"), "image/png")
 }
 
-type Record_ = { found: boolean; bio?: string; registeredAt?: number; expiresAt?: number }
+type Record_ = { found: boolean; bio?: string; registeredAt?: number; expiresAt?: number; v2?: boolean; records?: number }
 
-/** the name's bio, when it was registered, and when it expires (the later of its v1 and v2 dates) */
+/** the name's bio, when it was registered, when it expires (the later of its v1 and v2 dates), and how much it holds */
 async function lookup(name: string): Promise<Record_> {
   const res = await timed(`https://api.bigname.sh/v1/names/${encodeURIComponent(name)}`, 2500)
-  type Data = { registered_at?: string; expires_at?: string; ens_v1?: { expires_at?: string }; records?: { texts?: Record<string, string> } }
+  type Data = { registered_at?: string; expires_at?: string; authority?: string; ens_v1?: { expires_at?: string }; records?: { texts?: Record<string, string>; addresses?: Record<string, string> } }
   const data = ((await res?.json().catch(() => undefined)) as { data?: Data } | undefined)?.data
   if (!data) return { found: false }
   const text = data.records?.texts?.description?.trim()
   const num = (v?: string) => (v && /^\d+$/.test(v) ? Number(v) : undefined)
   const expiries = [num(data.expires_at), num(data.ens_v1?.expires_at)].filter((n): n is number => n !== undefined)
+  const filled = (o?: Record<string, string>) => Object.values(o ?? {}).filter((v) => v && !/^0x0*$/.test(v)).length
   return {
     found: true,
     bio: text ? text.replace(/\s+/g, " ").slice(0, 160) : undefined,
     registeredAt: num(data.registered_at),
     expiresAt: expiries.length ? Math.max(...expiries) : undefined,
+    v2: data.authority === "ens_v2",
+    records: filled(data.records?.texts) + filled(data.records?.addresses),
   }
 }
 
 const DAY = 86_400
-const longDate = (unix: number) => new Date(unix * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })
+const longDate = (unix: number) => new Date(unix * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
+const monthYear = (unix: number) => new Date(unix * 1000).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" })
+const year = (unix: number) => String(new Date(unix * 1000).getUTCFullYear())
 
-/** a few bits of confetti around the edges, for the celebration cards */
-function confetti(): Node[] {
-  // along the top and down the right edge, clear of the name, its line and the footer
-  const bits: [number, number, number, string][] = [
-    [300, 28, 20, "#ff7eb6"], [470, 44, -30, "#ffd23f"], [640, 24, 15, "#2ed3c6"], [810, 40, -20, "#ff9f43"],
-    [980, 26, 40, "#62cf5c"], [1146, 130, 30, "#4dabff"], [1150, 300, -35, "#ff6b6b"], [1140, 470, 25, "#ffd23f"],
-  ]
-  return bits.map(([left, top, deg, color]) =>
-    h("div", { position: "absolute", left, top, width: 30, height: 14, borderRadius: 7, background: color, transform: `rotate(${deg}deg)`, display: "flex" })
-  )
+// ------------------------------------------------------------------------------------- the pass
+
+/** each name gets one of these, always the same one: deep enough for white text, like a Wallet pass */
+const PALETTES: [string, string, string][] = [
+  // from, to, the glow and QR ink
+  ["#5b5bd6", "#8b7cf6", "#3b3aa8"], // indigo
+  ["#262350", "#5a4fc4", "#1b1940"], // midnight
+  ["#ff6f61", "#ff4f8b", "#c2334f"], // sunset
+  ["#1f6fe0", "#2bb5c8", "#17519f"], // ocean
+  ["#0f8a6a", "#46c08a", "#0b5f49"], // forest
+  ["#8a3ffc", "#e0559c", "#5c27ad"], // orchid
+  ["#e2601d", "#e83a5f", "#a8401a"], // ember
+]
+const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.codePointAt(0)!) >>> 0, 7)
+const paletteFor = (name: string) => PALETTES[hash(name) % PALETTES.length]
+
+/** a QR code as one SVG path: the pass's barcode, pointing at the name's page */
+function qr(url: string, size: number, ink: string): string {
+  const code = qrcode(0, "M")
+  code.addData(url)
+  code.make()
+  const n = code.getModuleCount()
+  let d = ""
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (code.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`
+  return svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${size}" height="${size}" shape-rendering="crispEdges"><path d="${d}" fill="${ink}"/></svg>`)
 }
 
-function blobs(): Node[] {
-  const dot = (left: number, top: number, size: number, color: string) =>
-    h("div", { position: "absolute", left, top, width: size, height: size, borderRadius: size, background: color, display: "flex" })
-  return [dot(-170, -190, 480, C.butter), dot(930, 40, 360, C.lilac), dot(-140, 430, 400, C.mint), dot(1010, 470, 260, C.rose)]
-}
+type Field = { label: string; value: string }
+type PassSpec = { name: string; picture: string; bio?: string; badge?: string; fields: Field[]; url: string; palette: [string, string, string] }
 
-function footer(tagline = true): Node {
+/** as big as fits the line (Fredoka averages about 0.56 em a letter), within limits */
+const fit = (text: string, room: number, max: number, min: number) => Math.round(Math.max(min, Math.min(max, room / ([...text].length * 0.56))))
+
+/** a Wallet-style pass, `w` wide (its proportions and type scale with it) */
+function pass(p: PassSpec, w: number, extra: Record<string, unknown> = {}): Node {
+  const s = w / 1060
+  const [from, to, deep] = p.palette
+  const pad = 52 * s
+  const pic = 156 * s
+  const room = w - 2 * pad - pic - 34 * s
+  const label = (t: string) => h("div", { display: "flex", fontFamily: "Inter", fontWeight: 600, fontSize: 15 * s, letterSpacing: 2.2 * s, color: "rgba(255,255,255,.66)" }, t.toUpperCase())
   return h(
     "div",
-    { position: "absolute", left: 80, bottom: 46, display: "flex", alignItems: "center", gap: 10, fontSize: 36, fontWeight: 600 },
-    img(MARK, { width: 41, height: 41 }),
-    h("div", { display: "flex", color: C.ink, letterSpacing: -0.4 }, "records", h("span", { color: C.primary }, ".xyz")),
-    tagline ? h("div", { color: C.soft, fontWeight: 500, display: "flex", fontSize: 32, marginLeft: 14 }, TAGLINE) : null
+    {
+      position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between",
+      width: w, height: w * (540 / 1060), padding: pad, borderRadius: 46 * s, overflow: "hidden",
+      backgroundImage: `linear-gradient(135deg, ${from} 0%, ${to} 100%)`,
+      boxShadow: `0 ${26 * s}px ${64 * s}px ${deep}59`,
+      color: "#fff", fontFamily: "Fredoka", ...extra,
+    },
+    // the light across a glossy card, and the mark's pieces as a faint foil
+    h("div", { position: "absolute", left: 0, top: 0, width: w, height: w * (540 / 1060), backgroundImage: "linear-gradient(155deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 38%, rgba(255,255,255,0) 60%)", display: "flex" }),
+    img(markOn("#ffffff"), { position: "absolute", right: -150 * s, bottom: -190 * s, width: 560 * s, height: 560 * s, opacity: 0.045 }),
+    // header: the brand, and what this pass is
+    h(
+      "div",
+      { display: "flex", alignItems: "center", justifyContent: "space-between" },
+      h("div", { display: "flex", alignItems: "center", gap: 12 * s }, img(markOn("rgba(255,255,255,.78)"), { width: 38 * s, height: 38 * s }), h("div", { display: "flex", fontSize: 29 * s, fontWeight: 600, letterSpacing: -0.3 * s }, "records.xyz")),
+      p.badge
+        ? h("div", { display: "flex", alignItems: "center", gap: 8 * s, padding: `${8 * s}px ${18 * s}px`, borderRadius: 40 * s, background: "#fff", color: deep, fontFamily: "Inter", fontWeight: 600, fontSize: 16 * s, letterSpacing: 1.8 * s }, p.badge.toUpperCase())
+        : label("ENS name")
+    ),
+    // the primary field: who
+    h(
+      "div",
+      { display: "flex", alignItems: "center", gap: 34 * s },
+      h("div", { display: "flex", width: pic, height: pic, borderRadius: pic, padding: 5 * s, background: "rgba(255,255,255,.92)", flexShrink: 0, boxShadow: `0 ${10 * s}px ${24 * s}px ${deep}55` }, img(p.picture, { width: pic - 10 * s, height: pic - 10 * s, borderRadius: pic, objectFit: "cover" })),
+      h(
+        "div",
+        { display: "flex", flexDirection: "column", width: room, gap: 8 * s },
+        // a long name may break before its last dot, never inside ".eth"
+        h("div", { display: "block", fontSize: fit(p.name, room, 84, 40) * s, fontWeight: 600, lineHeight: 1.04, letterSpacing: -1 * s, wordBreak: "break-word" }, [...p.name].length * 0.56 * 40 > room ? p.name.replace(/\.(?=[^.]+$)/, "\u200B.") : p.name),
+        p.bio ? h("div", { display: "block", fontFamily: "Inter", fontWeight: 500, fontSize: 24 * s, lineHeight: 1.35, color: "rgba(255,255,255,.84)", lineClamp: 2 }, p.bio) : null
+      )
+    ),
+    // the secondary fields, and the barcode
+    h(
+      "div",
+      { display: "flex", alignItems: "flex-end", justifyContent: "space-between" },
+      h(
+        "div",
+        { display: "flex", gap: 54 * s },
+        ...p.fields.map((f) => h("div", { display: "flex", flexDirection: "column", gap: 6 * s }, label(f.label), h("div", { display: "flex", fontSize: 34 * s, fontWeight: 600, letterSpacing: -0.4 * s }, f.value)))
+      ),
+      h("div", { display: "flex", padding: 12 * s, borderRadius: 20 * s, background: "#fff" }, img(qr(p.url, Math.round(112 * s), deep), { width: 112 * s, height: 112 * s }))
+    ),
   )
 }
 
-/** as big as fits on one line (Fredoka's letters average about 0.56 em), between 40 and 100 px; longer names wrap */
-const nameSize = (n: string) => Math.round(Math.max(40, Math.min(100, (W - 160 - 312 - 64) / ([...n].length * 0.56))))
+/** the stage a pass sits on: a quiet warm ground with the pass's own colour glowing under it */
+const stage = (glow: string, ...children: Node[]) =>
+  h(
+    "div",
+    { width: W, height: H, display: "flex", position: "relative", alignItems: "center", justifyContent: "center", backgroundColor: "#f5f1ea", backgroundImage: `radial-gradient(60% 70% at 50% 62%, ${glow}33, rgba(245,241,234,0))`, fontFamily: "Fredoka" },
+    ...children
+  )
 
 async function nameCard(name: string, kind: string | null, claimedUntil: number | null): Promise<{ tree: Node; settled: boolean }> {
-  const [pic, rec] = await Promise.all([avatar(name), lookup(name)])
+  const [picture, rec] = await Promise.all([avatar(name), lookup(name)])
   const now = Date.now() / 1000
-  let label: string | null = kind === "register" ? "Register" : kind === "renew" ? "Extend" : null
-  let tone = C.primary
-  let text = rec.bio ?? null
+  const palette = paletteFor(name)
   let settled = true
-  let party = false
-  if (kind === "registered") {
+  let badge: string | undefined
+  let bio = rec.bio
+  const fields: Field[] = []
+  if (rec.registeredAt) fields.push({ label: "Since", value: year(rec.registeredAt) })
+  if (rec.expiresAt) fields.push({ label: rec.expiresAt < now ? "Expired" : "Expires", value: monthYear(rec.expiresAt) })
+  if (rec.records) fields.push({ label: "Records", value: String(rec.records) })
+
+  if (kind === "register") {
+    badge = "Register"
+    bio ??= "Register it on records.xyz."
+  } else if (kind === "renew") {
+    badge = "Extend"
+  } else if (kind === "registered") {
     // registered in the last month, or too new for the record yet
     const recent = rec.registeredAt !== undefined && now - rec.registeredAt < 30 * DAY
     if (recent || !rec.found) {
-      label = "Just registered"
-      tone = C.ok
-      party = true
+      badge = "Just registered"
       settled = rec.found
+      fields.splice(0, fields.length, { label: "Registered", value: longDate(rec.registeredAt ?? now) }, ...(rec.expiresAt ? [{ label: "Expires", value: monthYear(rec.expiresAt) }] : []))
     }
   } else if (kind === "extended") {
-    label = "Extended"
-    tone = C.ok
-    party = true
+    badge = "Extended"
     // the date shows once the record reaches it (within a day, for the v1 and v2 dates' rounding)
-    if (claimedUntil && rec.expiresAt !== undefined && rec.expiresAt >= claimedUntil - DAY) text = `Good until ${longDate(claimedUntil)}`
-    else if (claimedUntil) settled = false
+    if (claimedUntil && rec.expiresAt !== undefined && rec.expiresAt >= claimedUntil - DAY) {
+      fields.splice(0, fields.length, { label: "Valid until", value: longDate(claimedUntil) }, ...(rec.registeredAt ? [{ label: "Since", value: year(rec.registeredAt) }] : []))
+    } else if (claimedUntil) settled = false
   }
-  const tree = h(
-    "div",
-    { width: W, height: H, display: "flex", position: "relative", background: C.paper, color: C.ink, fontFamily: "Fredoka" },
-    ...blobs(),
-    ...(party ? confetti() : []),
-    h(
-      "div",
-      { position: "absolute", left: 80, top: 0, width: W - 160, height: H - 90, display: "flex", alignItems: "center", gap: 64 },
-      h(
-        "div",
-        { width: 312, height: 312, borderRadius: 312, background: "#fff", padding: 12, display: "flex", flexShrink: 0, boxShadow: "0 10px 40px rgba(42,37,80,0.14)" },
-        img(pic, { width: 288, height: 288, borderRadius: 288, objectFit: "cover" })
-      ),
-      h(
-        "div",
-        { display: "flex", flexDirection: "column", width: W - 160 - 312 - 64, gap: 14 },
-        label
-          ? h("div", { display: "flex" }, h("div", { display: "flex", alignItems: "center", gap: 10, background: tone, color: "#fff", fontSize: 34, fontWeight: 600, padding: "6px 26px", borderRadius: 40 }, label))
-          : null,
-        h("div", { display: "flex", fontSize: nameSize(name), fontWeight: 600, lineHeight: 1.05, wordBreak: "break-all" }, name),
-        text ? h("div", { display: "block", fontSize: 36, fontWeight: 500, color: C.soft, lineHeight: 1.3, lineClamp: 2 }, text) : null
-      )
-    ),
-    footer()
-  )
-  return { tree, settled }
+  const spec: PassSpec = { name, picture, bio, badge, fields: fields.slice(0, 3), url: `${SITE}/${name}`, palette }
+  return { tree: stage(palette[0], pass(spec, 1000)), settled }
 }
 
 async function pageCard(key: string): Promise<Node> {
   const page = PAGES[key] ?? PAGES.home
   const mascot = dataUri(await asset(`mascot-${page.mascot ?? "wave"}.png`), "image/png")
+  const sample = (name: string, palette: [string, string, string], fields: Field[]): PassSpec => ({ name, picture: mascot, fields, url: `${SITE}/`, palette })
   return h(
     "div",
-    { width: W, height: H, display: "flex", position: "relative", background: C.paper, color: C.ink, fontFamily: "Fredoka" },
-    ...blobs(),
+    { width: W, height: H, display: "flex", position: "relative", backgroundColor: "#f5f1ea", backgroundImage: "radial-gradient(55% 75% at 78% 55%, #8b7cf633, rgba(245,241,234,0))", fontFamily: "Fredoka", color: INK_DARK },
+    // the words, left
     h(
       "div",
-      { position: "absolute", left: 80, top: 0, width: 640, height: H - 90, display: "flex", flexDirection: "column", justifyContent: "center", gap: 22 },
-      h("div", { display: "flex", fontSize: 78, fontWeight: 600, lineHeight: 1.05 }, page.title),
-      h("div", { display: "block", fontSize: 36, fontWeight: 500, color: C.soft, lineHeight: 1.3, lineClamp: 3 }, page.text)
+      { position: "absolute", left: 80, top: 0, width: 520, height: H, display: "flex", flexDirection: "column", justifyContent: "center", gap: 20 },
+      h("div", { display: "flex", alignItems: "center", gap: 12, fontSize: 30, fontWeight: 600, color: INK }, img(svgUri(markSvg()), { width: 36, height: 36 }), h("div", { display: "flex" }, "records", h("span", { color: PURPLE }, ".xyz"))),
+      h("div", { display: "flex", marginTop: 18, fontSize: 66, fontWeight: 600, lineHeight: 1.02, letterSpacing: -1.5 }, page.title),
+      h("div", { display: "block", fontFamily: "Inter", fontWeight: 500, fontSize: 27, lineHeight: 1.4, color: "#5d5a77" }, page.text)
     ),
-    img(mascot, { position: "absolute", right: 70, top: 70, width: 400, height: 440 }),
-    footer(key !== "home" && key in PAGES)
+    // a fan of passes, right
+    pass(sample("friend.eth", PALETTES[2], [{ label: "Since", value: "2021" }]), 460, { position: "absolute", left: 690, top: 92, transform: "rotate(9deg)" }),
+    pass(sample("yourname.eth", PALETTES[0], [{ label: "Since", value: "2026" }, { label: "Records", value: "12" }]), 500, { position: "absolute", left: 610, top: 236, transform: "rotate(-5deg)" })
   )
 }
 
@@ -205,7 +269,7 @@ export async function GET(request: Request): Promise<Response> {
   const { tree, settled } = name
     ? await nameCard(name, q.get("kind"), Number.isSafeInteger(until) && until > 0 ? until : null)
     : { tree: await pageCard(q.get("page") ?? "home"), settled: true }
-  const [medium, bold] = await Promise.all([asset("fredoka-500.ttf"), asset("fredoka-600.ttf")])
+  const [medium, bold, interMedium, interBold] = await Promise.all([asset("fredoka-500.ttf"), asset("fredoka-600.ttf"), asset("inter-500.ttf"), asset("inter-600.ttf")])
   // the renderer takes plain element objects as well as React ones
   return new ImageResponse(tree as unknown as ReactElement, {
     width: W,
@@ -214,6 +278,8 @@ export async function GET(request: Request): Promise<Response> {
     fonts: [
       { name: "Fredoka", data: medium, weight: 500, style: "normal" },
       { name: "Fredoka", data: bold, weight: 600, style: "normal" },
+      { name: "Inter", data: interMedium, weight: 500, style: "normal" },
+      { name: "Inter", data: interBold, weight: 600, style: "normal" },
     ],
     // a name's picture and bio change rarely: keep the image a day, serve the old one while refreshing.
     // A card waiting on the record to catch up is kept a minute only.
