@@ -486,6 +486,8 @@
 @keyframes m-poke { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
 @keyframes m-look { 0%, 100% { transform: translateX(0); } 30%, 45% { transform: translateX(-2.5px); } 65%, 80% { transform: translateX(2.5px); } }
 
+/* in the components layer, so a row's own utilities (a gap, say) override these */
+@layer components {
 /* ---------- side-scrolling rows ----------
    Bleeds to the screen (or card) edge so items scroll under it, starts and ends with the same
    breathing room (an end spacer: browsers drop end padding in scrolling rows), fades at the edges to
@@ -512,7 +514,10 @@
 .hscroll::-webkit-scrollbar { display: none; }
 .hscroll > * { flex-shrink: 0; scroll-snap-align: start; }
 .hscroll::after { content: ""; flex: 0 0 max(0px, calc(var(--pad) - var(--gap))); }
+/* inside a track (HScroll track): no bleed and no end room, the track's own padding is the room */
+.hscroll.in-track { --pad: 0px; --gap: 6px; --fade: 28px; margin: 0; padding-block: 0; }
 @media (min-width: 640px) {
   .hscroll.wrap-wide { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; -webkit-mask-image: none; mask-image: none; }
   .hscroll.wrap-wide::after { display: none; }
+}
 }

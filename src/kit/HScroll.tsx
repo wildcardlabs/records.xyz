@@ -28,7 +28,7 @@ function HScroll({ className, wrapWide, track, children, ...props }: { wrapWide?
     }
   }, [])
   const row = (
-    <div ref={ref} className={cn("hscroll", wrapWide && "wrap-wide", track && "!m-0 !py-0 [--gap:6px] [--pad:0px] [--fade:28px]", !track && className)} {...props}>
+    <div ref={ref} className={cn("hscroll", wrapWide && "wrap-wide", track && "in-track", !track && className)} {...props}>
       {children}
     </div>
   )

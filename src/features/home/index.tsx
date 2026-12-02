@@ -41,8 +41,9 @@ export default function Home() {
       : isConnected && names.length > 0
         ? "primary"
         : "lookup"
-  // the avatar record is read after the name: hold the picture until it's known, then it comes in once
-  const avatarPending = !!primary.data && avatar.isLoading
+  // the name, then its avatar record, are read first: hold the placeholder until both are known, so
+  // only the final picture is fetched and it comes in once
+  const avatarPending = (!!address && primary.isLoading) || (!!primary.data && avatar.isLoading)
   // last visit's copy of your picture, drawn at once under the real one (lib/thumb)
   const still = useAvatarThumb(primary.data, avatar.data)
   const book = useStickers()

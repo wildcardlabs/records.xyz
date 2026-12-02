@@ -1,5 +1,5 @@
 import { useConnection } from "wagmi"
-import { Art, Avatar, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton, HScroll } from "@/kit"
+import { Art, Avatar, avatarKnown, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton, HScroll } from "@/kit"
 import { daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
@@ -91,7 +91,8 @@ export default function NameHub() {
             }}
           />
           <div className="-mt-12 flex flex-col items-center px-5 pb-6 text-center">
-            {loading ? <Skel className="!rounded-full" style={{ width: 96, height: 96 }} /> : <Avatar src={p?.avatarUrl ?? null} name={m.name} size={96} />}
+            {/* a picture this name already showed (in a list, say) stays up while the profile is read */}
+            {loading && !avatarKnown(m.name) ? <Skel className="!rounded-full" style={{ width: 96, height: 96 }} /> : <Avatar src={loading ? undefined : (p?.avatarUrl ?? null)} pending={loading} name={m.name} size={96} />}
             {p?.displayName && p.displayName !== m.name ? <div className="t-small mt-3 font-semibold">{p.displayName}</div> : null}
             <h1 className="t-title mt-1">
               <NameText name={m.name} />
