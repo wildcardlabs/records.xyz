@@ -9,15 +9,15 @@ import { SITE, TAGLINE } from "./_lib/meta.js"
 /**
  * The picture a link shows when it's shared (X, iMessage, Slack, Discord, Telegram…), 1200 × 630.
  * Each moment gets its own card: a name is a pass, after Apple and Google Wallet (its own colour,
- * picture, name and bio, a row of small fields, a QR code to its page); a new name is a ticket; an
- * extension is the year it's now good until; a name to register is a search with the button to take
- * it; a name to extend is its countdown; and each fixed page shows what it's for.
+ * picture, name and bio, a row of small fields, a QR code to its page); a new or extended name is that
+ * pass beside the moment in words; a name to register is a search with the button to take it; a name
+ * to extend is its countdown; and each fixed page shows what it's for.
  *
  *   /api/og?name=alice.eth              the name: its picture, name and bio
  *   /api/og?name=alice.eth&kind=register  …with "Register" over it (or kind=renew: "Extend")
  *   /api/og?page=home                    a fixed page: its title, what it does, and a fan of passes
  *   /api/og?name=alice.eth&kind=registered          shared after registering: "Just registered"
- *   /api/og?name=alice.eth&kind=extended&until=…    shared after extending: "Extended", good until (unix seconds)
+ *   /api/og?name=alice.eth&kind=extended&until=…    shared after extending: "Extended to …" (unix seconds)
  *
  * What a celebration card claims is checked against the name's record first; a claim the record
  * doesn't back (yet: the indexer can lag the transaction by a minute) is left off, and that image
@@ -176,19 +176,24 @@ function pass(p: PassSpec, w: number, extra: Record<string, unknown> = {}): Node
     "div",
     {
       position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between",
-      width: w, height, padding: pad, borderRadius: 34 * s, overflow: "hidden",
+      width: w, height, padding: pad, borderRadius: 34 * s,
       backgroundImage: `linear-gradient(135deg, ${from} 0%, ${to} 100%)`,
       boxShadow: `0 ${22 * s}px ${52 * s}px ${deep}59`,
       color: "#fff", fontFamily: "Fredoka", ...extra,
     },
-    // the light across a glossy card, and the mark's pieces as a faint foil
-    h("div", { position: "absolute", left: 0, top: 0, width: w, height, backgroundImage: "linear-gradient(150deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 40%, rgba(255,255,255,0) 62%)", display: "flex" }),
-    img(markWhite(), { position: "absolute", right: -110 * s, bottom: -140 * s, width: 420 * s, height: 420 * s, opacity: 0.045 }),
+    // the light across a glossy card, and the mark's pieces as a faint foil, clipped in a layer of
+    // their own: clipping the whole card cuts into its content once the card is turned
+    h(
+      "div",
+      { position: "absolute", left: 0, top: 0, width: w, height, borderRadius: 34 * s, overflow: "hidden", display: "flex" },
+      h("div", { position: "absolute", left: 0, top: 0, width: w, height, backgroundImage: "linear-gradient(150deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.06) 40%, rgba(255,255,255,0) 62%)", display: "flex" }),
+      img(markWhite(), { position: "absolute", right: -110 * s, bottom: -140 * s, width: 420 * s, height: 420 * s, opacity: 0.045 })
+    ),
     // header: the brand, and what this pass is
     h(
       "div",
       { display: "flex", alignItems: "center", justifyContent: "space-between" },
-      h("div", { display: "flex", alignItems: "center", gap: 10 * s }, img(markWhite(), { width: 30 * s, height: 30 * s, opacity: 0.85 }), h("div", { display: "flex", fontSize: 23 * s, fontWeight: 600, letterSpacing: -0.2 * s }, "records.xyz")),
+      h("div", { display: "flex", alignItems: "center", gap: 10 * s }, img(markWhite(), { width: Math.round(30 * s), height: Math.round(30 * s) }), h("div", { display: "flex", fontSize: 23 * s, fontWeight: 600, letterSpacing: -0.2 * s }, "records.xyz")),
       p.badge
         ? h("div", { display: "flex", alignItems: "center", padding: `${7 * s}px ${15 * s}px`, borderRadius: 30 * s, background: "#fff", color: deep, fontFamily: "Inter", fontWeight: 600, fontSize: 13 * s, letterSpacing: 1.5 * s }, p.badge.toUpperCase())
         : label("ENS name")
@@ -250,15 +255,6 @@ const nameChip = (name: string, picture: string, size = 30) =>
 
 const pic = (code: string, size: number, style: Record<string, unknown> = {}) => img(pics[code], { width: size, height: size, ...style })
 
-/** confetti bits scattered around the edges of a celebration */
-function confetti(colors: string[]): Node[] {
-  const bits: [number, number, number, number][] = [
-    [70, 70, 25, 0], [210, 36, -35, 1], [400, 64, 15, 2], [820, 40, -20, 3], [1010, 70, 40, 0], [1120, 160, -30, 1],
-    [60, 520, 30, 2], [180, 590, -15, 3], [1030, 560, 20, 1], [1130, 470, -40, 2], [1150, 300, 10, 3], [40, 300, -25, 0],
-  ]
-  return bits.map(([left, top, deg, c]) => h("div", { position: "absolute", left, top, width: 34, height: 14, borderRadius: 7, background: colors[c % colors.length], transform: `rotate(${deg}deg)`, display: "flex" }))
-}
-
 // ------------------------------------------------------------------------------------- a name: the pass
 
 function profileCard(name: string, picture: string, rec: Record_, badge?: string): Node {
@@ -271,119 +267,85 @@ function profileCard(name: string, picture: string, rec: Record_, badge?: string
   return stage(palette[0], pass({ name, picture, bio: rec.bio, badge, fields, url: `${SITE}/${name}`, palette }, 800))
 }
 
-// ------------------------------------------------------------------------------------- just registered: a ticket
+// ------------------------------------------------------------------------------------- the two moments people share
+
+/** round confetti, a few soft dots of colour: placed by hand, clear of the words */
+const dots = (spots: [number, number, number, string][]) =>
+  spots.map(([left, top, size, color]) => h("div", { position: "absolute", left, top, width: size, height: size, borderRadius: size, background: color, display: "flex" }))
+
+/**
+ * A moment: the words on the left, the name's own pass on the right (the same object, at a card's
+ * proportions, as a name's card), on the warm ground with the pass's colour glowing under it.
+ */
+function momentCard(palette: [string, string, string], words: Node[], card: PassSpec, decor: Node[]): Node {
+  return h(
+    "div",
+    { width: W, height: H, display: "flex", position: "relative", backgroundColor: WARM, backgroundImage: `radial-gradient(48% 62% at 74% 52%, ${palette[0]}38, rgba(245,241,234,0))`, fontFamily: "Fredoka", color: INK_DARK },
+    ...dots([[620, 70, 16, `${palette[1]}99`], [1130, 560, 22, "#ffd23f"], [560, 560, 14, `${palette[0]}66`], [1150, 110, 14, `${palette[0]}88`]]),
+    h("div", { position: "absolute", left: 80, top: 0, width: 480, height: H, display: "flex", flexDirection: "column", justifyContent: "center" }, ...words),
+    pass(card, 600, { position: "absolute", left: 540, top: 128, transform: "rotate(-4deg)" }),
+    ...decor
+  )
+}
+
+const eyebrow = (text: string, color: string) => h("div", { display: "flex" }, smallCaps(text, color, 18))
+const headline = (...parts: (Node | string)[]) => h("div", { display: "flex", flexWrap: "wrap", marginTop: 18, fontSize: 78, fontWeight: 600, lineHeight: 1, letterSpacing: -2 }, ...parts)
+const subline = (text: string) => h("div", { display: "block", marginTop: 22, fontFamily: "Inter", fontWeight: 500, fontSize: 27, lineHeight: 1.38, color: SOFT }, text)
 
 function registeredCard(name: string, picture: string, rec: Record_): Node {
-  const [from, to, deep] = paletteFor(name)
-  const now = Date.now() / 1000
-  const when = rec.registeredAt ?? now
-  const tw = 880
-  const th = 330
-  const stub = 230
-  const room = tw - stub - 2 * 44 - 104 - 24
-  const field = (label: string, value: string) => h("div", { display: "flex", flexDirection: "column", gap: 6 }, smallCaps(label, "#8c88a6", 13), h("div", { display: "flex", fontSize: 26, fontWeight: 600, color: INK_DARK }, value))
-  return h(
-    "div",
-    { width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", position: "relative", background: from, fontFamily: "Fredoka" },
-    // soft light in the corners, clear of the ticket's notches
-    h("div", { position: "absolute", left: -200, top: -260, width: 620, height: 620, borderRadius: 620, background: "rgba(255,255,255,.08)", display: "flex" }),
-    h("div", { position: "absolute", right: -180, bottom: -300, width: 560, height: 560, borderRadius: 560, background: `${to}66`, display: "flex" }),
-    ...confetti(["#ffd23f", "#ffffff", "#2ed3c6", "#ff7eb6"]),
-    h(
-      "div",
-      { display: "flex", alignItems: "center", gap: 18, marginTop: 54 },
-      pic("1f389", 74),
-      h("div", { display: "flex", fontSize: 60, fontWeight: 600, color: "#fff", letterSpacing: -1 }, "Just registered!")
-    ),
-    // the ticket
-    h(
-      "div",
-      { display: "flex", width: tw, height: th, marginTop: 40, borderRadius: 30, background: "#fffaf3", boxShadow: `0 28px 60px ${deep}80`, transform: "rotate(-2deg)", position: "relative" },
-      h(
-        "div",
-        { display: "flex", flexDirection: "column", justifyContent: "space-between", width: tw - stub, padding: 44 },
-        smallCaps("Welcome to ENS", deep, 15),
-        h(
-          "div",
-          { display: "flex", alignItems: "center", gap: 24 },
-          img(picture, { width: 104, height: 104, borderRadius: 104, objectFit: "cover", border: `4px solid ${from}` }),
-          h("div", { display: "flex", width: room, fontSize: fit(name, room, 60, 30), fontWeight: 600, color: INK_DARK, letterSpacing: -1, lineHeight: 1.05 }, name)
-        ),
-        h("div", { display: "flex", gap: 48 }, field("Registered", longDate(when)), ...(rec.expiresAt ? [field("Good until", monthYear(rec.expiresAt))] : []))
-      ),
-      // the perforation, and the stub
-      h("div", { position: "absolute", left: tw - stub - 22, top: -22, width: 44, height: 44, borderRadius: 44, background: from, display: "flex" }),
-      h("div", { position: "absolute", left: tw - stub - 22, bottom: -22, width: 44, height: 44, borderRadius: 44, background: from, display: "flex" }),
-      h("div", { position: "absolute", left: tw - stub, top: 34, height: th - 68, borderLeft: "3px dashed #e3dccf", display: "flex" }),
-      h(
-        "div",
-        { display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, width: stub },
-        h("div", { display: "flex", padding: 10, borderRadius: 16, background: "#fff", border: "2px solid #efe8db" }, img(qr(`${SITE}/${name}`, 116, deep), { width: 116, height: 116 })),
-        smallCaps("records.xyz", "#8c88a6", 13)
-      )
-    )
-  )
-}
-
-// ------------------------------------------------------------------------------------- extended: the year
-
-/** a tear-off calendar page for a date */
-function calendarPage(unix: number | null, palette: [string, string, string], scale = 1): Node {
-  const s = scale
-  const d = unix ? new Date(unix * 1000) : null
-  const month = d ? d.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }).toUpperCase() : "KEEP"
-  const day = d ? String(d.getUTCDate()) : "✓"
-  return h(
-    "div",
-    { display: "flex", flexDirection: "column", width: 300 * s, height: 330 * s, borderRadius: 34 * s, background: "#fff", overflow: "hidden", boxShadow: `0 26px 56px ${palette[2]}40`, position: "relative" },
-    h("div", { display: "flex", alignItems: "center", justifyContent: "center", height: 92 * s, backgroundImage: `linear-gradient(135deg, ${palette[0]}, ${palette[1]})`, color: "#fff", fontFamily: "Inter", fontWeight: 600, fontSize: 36 * s, letterSpacing: 6 * s }, month),
-    h("div", { display: "flex", flex: 1, alignItems: "center", justifyContent: "center", fontSize: 168 * s, fontWeight: 600, color: INK_DARK, letterSpacing: -4 * s, lineHeight: 1 }, day),
-    // the rings it hangs from
-    h("div", { position: "absolute", left: 78 * s, top: -12 * s, width: 22 * s, height: 40 * s, borderRadius: 11 * s, background: "#2a2550", display: "flex" }),
-    h("div", { position: "absolute", right: 78 * s, top: -12 * s, width: 22 * s, height: 40 * s, borderRadius: 11 * s, background: "#2a2550", display: "flex" })
-  )
-}
-
-function extendedCard(name: string, picture: string, until: number | null): Node {
   const palette = paletteFor(name)
-  const [from, to] = palette
+  const now = Date.now() / 1000
+  const fields: Field[] = [{ label: "Registered", value: longDate(rec.registeredAt ?? now) }]
+  if (rec.expiresAt) fields.push({ label: "Expires", value: longDate(rec.expiresAt) })
+  return momentCard(
+    palette,
+    [
+      eyebrow("Welcome to ENS", palette[2]),
+      headline("Just registered"),
+      subline(`${name} is yours.`),
+      h("div", { display: "flex", marginTop: 40 }, lockup(24)),
+    ],
+    { name, picture, bio: rec.bio, fields, url: `${SITE}/${name}`, palette },
+    [pic("1f389", 112, { position: "absolute", left: 1084, top: -4, transform: "rotate(10deg)" }), pic("2728", 62, { position: "absolute", left: 506, top: 96 })]
+  )
+}
+
+function extendedCard(name: string, picture: string, until: number | null, rec: Record_): Node {
+  const palette = paletteFor(name)
   const thisYear = new Date().getUTCFullYear()
   const untilYear = until ? new Date(until * 1000).getUTCFullYear() : null
   const years = untilYear ? Array.from({ length: Math.min(untilYear - thisYear, 9) + 1 }, (_, i) => thisYear + i) : []
   const full = until ? new Date(until * 1000).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : null
-  return h(
-    "div",
-    { width: W, height: H, display: "flex", position: "relative", backgroundColor: WARM, backgroundImage: `radial-gradient(50% 60% at 80% 45%, ${from}2e, rgba(245,241,234,0))`, fontFamily: "Fredoka" },
-    h(
-      "div",
-      { position: "absolute", left: 80, top: 64, width: 640, display: "flex", flexDirection: "column" },
-      nameChip(name, picture, 28),
-      h("div", { display: "flex", marginTop: 34, fontSize: 40, fontWeight: 600, color: SOFT }, untilYear ? "is good until" : "was extended"),
-      untilYear
-        ? h("div", { display: "flex", fontSize: 230, fontWeight: 600, lineHeight: 0.9, letterSpacing: -10, color: from, backgroundImage: `linear-gradient(90deg, ${from}, ${to})`, backgroundClip: "text", marginTop: 6 }, String(untilYear))
-        : h("div", { display: "flex", fontSize: 140, fontWeight: 600, lineHeight: 1, letterSpacing: -5, color: from, marginTop: 10 }, "Kept!"),
-      full ? h("div", { display: "flex", marginTop: 10, fontSize: 34, fontWeight: 600, color: INK_DARK }, full) : null
-    ),
-    // the years it's kept, one dot each
+  const fields: Field[] = []
+  if (until) fields.push({ label: "Expires", value: longDate(until) })
+  if (rec.registeredAt) fields.push({ label: "Since", value: year(rec.registeredAt) })
+  // a dot for every year it's kept
+  const timeline =
     years.length > 1
       ? h(
           "div",
-          { position: "absolute", left: 80, bottom: 56, display: "flex", alignItems: "center" },
+          { display: "flex", alignItems: "flex-start", marginTop: 38 },
           ...years.flatMap((y, i) => [
-            ...(i > 0 ? [h("div", { display: "flex", width: Math.min(64, 520 / years.length), height: 5, background: `${from}55` })] : []),
+            ...(i > 0 ? [h("div", { display: "flex", width: Math.min(54, 300 / years.length), height: 4, marginTop: 9, background: `${palette[0]}55` })] : []),
             h(
               "div",
               { display: "flex", flexDirection: "column", alignItems: "center", gap: 8 },
-              h("div", { display: "flex", width: 22, height: 22, borderRadius: 22, background: i === years.length - 1 ? from : "#fff", border: `4px solid ${from}` }),
-              h("div", { display: "flex", fontFamily: "Inter", fontWeight: 600, fontSize: 15, color: i === years.length - 1 ? INK_DARK : "#8c88a6" }, String(y))
+              h("div", { display: "flex", width: 22, height: 22, borderRadius: 22, background: i === years.length - 1 ? palette[0] : "#fff", border: `4px solid ${palette[0]}` }),
+              h("div", { display: "flex", fontFamily: "Inter", fontWeight: 600, fontSize: 14, color: i === years.length - 1 ? INK_DARK : "#8c88a6" }, String(y))
             ),
           ])
         )
-      : null,
-    h("div", { position: "absolute", left: 800, top: 132, transform: "rotate(6deg)", display: "flex" }, calendarPage(until, palette)),
-    pic("2728", 70, { position: "absolute", left: 1080, top: 96 }),
-    pic("23f3", 96, { position: "absolute", left: 760, top: 400, transform: "rotate(-12deg)" }),
-    h("div", { position: "absolute", right: 64, bottom: 50, display: "flex" }, lockup(24))
+      : null
+  return momentCard(
+    palette,
+    [
+      untilYear ? headline("Extended to ", h("span", { color: palette[0] }, String(untilYear))) : headline("Extended"),
+      full ? subline(`${name} now expires`) : subline(`${name} was just extended.`),
+      ...(full ? [h("div", { display: "flex", marginTop: 2, fontFamily: "Inter", fontWeight: 600, fontSize: 27, color: INK_DARK }, `${full}.`)] : []),
+      ...(timeline ? [timeline] : []),
+    ],
+    { name, picture, bio: rec.bio, badge: "Extended", fields, url: `${SITE}/${name}`, palette },
+    [pic("2728", 86, { position: "absolute", left: 1090, top: 22 })]
   )
 }
 
@@ -476,7 +438,7 @@ function pageCard(key: string): Node {
     case "register":
       return pageGround(indigo[0], words, h("div", { position: "absolute", left: 590, top: 250, display: "flex", transform: "rotate(-4deg)" }, searchField("yourname.eth", indigo, 560)), img(pics.happy, { position: "absolute", left: 960, top: 360, width: 150, height: 165 }), pic("2728", 60, { position: "absolute", left: 640, top: 160 }))
     case "renew":
-      return pageGround(sunset[0], words, h("div", { position: "absolute", left: 740, top: 140, display: "flex", transform: "rotate(6deg)" }, calendarPage(Date.UTC(2030, 2, 17) / 1000, sunset)), pic("23f3", 130, { position: "absolute", left: 650, top: 380, transform: "rotate(-12deg)" }))
+      return pageGround(sunset[0], words, pass({ ...sample("yourname.eth", sunset, [{ label: "Expires", value: "Mar 17, 2030" }]), badge: "Extended" }, 500, { position: "absolute", left: 630, top: 160, transform: "rotate(-4deg)" }), pic("23f3", 110, { position: "absolute", left: 1070, top: 470, transform: "rotate(12deg)" }))
     case "primary":
       return pageGround(
         ocean[0],
@@ -549,7 +511,7 @@ async function nameCard(name: string, kind: string | null, claimedUntil: number 
   if (kind === "extended") {
     // the date shows once the record reaches it (within a day, for the v1 and v2 dates' rounding)
     const backed = claimedUntil && rec.latestExpiry !== undefined && rec.latestExpiry >= claimedUntil - DAY
-    return { tree: extendedCard(name, picture, backed ? claimedUntil : null), settled: !claimedUntil || !!backed }
+    return { tree: extendedCard(name, picture, backed ? claimedUntil : null, rec), settled: !claimedUntil || !!backed }
   }
   return { tree: profileCard(name, picture, rec), settled: true }
 }
