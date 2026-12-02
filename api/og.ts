@@ -55,7 +55,7 @@ const svgUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).to
  * pictures inside turned cards) and the 3D art. Drawing is then synchronous.
  */
 const pics: Record<string, string> = {}
-const ART = ["1f389", "23f3", "1f5d3", "2b50", "1f50d", "1f310", "1fa90", "1f4d2", "1f3d7", "1f5c2", "1f39f", "1fa99", "2728", "1f3c6", "1f48e", "1f3f7", "1f9e9", "1f511", "231b"]
+const ART = ["1f389", "23f3", "1f5d3", "2b50", "1f50d", "1f310", "1f3d7", "1f3c6", "1f48e", "1f3f7", "1f9e9", "1f511"]
 async function loadPictures() {
   if (pics.mark) return
   const png = async (file: string) => dataUri(await asset(file), "image/png")
