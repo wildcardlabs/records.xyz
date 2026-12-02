@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- the fixed pages; name pages are found through links -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://records.xyz/</loc></url>
+  <url><loc>https://records.xyz/register</loc></url>
+  <url><loc>https://records.xyz/renew</loc></url>
+  <url><loc>https://records.xyz/primary</loc></url>
+  <url><loc>https://records.xyz/contract-names</loc></url>
+  <url><loc>https://records.xyz/stickers</loc></url>
+</urlset>

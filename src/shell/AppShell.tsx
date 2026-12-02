@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Outlet, useLocation } from "react-router-dom"
+import { metaFor } from "../../api/_lib/meta"
 import { useConnection } from "wagmi"
 import { StickerPop } from "@/game/StickerPop"
 import { award, setStickerOwner } from "@/game"
@@ -22,6 +23,11 @@ function AppShell() {
   const { address } = useConnection()
   const mine = useMyNames(address)
   const value = useMemo(() => ({ openSearch: () => setSearch(true), openWallet: () => setWallet(true), openSettings: () => setSettings(true) }), [])
+
+  // the tab's title follows the page (the server gives the first page its title, api/page.ts)
+  useEffect(() => {
+    document.title = metaFor(pathname).title
+  }, [pathname])
 
   // whose sticker book is open, and the stickers that come from just being here
   useEffect(() => {

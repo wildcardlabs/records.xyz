@@ -24,6 +24,8 @@ const write = (store: Storage | undefined, key: string) => {
   }
 }
 const ls = () => (typeof window === "undefined" ? undefined : window.localStorage)
+/** search engines and link previews read the page itself; a welcome screen over it hides what it's about */
+const isBot = () => typeof navigator !== "undefined" && /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|lighthouse|headless/i.test(navigator.userAgent)
 
 /** The cream page with soft coloured blobs that both screens sit on. */
 function Blobs() {
@@ -55,15 +57,17 @@ function Welcome({ hello, still }: { hello: string; still?: boolean }) {
 /**
  * Bazoo's opening: the splash, then (first time only) how you want to start.
  *
- * Only on someone's very first visit to this browser, never on refreshes or later visits. It
+ * Only on someone's very first visit to this browser, and only on the home page: a shared link opens
+ * straight onto what was shared, and search engines and link previews never see it. It
  * welcomes them, the tap on "Let's go" switches the app's sounds on (browsers only allow sound
  * after a tap), and then it gets out of the way of whatever page they opened. `?launch-image`
  * renders it still, without the button, for the phone launch images (scripts/launch-images.cjs).
  */
 function Splash() {
-  const { search } = useLocation()
+  const { search, pathname } = useLocation()
   const still = search.includes("launch-image")
-  const [stage, setStage] = useState<"splash" | "pick" | "done">(() => (still || !read(ls(), SEEN) ? "splash" : "done"))
+  // only on the home page: a shared link to a name or a page opens straight onto it
+  const [stage, setStage] = useState<"splash" | "pick" | "done">(() => (still || (pathname === "/" && !read(ls(), SEEN) && !isBot()) ? "splash" : "done"))
   const [leaving, setLeaving] = useState(false)
   const { address, isConnected } = useConnection()
   const primary = useEnsName({ address, chainId: 1, query: { enabled: !!address, staleTime: 60_000 } })

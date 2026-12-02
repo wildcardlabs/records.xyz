@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest"
+import { inject, metaFor, SITE } from "./meta"
+
+describe("metaFor", () => {
+  it("home", () => {
+    const m = metaFor("/")
+    expect(m.canonical).toBe(`${SITE}/`)
+    expect(m.image).toBe("/api/og?page=home")
+    expect(m.noindex).toBeUndefined()
+  })
+  it("a name and its pages", () => {
+    expect(metaFor("/Vitalik.eth")).toMatchObject({ title: "vitalik.eth · records.xyz", image: "/api/og?name=vitalik.eth", canonical: `${SITE}/vitalik.eth` })
+    expect(metaFor("/vitalik.eth/wallets")).toMatchObject({ title: "vitalik.eth wallets · records.xyz", canonical: `${SITE}/vitalik.eth/wallets` })
+    expect(metaFor("/vitalik.eth/nope").noindex).toBe(true)
+  })
+  it("register and extend a name", () => {
+    expect(metaFor("/register/alice.eth")).toMatchObject({ title: "Register alice.eth · records.xyz", image: "/api/og?name=alice.eth&kind=register" })
+    expect(metaFor("/register/alice")).toMatchObject({ title: "Register alice.eth · records.xyz" })
+    expect(metaFor("/renew/alice.eth")).toMatchObject({ title: "Extend alice.eth · records.xyz", image: "/api/og?name=alice.eth&kind=renew" })
+  })
+  it("fixed pages; wallet pages stay out of search", () => {
+    expect(metaFor("/primary")).toMatchObject({ title: "Set your primary name · records.xyz", canonical: `${SITE}/primary`, image: "/api/og?page=primary" })
+    expect(metaFor("/account").noindex).toBe(true)
+    expect(metaFor("/0x1208a26FAa0F4AC65B42098419EB4dAA5e580AC6")).toMatchObject({ noindex: true, title: "0x1208…0AC6's names · records.xyz" })
+    expect(metaFor("/nothing-here").noindex).toBe(true)
+  })
+  it("names with emoji and percent-escapes", () => {
+    expect(metaFor("/%F0%9F%A6%8A.eth").title).toBe("🦊.eth · records.xyz")
+    expect(() => metaFor("/%E0%A4%A.eth")).not.toThrow()
+  })
+})
+
+describe("inject", () => {
+  const html = `<head>\n    <!-- page-meta -->\n    <title>old</title>\n    <!-- /page-meta -->\n</head>`
+  it("swaps the marked block and escapes what it puts in", () => {
+    const out = inject(html, { title: `a "b" <c>`, description: "d & e", image: "/api/og?name=x.eth&kind=renew" }, "https://p.vercel.app")
+    expect(out).not.toContain("<title>old</title>")
+    expect(out).toContain("<title>a &quot;b&quot; &lt;c&gt;</title>")
+    expect(out).toContain(`content="d &amp; e"`)
+    expect(out).toContain(`<meta property="og:image" content="https://p.vercel.app/api/og?name=x.eth&amp;kind=renew" />`)
+    expect(out).toContain(`<meta name="twitter:card" content="summary_large_image" />`)
+    expect(out).not.toContain("canonical")
+  })
+  it("leaves a page without markers alone", () => {
+    expect(inject("<head></head>", metaFor("/"), SITE)).toBe("<head></head>")
+  })
+})
