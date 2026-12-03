@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { useQuery } from "@tanstack/react-query"
 import { erc20Abi } from "viem"
-import { normalize } from "viem/ens"
 import { useConnection, useReadContract } from "wagmi"
 import { cn } from "cn"
 import { Addr, Art, Avatar, Btn, Chip, Dots, Facts, Field, Icon, Mascot, Note, Screen, Segmented, ShareWin, Skel, TextArea, TopBar } from "@/kit"
@@ -10,8 +9,9 @@ import { shareLink } from "../../../api/_lib/meta"
 import { cheer, sfx } from "@/game"
 import { useRentPricing } from "@/hooks/useRenew"
 import { publicClient } from "@/lib/ens/clients"
+import { readTypedName } from "@/lib/ens/typedName"
 import { fetchAvailability, fetchLimits, quoteRegistration } from "@/lib/ens/register"
-import { PAY_TOKENS, type PayToken, YEAR, ceilToCent, fmtDuration, fmtPrice, fmtToken, isEthSecondLevel, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
+import { PAY_TOKENS, type PayToken, YEAR, ceilToCent, fmtDuration, fmtPrice, fmtToken, parseDollars, priceFor, solveBudget, tierFor, yearsToSeconds } from "@/lib/ens/renew"
 import { isoDay, shortAddr, shortName } from "@/lib/format"
 import { textDef, validateValue } from "@/lib/records"
 import { ConnectButton } from "@/features/primary/bits"
@@ -40,17 +40,10 @@ export default function RegisterApp() {
   const nav = useNavigate()
   const { address, isConnected } = useConnection()
   const [typed, setTyped] = useState(given ?? "")
-  const name = useMemo(() => {
-    const raw = typed.trim().toLowerCase()
-    if (!raw) return null
-    try {
-      const n = normalize(raw.includes(".") ? raw : `${raw}.eth`)
-      return isEthSecondLevel(n) ? n : null
-    } catch {
-      return null
-    }
-  }, [typed])
-  const label = name ? name.slice(0, -4) : null
+  // read the way ENS reads it (ENSIP-15): what is registered is the normalized name, never the raw text
+  const read = useMemo(() => readTypedName(typed), [typed])
+  const name = read?.ok ? read.name : null
+  const label = read?.ok ? read.label : null
   useEffect(() => {
     if (name && name !== given) nav(`/register/${name}`, { replace: true })
   }, [name, given, nav])
@@ -175,14 +168,14 @@ export default function RegisterApp() {
           <div className="mt-3 min-h-8 px-1">
             {!typed.trim() ? (
               <Line art="👆">Type the name you want</Line>
-            ) : !name ? (
-              <Line art="🙅">Only names like alice.eth can be registered here</Line>
+            ) : !read?.ok || !name ? (
+              <Line art="🙅">{read && !read.ok ? read.problem : null}</Line>
             ) : free.isLoading ? (
               <Skel className="h-7 w-56 !rounded-full" />
             ) : free.isError ? (
-              <Line art="⚠️" tone="err">Couldn't check {name}. <button type="button" className="font-semibold text-primary underline" onClick={() => free.refetch()}>Try again</button></Line>
+              <Line art="⚠️" tone="err">Couldn't check {read.display}. <button type="button" className="font-semibold text-primary underline" onClick={() => free.refetch()}>Try again</button></Line>
             ) : !free.data?.valid ? (
-              <Line art="🙅">{name} can't be registered. Names need at least 3 characters.</Line>
+              <Line art="🙅">{read.display} can't be registered. Names need at least 3 characters.</Line>
             ) : reg.flow.kind === "done" ? (
               <Chip tone="info" className="animate-popin"><Art e="🏠" size={16} /> Yours</Chip>
             ) : open ? (
@@ -196,6 +189,11 @@ export default function RegisterApp() {
                 <Btn size="sm" tone="white" to={`/${name}`}><Avatar name={name} size={22} /> Open {shortName(name, 18)}</Btn>
               </div>
             )}
+            {read?.ok && read.changed ? (
+              <p className="t-small mt-2">
+                ENS reads this as <b className="font-semibold text-ink">{read.display}</b>
+              </p>
+            ) : null}
           </div>
         </section>
 
