@@ -21,6 +21,12 @@ describe.runIf(process.env.LIVE === "1")("live mainnet reads", () => {
     expect(rec.resolver).toBe(resolver)
   }, 60_000)
 
+  it("names a wrapped v1 name's real owner, not the NameWrapper (frog.eth)", async () => {
+    const owner = await getNameOwner(publicClient(1), "frog.eth")
+    expect(owner.owner).toBeTruthy()
+    expect(owner.owner!.toLowerCase()).not.toBe("0xd4416b13d2b3a9abae7acd5d6c2bbdbe25686401")
+  }, 30_000)
+
   it("reads nick.eth on mainnet ENSv2 and reports resolver capabilities", async () => {
     const client = publicClient(1)
     const resolver = await findResolver(client, "nick.eth")

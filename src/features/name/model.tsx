@@ -116,6 +116,8 @@ function useNameModel(name: string) {
   const profileWritable = basename ? l2.isLoading || !!l2Target?.writable : !!data?.capabilities?.profileWrite
   const isOwnerOrManager = sameAddr(owner.data?.owner, address) || sameAddr(owner.data?.manager, address) || (basename && sameAddr(l2Target?.owner, address))
   const ownerAddr = (basename ? l2Target?.owner : null) ?? owner.data?.owner ?? null
+  // an ENSv2 manager is only worth naming when it's another wallet
+  const managerAddr = !basename && owner.data?.manager && !sameAddr(owner.data.manager, ownerAddr) ? owner.data.manager : null
   const notYours = !checkingEdit && !canEditProfile && !isOwnerOrManager && owner.data !== undefined
 
   const renewInfo = useRenewInfo(isEthSecondLevel(name) ? name : null)
@@ -302,6 +304,9 @@ function useNameModel(name: string) {
     record,
     data,
     owner,
+    /** who holds the name (a Basename's owner on Base), and its manager when that's another wallet */
+    ownerAddr,
+    managerAddr,
     drafts,
     profile,
     links,

@@ -14,10 +14,14 @@ export type NameOwnership = {
 
 /** v1 registry owner, unwrapped through the NameWrapper. ENSv2 ownership is not exposed by the live Universal Resolver yet. */
 export async function getNameOwner(client: PublicClient, name: string): Promise<NameOwnership> {
+  const wrapper = NAME_WRAPPER[client.chain!.id]
+  // a wrapped v1 name is held by the NameWrapper contract for its real owner: never show the wrapper
+  const isWrapper = (a: Address | null | undefined) => !!a && !!wrapper && isAddressEqual(a, wrapper)
   if (hasBigName(client.chain!.id)) {
     try {
       const bn = await fetchBigName(client.chain!.id, name)
-      if (bn?.owner) return { owner: bn.owner, source: "bigname", manager: bn.manager }
+      // the indexers report the real owner; if one ever reports the wrapper, ask the wrapper below
+      if (bn?.owner && !isWrapper(bn.owner)) return { owner: bn.owner, source: "bigname", manager: isWrapper(bn.manager) ? bn.owner : bn.manager }
     } catch {
       /* indexer unavailable: fall back to the v1 registry */
     }
@@ -30,8 +34,7 @@ export async function getNameOwner(client: PublicClient, name: string): Promise<
     return { owner: null, source: null }
   }
   if (isAddressEqual(owner, zeroAddress)) return { owner: null, source: null }
-  const wrapper = NAME_WRAPPER[client.chain!.id]
-  if (wrapper && isAddressEqual(owner, wrapper)) {
+  if (isWrapper(owner)) {
     try {
       const real = await client.readContract({ address: wrapper, abi: nameWrapperAbi, functionName: "ownerOf", args: [BigInt(node)] })
       return { owner: isAddressEqual(real, zeroAddress) ? null : real, source: "v1-wrapped" }

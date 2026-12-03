@@ -4,6 +4,7 @@ import { daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
 import { useName } from "./model"
+import { Holders } from "./Holders"
 import { chainName } from "./profile/site"
 import { questHeadline, useQuests } from "./quests"
 import { Link } from "react-router-dom"
@@ -118,6 +119,8 @@ export default function NameHub() {
                 </Chip>
               ) : null}
             </div>
+            {/* someone else's name: who holds it, one tap away */}
+            {mine ? null : <Holders m={m} className="mt-3" />}
           </div>
         </section>
 

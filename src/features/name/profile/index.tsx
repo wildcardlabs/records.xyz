@@ -15,6 +15,7 @@ import { QuestCard } from "./QuestCard"
 import { LinksShelf, OtherShelf, PayShelf, SectionsSkeleton, SiteShelf } from "./sections"
 import { chainName, imageSrc } from "./site"
 import { type StepId, stepById, useLast, useWardrobe } from "./wardrobe"
+import { Holders } from "../Holders"
 
 const SOCIAL_IDS = ["text:url", "text:email", "text:com.twitter", "text:com.github", "text:xyz.farcaster", "text:org.telegram", "text:com.discord", "text:com.linkedin", "text:com.reddit"]
 /** the big line over the reason this wallet can't dress the name up */
@@ -182,7 +183,7 @@ export default function ProfileApp() {
             canEdit ? null : mine ? (
               <Empty mood="wave" title="Nothing here yet" className="!pb-2" />
             ) : (
-              <Empty mood="think" title="Nothing here yet" body={m.data?.noResolver ? `${m.name} isn't set up to hold a profile yet.` : `${m.name} hasn't set up a profile.`} />
+              <Empty mood="think" title="Nothing here yet" body={m.data?.noResolver ? `${m.name} isn't set up to hold a profile yet.` : `${m.name} hasn't set up a profile.`} action={<Holders m={m} />} />
             )
           ) : (
             <>
