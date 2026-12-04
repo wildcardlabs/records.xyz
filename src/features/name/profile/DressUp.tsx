@@ -521,19 +521,30 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
   )
 }
 
-const WHOLE_NAMES: Record<EditKind, string> = { text: "all text records", address: "all payment addresses", contenthash: "the website", abi: "contract ABIs", interface: "contract interfaces" }
+/** the kinds a key can open whole, as they read after "all of its" */
+const WHOLE_NAMES: Partial<Record<EditKind, string>> = { text: "text records", address: "payment addresses", abi: "contract ABIs", interface: "contract interfaces" }
+
+/** "a", "a and b", "a, b and c" */
+const andList = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`)
+
+/** a record's name mid-sentence: plain words stay lowercase ("display name"), names keep their capital ("X", "Ethereum address") */
+const inSentence = (name: string, def: RecordDef) => (def.kind === "text" && (def.section === "profile" || def.arg === "url" || def.arg === "email") ? name.toLowerCase() : name)
 
 /**
- * A key holder's reach in one line: the kinds it holds whole by name ("all text records"), plus a
- * count of single records on top; single records alone are named up to three, then counted.
+ * What a key holder can edit, as a sentence: "You can edit its display name and Ethereum address".
+ * Kinds held whole are named ("all of its text records"), with any single records on top counted;
+ * single records alone are named up to three, then counted.
  */
 export function scopeLine(scope: { whole: EditKind[]; textKeys: string[]; coins: number[] }, chainId: number): string {
-  const singles = keyNames(scope, chainId)
+  const defs = [...scope.textKeys.map((k) => textDef(k)), ...scope.coins.map((c) => addressDef(c))]
+  const singles = keyNames(scope, chainId).map((n, i) => inSentence(n, defs[i]))
   if (scope.whole.length) {
-    const more = singles.length ? `, and ${singles.length} more ${singles.length === 1 ? "record" : "records"}` : ""
-    return `Your keys open: ${scope.whole.map((k) => WHOLE_NAMES[k]).join(", ")}${more}`
+    const all = scope.whole.flatMap((k) => WHOLE_NAMES[k] ?? [])
+    const parts = [...(scope.whole.includes("contenthash") ? ["its website"] : []), ...(all.length ? [`all of its ${andList(all)}`] : [])]
+    const more = singles.length ? `, plus ${singles.length} other ${singles.length === 1 ? "record" : "records"}` : ""
+    return `You can edit ${andList(parts)}${more}`
   }
-  return singles.length <= 3 ? `Your keys open: ${singles.join(", ")}` : `Your keys open ${singles.length} records`
+  return singles.length <= 3 ? `You can edit its ${andList(singles)}` : `You can edit ${singles.length} of its records`
 }
 
 /** the records keys for single records open, as people say them: "Display name", "Ethereum address" */
