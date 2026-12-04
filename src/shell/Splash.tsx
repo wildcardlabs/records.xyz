@@ -53,12 +53,12 @@ function FilmMark() {
 function Shapes() {
   return (
     <div aria-hidden className="film-shapes f-in pointer-events-none absolute inset-0 overflow-hidden">
-      <i className="film-drift absolute -top-[12vmin] -left-[16vmin] size-[64vmin] rounded-br-full bg-sun" style={{ "--d": "9s" } as CSSProperties} />
+      <i className="film-drift absolute -top-[12vmin] -left-[16vmin] size-[min(64vmin,30vh)] rounded-br-full bg-sun" style={{ "--d": "9s" } as CSSProperties} />
       <i className="film-drift absolute top-[14vh] -right-[20vmin] h-[60vmin] w-[30vmin] rounded-l-full bg-pink" style={{ "--d": "11s" } as CSSProperties} />
       <i className="film-drift absolute -bottom-[6vmin] -left-[10vmin] size-[46vmin] bg-teal [clip-path:polygon(0_0,0_100%,100%_100%)]" style={{ "--d": "10s" } as CSSProperties} />
       <i className="film-drift absolute -right-[14vmin] -bottom-[14vmin] size-[58vmin] rounded-tl-full bg-primary-d" style={{ "--d": "12s" } as CSSProperties} />
       <i className="film-drift absolute top-[9vh] right-[22vw] size-[7vmin] rounded-full bg-white/90" style={{ "--d": "7s" } as CSSProperties} />
-      <i className="film-drift absolute bottom-[9vh] left-[38vw] size-[5vmin] rounded-full border-[1.4vmin] border-sun" style={{ "--d": "8s" } as CSSProperties} />
+      <i className="film-drift absolute bottom-[5vh] left-[38vw] size-[5vmin] rounded-full border-[1.4vmin] border-sun" style={{ "--d": "8s" } as CSSProperties} />
     </div>
   )
 }
@@ -173,7 +173,7 @@ function Splash() {
               </span>
             ))}
           </h1>
-          <div className={cn("film-cta f-in mt-[2.4vmin]", !settled && "pointer-events-none")}>
+          <div className={cn("film-cta f-in mt-[clamp(18px,5.5vmin,36px)]", !settled && "pointer-events-none")}>
             <Btn size="lg" tone="sun" className={cn("min-w-[min(72vw,320px)]", settled && "animate-pulse-soft")} onClick={(e) => { e.stopPropagation(); go() }}>
               Let's go <Icon name="arrow" className="text-[26px]" />
             </Btn>
