@@ -9,7 +9,7 @@ import { type NameModel, useName } from "../model"
 import { EditNote } from "../EditNote"
 import { PublishDock } from "../PublishDock"
 import { type Quest, useQuests } from "../quests"
-import { DressUp } from "./DressUp"
+import { DressUp, keyNames } from "./DressUp"
 import { ProfileCard } from "./ProfileCard"
 import { QuestCard } from "./QuestCard"
 import { LinksShelf, OtherShelf, PayShelf, SectionsSkeleton, SiteShelf } from "./sections"
@@ -100,7 +100,7 @@ export default function ProfileApp() {
     const block = m.editBlock
     return (
       <Screen key="edit">
-        <TopBar title="Dress Up" art="🪄" sub={m.name} back={`/${m.name}/profile`} />
+        <TopBar title={m.limitedEdit ? "Edit" : "Dress Up"} art={m.limitedEdit ? "🔑" : "🪄"} sub={m.name} back={`/${m.name}/profile`} />
         <div className="col">
           {block && block.kind === "checking" ? (
             <div className="mt-1 grid gap-4">
@@ -154,13 +154,24 @@ export default function ProfileApp() {
         ) : null}
 
         {canEdit && !loading ? (
-          <Hero
-            className="mt-5"
-            art="🪄"
-            title={mine ? "Dress Up Your Name" : `Dress Up ${m.name}`}
-            sub={m.pending.records.length ? `${m.pending.records.length} ${m.pending.records.length === 1 ? "change" : "changes"} ready to publish` : empty ? "It's empty. Let's start!" : nextProfileQuest ? `Next: ${nextProfileQuest.title.toLowerCase()}` : "Picture, bio, links and more"}
-            to={editAt(nextProfileQuest ? QUEST_STEP[nextProfileQuest.id]! : "picture")}
-          />
+          m.limitedEdit ? (
+            // keys for single records: say what they open, and go straight to them
+            <Hero
+              className="mt-5"
+              art="🔑"
+              title={`Edit ${m.name}`}
+              sub={m.pending.records.length ? `${m.pending.records.length} ${m.pending.records.length === 1 ? "change" : "changes"} ready to publish` : `Your keys open: ${keyNames(m.limitedEdit, m.recordsChainId).join(", ")}`}
+              to={editAt("picture")}
+            />
+          ) : (
+            <Hero
+              className="mt-5"
+              art="🪄"
+              title={mine ? "Dress Up Your Name" : `Dress Up ${m.name}`}
+              sub={m.pending.records.length ? `${m.pending.records.length} ${m.pending.records.length === 1 ? "change" : "changes"} ready to publish` : empty ? "It's empty. Let's start!" : nextProfileQuest ? `Next: ${nextProfileQuest.title.toLowerCase()}` : "Picture, bio, links and more"}
+              to={editAt(nextProfileQuest ? QUEST_STEP[nextProfileQuest.id]! : "picture")}
+            />
+          )
         ) : m.checkingEdit && m.isConnected && !loading ? (
           <Skel className="mt-5 h-[128px] !rounded-card" />
         ) : null}

@@ -2,7 +2,7 @@ import * as React from "react"
 import { Check, ImageUp, Plus, Search, X } from "lucide-react"
 import { useConnection, useSignMessage } from "wagmi"
 import { cn } from "cn"
-import { Art, Btn, Chip, Dots, Icon, Note, Round, Skel, Tile, HScroll } from "@/kit"
+import { Art, Btn, Chip, Dots, Icon, Round, Skel, Tile, HScroll } from "@/kit"
 import { sfx } from "@/game"
 import { canonicalKey, withLabel } from "@/lib/ens/profile"
 import { COIN_TYPE_DEFAULT, type RecordDef, addressDef, contenthashDef, isEvmCoinType, searchDefs, textDef } from "@/lib/records"
@@ -374,6 +374,9 @@ type Local = Partial<Record<ImageKind, { url: string; blob: string }>>
 function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; step: StepId; setStep: (s: StepId) => void; onDone: () => void }) {
   // a wallet with keys for single records gets only the steps holding them
   const steps = m.limitedEdit ? STEPS.filter((x) => w.idsFor(x.id).length > 0) : STEPS
+  // for keys for single records, a step is named by the records in it, not by what it's for
+  const named = (id: StepId) => w.idsFor(id).map((d) => { const n = recordTitle(d, m.recordsChainId); return n.charAt(0).toUpperCase() + n.slice(1) })
+  const shortTile = (names: string[]) => (names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0] ?? "")
   const at = Math.max(0, steps.findIndex((s) => s.id === step))
   const s = steps[at] ?? STEPS[0]
   React.useEffect(() => {
@@ -427,8 +430,6 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
       {/* the live preview (the picture step shows it inside its card, next to the picture fields) */}
       {step === "picture" ? null : <LivePreview w={w} name={m.name} local={local} />}
 
-      {m.limitedEdit ? <KeyNote keys={m.limitedEdit} chainId={m.recordsChainId} className={step === "picture" ? "mt-1" : "mt-3"} /> : null}
-
       {/* the six steps */}
       <HScroll role="tablist" aria-label="steps" className={cn("sm:!mx-0 sm:!mb-0 sm:!grid sm:grid-cols-6 sm:!overflow-visible sm:!px-0 sm:!pb-0 sm:![mask-image:none] sm:after:!hidden !pt-2", step === "picture" ? "mt-0" : "mt-3 sm:!mt-4")}>
         {steps.map((x) => {
@@ -438,7 +439,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
             <Tile
               key={x.id}
               art={x.art}
-              title={x.tile}
+              title={m.limitedEdit ? shortTile(named(x.id)) : x.tile}
               tint={x.tint}
               badge={n || undefined}
               hot={n > 0}
@@ -456,8 +457,8 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
             <Art e={s.art} size={40} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="t-h2">{s.title}</h2>
-            <p className="t-small mt-0.5">{s.sub}</p>
+            <h2 className="t-h2">{m.limitedEdit ? named(step).join(", ") : s.title}</h2>
+            {m.limitedEdit ? null : <p className="t-small mt-0.5">{s.sub}</p>}
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2 pl-1">
@@ -504,7 +505,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
           ) : null}
           {at < steps.length - 1 ? (
             <Btn block className="flex-1" onClick={() => go(steps[at + 1].id)}>
-              Next: {steps[at + 1].tile} <Art e={steps[at + 1].art} size={24} />
+              Next: {m.limitedEdit ? shortTile(named(steps[at + 1].id)) : steps[at + 1].tile} <Art e={steps[at + 1].art} size={24} />
             </Btn>
           ) : (
             <Btn block tone="green" className="flex-1" onClick={finish}>
@@ -517,18 +518,16 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
   )
 }
 
-/** what a wallet with keys for single records can edit, said once at the top */
-function KeyNote({ keys, chainId, className }: { keys: { textKeys: string[]; coins: number[] }; chainId: number; className?: string }) {
+/** the records keys for single records open, as people say them: "Display name", "Ethereum address" */
+export function keyNames(keys: { textKeys: string[]; coins: number[] }, chainId: number): string[] {
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
-  const names = [
+  return [
     ...keys.textKeys.map((k) => cap(withLabel(textDef(k), chainId).label)),
-    ...keys.coins.map((c) => { const d = withLabel(addressDef(c), chainId); return `${cap(d.longName ?? d.label)} address` }),
+    ...keys.coins.map((c) => {
+      const d = withLabel(addressDef(c), chainId)
+      return `${cap(d.longName ?? d.label)} address`
+    }),
   ]
-  return (
-    <Note tone="info" art="🔑" className={className} title={`Your keys let you edit ${names.length === 1 ? "one record" : `${names.length} records`}`}>
-      {names.join(", ")}. The owner gave you these; everything else stays theirs.
-    </Note>
-  )
 }
 
 const SCHEMES = [
