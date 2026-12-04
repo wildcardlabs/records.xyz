@@ -22,58 +22,9 @@ type TileProps = {
   className?: string
 }
 
-/**
- * Two soft white circles bleeding off a tile's corners, like the hero cards': a big one and a small one
- * (now and then a ring), each tile its own sizes, corners and strength, so a grid of them never looks
- * stamped. Drawn from the tile's own name, so a tile looks the same on every visit.
- */
-function shapes(seed: string): Record<string, string> {
-  // FNV-1a, then a small generator: the same name always gives the same circles
-  let h = 2166136261
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)
-  const next = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296
-  const between = (lo: number, hi: number) => lo + (hi - lo) * next()
-  const CORNERS = [
-    { v: "top", h: "left", x: -1, y: -1 },
-    { v: "top", h: "right", x: 1, y: -1 },
-    { v: "bottom", h: "left", x: -1, y: 1 },
-    { v: "bottom", h: "right", x: 1, y: 1 },
-  ]
-  const big = Math.floor(next() * 4)
-  // the small one goes in another corner, usually the opposite one
-  const small = next() < 0.65 ? 3 - big : [0, 1, 2, 3].filter((c) => c !== big)[Math.floor(next() * 3)]
-  const place = (k: "a" | "b", c: (typeof CORNERS)[number], off: number) => ({
-    [`--${k}-top`]: c.v === "top" ? "0" : "auto",
-    [`--${k}-bottom`]: c.v === "bottom" ? "0" : "auto",
-    [`--${k}-left`]: c.h === "left" ? "0" : "auto",
-    [`--${k}-right`]: c.h === "right" ? "0" : "auto",
-    // pushed out past the corner by a share of its own size, so wide tiles keep the proportions
-    [`--${k}-move`]: `translate(${c.x * off}%, ${c.y * between(off - 8, off + 8)}%)`,
-  })
-  const ring = next() < 0.3
-  // the big one: usually a large circle off a corner, now and then a broad arc sweeping across
-  const sweep = next() < 0.25
-  const aSize = sweep ? between(150, 175) : between(70, 140)
-  const aOff = sweep ? between(42, 52) : between(14, 38)
-  // bigger circles are fainter, so the tile stays calm
-  const aAlpha = (sweep ? between(0.16, 0.22) : between(0.2, 0.32)) * (aSize > 110 ? 0.85 : 1)
-  // the small one: off its corner, or floating a little way in
-  const bOff = next() < 0.35 ? between(-60, -20) : between(5, 30)
-  return {
-    ...place("a", CORNERS[big], aOff),
-    "--a-size": aSize.toFixed(1),
-    "--a-alpha": aAlpha.toFixed(2),
-    ...place("b", CORNERS[small], bOff),
-    "--b-size": between(18, 48).toFixed(1),
-    "--b-alpha": between(0.16, 0.3).toFixed(2),
-    "--b-ring": ring ? "1" : "0",
-  }
-}
-
 /** One mini app on a shelf: a big 3D picture on a pastel square, its name underneath. */
 function Tile({ art, title, sub, tint = "lilac", badge, hot, to, onClick, disabled, className }: TileProps) {
-  const seed = `${typeof title === "string" ? title : ""}${art}${tint}`
-  const style = React.useMemo(() => ({ "--c": TINTS[tint], ...shapes(seed) }) as React.CSSProperties, [tint, seed])
+  const style = { "--c": TINTS[tint] } as React.CSSProperties
   const body = (
     <>
       {badge !== undefined && badge !== null && badge !== false ? <span className={cn("tile-badge", hot && "hot")}>{badge}</span> : null}
