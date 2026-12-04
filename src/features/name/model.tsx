@@ -102,10 +102,13 @@ function useNameModel(name: string) {
   const stagedTextKeys = React.useMemo(() => Object.keys(drafts.records).filter((id) => id.startsWith("text:")).map((id) => id.slice(5)), [drafts.records])
   const adminBits = drafts.access.reduce((acc, c) => acc | adminBitsFor(c), 0n)
   const accountsAuthority = auth({ data: true })
+  const stagedCoins = React.useMemo(() => Object.keys(drafts.records).map((id) => defFromId(id)).filter((d) => d?.kind === "address").map((d) => Number(d!.arg)), [drafts.records])
   const recordsAuthority = auth({
     data: stagedKinds.has("data"),
     text: stagedKinds.has("text"),
     addr: stagedKinds.has("address"),
+    textKeys: stagedTextKeys,
+    coins: stagedCoins,
     contenthash: stagedKinds.has("contenthash"),
     abi: stagedKinds.has("abi"),
     interface: stagedKinds.has("interface"),
@@ -117,8 +120,29 @@ function useNameModel(name: string) {
   const editAddrAuthority = auth({ addr: true })
   const l2 = useBasename(name, address)
   const l2Target = l2.data
-  const canEditProfile = basename ? !!l2Target?.canWrite : !!(editTextAuthority.data?.canPublish || editAddrAuthority.data?.canPublish)
-  const checkingEdit = basename ? l2.isLoading : editTextAuthority.isLoading || editAddrAuthority.isLoading
+  // who holds keys on the resolver (ENSv2), from the indexer
+  const resolverRoles = useResolverRoles(recordsChainId, data?.resolver, !!data?.capabilities?.roles)
+  // keys for single records (one text key, one coin) this wallet holds on the resolver, from the indexer:
+  // they let it edit just those, where it holds no key for a whole kind
+  const scopedKeys = React.useMemo(() => {
+    const mine = (resolverRoles.data ?? []).filter((r) => r.resource !== "0" && sameAddr(r.address, address))
+    return {
+      textKeys: [...new Set(mine.filter((r) => r.record?.kind === "text" && r.record.key && r.powers.includes("set_text")).map((r) => r.record!.key!))],
+      coins: [...new Set(mine.filter((r) => r.record?.kind === "address" && r.record.coinType !== undefined && r.powers.includes("set_addr")).map((r) => r.record!.coinType!))],
+    }
+  }, [resolverRoles.data, address])
+  const wholeEdit = !!(editTextAuthority.data?.canPublish || editAddrAuthority.data?.canPublish)
+  const limitedEdit = !basename && !wholeEdit && !(sameAddr(owner.data?.owner, address) || sameAddr(owner.data?.manager, address)) && (scopedKeys.textKeys.length > 0 || scopedKeys.coins.length > 0)
+  /** may the connected wallet edit this record? everything, unless all it holds are keys for single records */
+  const mayEdit = (id: string) => {
+    if (!limitedEdit) return true
+    const def = defFromId(id)
+    if (def?.kind === "text") return scopedKeys.textKeys.includes(def.arg as string)
+    if (def?.kind === "address") return scopedKeys.coins.includes(Number(def.arg))
+    return false
+  }
+  const canEditProfile = basename ? !!l2Target?.canWrite : wholeEdit || limitedEdit
+  const checkingEdit = basename ? l2.isLoading : editTextAuthority.isLoading || editAddrAuthority.isLoading || (!!data?.capabilities?.roles && !!address && resolverRoles.isLoading)
   const canPublishAccounts = accountsAuthority.data?.canPublish ?? false
   // while Base is being asked, don't call the name uneditable: the permission check shows instead
   const profileWritable = basename ? l2.isLoading || !!l2Target?.writable : !!data?.capabilities?.profileWrite
@@ -178,7 +202,6 @@ function useNameModel(name: string) {
   const canLink = hasLinks && !!linkAuthority.data?.canPublish
   const defaultRecordId = links.data?.rows.find((r) => r.isDefault)?.recordId ?? "0"
   const myRecordId = effectiveRecord(links.data?.rows.find((r) => !r.isDefault && r.name === name), defaultRecordId)
-  const resolverRoles = useResolverRoles(recordsChainId, data?.resolver, hasRoles)
   // can the connected wallet administer the three record kinds the grant sheet offers?
   const grantAdminNeeds = { adminBits: adminBitsFor({ account: "0x0000000000000000000000000000000000000000", resource: "0", roleBitmap: ((1n << 0n) | (1n << 4n) | (1n << 24n)).toString(), revoke: false, scope: "" }).toString() }
   const adminAuthority = usePublishAuthority(name, recordsChainId, data?.resolver, data?.capabilities, address, owner.data?.owner, owner.data?.manager, grantAdminNeeds)
@@ -334,6 +357,10 @@ function useNameModel(name: string) {
     expired,
     editBlock,
     canEditProfile,
+    /** may the connected wallet edit this record (false outside the keys it holds for single records) */
+    mayEdit,
+    /** all it can edit is single records it holds keys for, listed here */
+    limitedEdit: limitedEdit ? scopedKeys : null,
     checkingEdit,
     profileWritable,
     isOwnerOrManager,

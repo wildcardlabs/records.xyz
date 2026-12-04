@@ -2,7 +2,7 @@ import * as React from "react"
 import { Check, ImageUp, Plus, Search, X } from "lucide-react"
 import { useConnection, useSignMessage } from "wagmi"
 import { cn } from "cn"
-import { Art, Btn, Chip, Dots, Icon, Round, Skel, Tile, HScroll } from "@/kit"
+import { Art, Btn, Chip, Dots, Icon, Note, Round, Skel, Tile, HScroll } from "@/kit"
 import { sfx } from "@/game"
 import { canonicalKey, withLabel } from "@/lib/ens/profile"
 import { COIN_TYPE_DEFAULT, type RecordDef, addressDef, contenthashDef, isEvmCoinType, searchDefs, textDef } from "@/lib/records"
@@ -270,9 +270,9 @@ function RecordSearch({ m, w, only, placeholder, onPick }: { m: NameModel; w: Wa
     return searchDefs(q, 24)
       .filter((d) => (only ? d.kind === only : true) && d.kind !== "data")
       .map((d) => withLabel(d, m.recordsChainId))
-      .filter((d) => !shown.has(d.id) && d.id !== "text:theme")
+      .filter((d) => !shown.has(d.id) && d.id !== "text:theme" && m.mayEdit(d.id))
       .slice(0, 6)
-  }, [q, only, w, m.recordsChainId])
+  }, [q, only, w, m])
   const pick = (d: RecordDef) => {
     setQ("")
     sfx.pop()
@@ -372,13 +372,18 @@ type Local = Partial<Record<ImageKind, { url: string; blob: string }>>
  * reached by tapping its tile; Next stages what was typed and moves on.
  */
 function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; step: StepId; setStep: (s: StepId) => void; onDone: () => void }) {
-  const at = STEPS.findIndex((s) => s.id === step)
-  const s = STEPS[at]
+  // a wallet with keys for single records gets only the steps holding them
+  const steps = m.limitedEdit ? STEPS.filter((x) => w.idsFor(x.id).length > 0) : STEPS
+  const at = Math.max(0, steps.findIndex((s) => s.id === step))
+  const s = steps[at] ?? STEPS[0]
+  React.useEffect(() => {
+    if (steps.length && !steps.some((x) => x.id === step)) setStep(steps[0].id)
+  }, [steps, step, setStep])
   const [focusId, setFocusId] = React.useState<string | null>(null)
   const cardRef = React.useRef<HTMLDivElement>(null)
   const defs = w.idsFor(step)
   const shown = new Set(defs.map((d) => d.id))
-  const addable = addableIds(step).filter((id) => !shown.has(id))
+  const addable = addableIds(step).filter((id) => !shown.has(id) && m.mayEdit(id))
   const [local, setLocal] = React.useState<Local>({})
   const blobs = React.useRef<string[]>([])
   React.useEffect(() => () => blobs.current.forEach((u) => URL.revokeObjectURL(u)), [])
@@ -422,9 +427,11 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
       {/* the live preview (the picture step shows it inside its card, next to the picture fields) */}
       {step === "picture" ? null : <LivePreview w={w} name={m.name} local={local} />}
 
+      {m.limitedEdit ? <KeyNote keys={m.limitedEdit} chainId={m.recordsChainId} className={step === "picture" ? "mt-1" : "mt-3"} /> : null}
+
       {/* the six steps */}
       <HScroll role="tablist" aria-label="steps" className={cn("sm:!mx-0 sm:!mb-0 sm:!grid sm:grid-cols-6 sm:!overflow-visible sm:!px-0 sm:!pb-0 sm:![mask-image:none] sm:after:!hidden !pt-2", step === "picture" ? "mt-0" : "mt-3 sm:!mt-4")}>
-        {STEPS.map((x) => {
+        {steps.map((x) => {
           const n = w.stagedPer[x.id] ?? 0
           const on = x.id === step
           return (
@@ -454,8 +461,8 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2 pl-1">
-          <Dots total={STEPS.length} at={at} />
-          <span className="t-tiny">Step {at + 1} of {STEPS.length}</span>
+          <Dots total={steps.length} at={at} />
+          <span className="t-tiny">Step {at + 1} of {steps.length}</span>
         </div>
 
         <div className="mt-5 grid gap-5">
@@ -470,16 +477,16 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
               {defs.map((d) => (
                 <RecordField key={d.id} def={d} w={w} m={m} focus={focusId === d.id} onUploaded={uploaded} />
               ))}
-              {step === "picture" ? <Swatches w={w} /> : null}
-              {step === "site" ? <SchemePicks w={w} name={m.name} /> : null}
+              {step === "picture" && m.mayEdit("text:theme") ? <Swatches w={w} /> : null}
+              {step === "site" && m.mayEdit(contenthashDef.id) ? <SchemePicks w={w} name={m.name} /> : null}
               {addable.length ? (
                 <div>
                   <p className="mb-2 px-1 text-sub font-semibold">Add more</p>
                   <AddChips ids={addable} m={m} onAdd={(id) => addHere(textDef(id.slice(5)))} />
                 </div>
               ) : null}
-              {step === "pay" ? <RecordSearch m={m} w={w} only="address" placeholder="Find a coin or chain" onPick={addHere} /> : null}
-              {step === "more" ? (
+              {step === "pay" && !m.limitedEdit ? <RecordSearch m={m} w={w} only="address" placeholder="Find a coin or chain" onPick={addHere} /> : null}
+              {step === "more" && !m.limitedEdit ? (
                 <div>
                   <p className="mb-2 px-1 text-sub font-semibold">Add any record</p>
                   <RecordSearch m={m} w={w} placeholder="A key, a coin, or “abi”" onPick={addHere} />
@@ -491,13 +498,13 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
 
         <div className="mt-7 flex items-center gap-3">
           {at > 0 ? (
-            <Round label="Previous step" onClick={() => go(STEPS[at - 1].id)}>
+            <Round label="Previous step" onClick={() => go(steps[at - 1].id)}>
               <Icon name="back" className="text-[26px]" />
             </Round>
           ) : null}
-          {at < STEPS.length - 1 ? (
-            <Btn block className="flex-1" onClick={() => go(STEPS[at + 1].id)}>
-              Next: {STEPS[at + 1].tile} <Art e={STEPS[at + 1].art} size={24} />
+          {at < steps.length - 1 ? (
+            <Btn block className="flex-1" onClick={() => go(steps[at + 1].id)}>
+              Next: {steps[at + 1].tile} <Art e={steps[at + 1].art} size={24} />
             </Btn>
           ) : (
             <Btn block tone="green" className="flex-1" onClick={finish}>
@@ -507,6 +514,20 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
         </div>
       </section>
     </>
+  )
+}
+
+/** what a wallet with keys for single records can edit, said once at the top */
+function KeyNote({ keys, chainId, className }: { keys: { textKeys: string[]; coins: number[] }; chainId: number; className?: string }) {
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
+  const names = [
+    ...keys.textKeys.map((k) => cap(withLabel(textDef(k), chainId).label)),
+    ...keys.coins.map((c) => { const d = withLabel(addressDef(c), chainId); return `${cap(d.longName ?? d.label)} address` }),
+  ]
+  return (
+    <Note tone="info" art="🔑" className={className} title={`Your keys let you edit ${names.length === 1 ? "one record" : `${names.length} records`}`}>
+      {names.join(", ")}. The owner gave you these; everything else stays theirs.
+    </Note>
   )
 }
 

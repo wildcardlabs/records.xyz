@@ -3,6 +3,7 @@ import { ENS_REGISTRY, KIND_ROLE_BITS, NAME_WRAPPER, nameWrapperAbi, permissione
 import type { ResolverCapabilities } from "./capabilities"
 import { fetchBigName, hasBigName } from "./bigname"
 import { CHAINS_KEY } from "@/lib/ensip28"
+import { coinResource, keyResource } from "./roles"
 
 export type NameOwnership = {
   owner: Address | null
@@ -46,7 +47,22 @@ export async function getNameOwner(client: PublicClient, name: string): Promise<
 }
 
 export type PublishAuthority = { canPublish: boolean; via: "roles" | "canModifyName" | "owner" | "none" }
-export type PublishNeeds = { data?: boolean; text?: boolean; addr?: boolean; contenthash?: boolean; abi?: boolean; interface?: boolean; /** staged record links need ROLE_LINK on root */ link?: boolean; /** admin bitmap required for staged access changes (decimal) */ adminBits?: string }
+export type PublishNeeds = {
+  data?: boolean
+  text?: boolean
+  addr?: boolean
+  contenthash?: boolean
+  abi?: boolean
+  interface?: boolean
+  /** staged record links need ROLE_LINK on root */
+  link?: boolean
+  /** admin bitmap required for staged access changes (decimal) */
+  adminBits?: string
+  /** the text keys being written: a key for each of them is enough, without one for all text */
+  textKeys?: string[]
+  /** the coin types being written: likewise, a key for each */
+  coins?: number[]
+}
 
 /**
  * Whether `account` can write ENSIP-28 data records for `name` on its resolver.
@@ -85,7 +101,12 @@ export async function getPublishAuthority(
           const checks = await Promise.all(
             bits.flatMap((bit) => (kind === "data" ? [root(bit), keyed(BigInt(keccak256(toBytes(CHAINS_KEY))), bit)] : [root(bit)]))
           )
-          return checks.some(Boolean)
+          if (checks.some(Boolean)) return true
+          // no key for the whole kind: a key for each record being written will do
+          const scoped = kind === "text" ? (needs.textKeys ?? []).map(keyResource) : kind === "address" ? (needs.coins ?? []).map(coinResource) : []
+          if (!scoped.length) return false
+          const each = await Promise.all(scoped.map((resource) => Promise.all(bits.map((bit) => keyed(resource, bit))).then((r) => r.some(Boolean))))
+          return each.every(Boolean)
         })
       )
       return { canPublish: perKind.every(Boolean), via: "roles" }

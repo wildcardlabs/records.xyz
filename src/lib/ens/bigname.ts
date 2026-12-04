@@ -183,7 +183,13 @@ async function readBigName(chainId: number, name: string): Promise<BigNameRecord
   }
 }
 
-export type BigNameRoleRow = { address: Address; resource: string; powers: string[] }
+export type BigNameRoleRow = {
+  address: Address
+  resource: string
+  powers: string[]
+  /** a key for one record: which one (a text key, or a coin type) */
+  record?: { kind: string; key?: string; coinType?: number }
+}
 
 /** `GET /v1/resolvers/{chainId}/{resolver}/roles`: who holds which roles on a resolver, per resource ("0" = root). */
 export async function fetchResolverRoles(chainId: number, resolver: Address): Promise<BigNameRoleRow[] | null> {
@@ -191,10 +197,15 @@ export async function fetchResolverRoles(chainId: number, resolver: Address): Pr
   const { res } = await indexerGet(chainId, `/resolvers/${chainId}/${resolver.toLowerCase()}/roles?page_size=200`)
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`bigname ${res.status}`)
-  const raw = (await res.json()) as { data?: { address?: string; eac_resource?: string; powers?: string[] }[] }
+  const raw = (await res.json()) as { data?: { address?: string; eac_resource?: string; powers?: string[]; record_resource?: { kind?: string; key?: string; coin_type?: number } | null }[] }
   return (raw.data ?? [])
     .filter((r) => r.address && /^0x[0-9a-fA-F]{40}$/.test(r.address))
-    .map((r) => ({ address: r.address as Address, resource: r.eac_resource ?? "0", powers: r.powers ?? [] }))
+    .map((r) => ({
+      address: r.address as Address,
+      resource: r.eac_resource ?? "0",
+      powers: r.powers ?? [],
+      record: r.record_resource?.kind ? { kind: r.record_resource.kind, key: r.record_resource.key, coinType: r.record_resource.coin_type } : undefined,
+    }))
 }
 
 /**

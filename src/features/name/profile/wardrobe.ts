@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { Tint } from "@/kit"
 import { featuredAddressDefs, profileFromRecordSet, withLabel } from "@/lib/ens/profile"
 import type { RecordSet } from "@/lib/ens/recordset"
-import { type RecordDef, TEXT_SPECS, abiDef, contenthashDef, decodeValue, defFromId, encodeValue, textDef, validateValue } from "@/lib/records"
+import { type RecordDef, TEXT_SPECS, abiDef, addressDef, contenthashDef, decodeValue, defFromId, encodeValue, textDef, validateValue } from "@/lib/records"
 import type { NameModel } from "../model"
 import { imageSrc } from "./site"
 
@@ -207,18 +207,20 @@ export function useWardrobe(m: NameModel) {
       const push = (id: string) => {
         if (seen.has(id)) return
         const def = defFromId(id)
-        if (!editable(def) || stepOf(def) !== step) return
+        if (!editable(def) || stepOf(def) !== step || !m.mayEdit(def.id)) return
         if (def.id === "text:theme") return // the swatches edit it
         seen.add(id)
         out.push(withLabel(def, chainId))
       }
       baseIds(step, chainId).forEach(push)
+      // a wallet with keys for single records sees those records wherever they belong
+      if (m.limitedEdit) [...m.limitedEdit.textKeys.map((k) => textDef(k).id), ...m.limitedEdit.coins.map((c) => addressDef(c).id)].forEach(push)
       Object.keys(current).filter((id) => norm(current[id]) !== "").forEach(push)
       Object.keys(records).forEach(push)
       added.forEach(push)
       return out
     },
-    [chainId, current, records, added]
+    [chainId, current, records, added, m]
   )
 
   /** staged changes per step, for the tile badges */
