@@ -21,11 +21,11 @@ export function Bubble({ art, tint = "lilac", size = 60, badge, className, artCl
  * A big tappable choice card (a radio or checkbox that looks like a toy): a picture, a title and a
  * grey line, a round check that fills when chosen.
  */
-export function Choice({ art, title, sub, on, disabled, onClick, className, children }: { art?: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; on: boolean; disabled?: boolean; onClick: () => void; className?: string; children?: React.ReactNode }) {
+export function Choice({ art, title, sub, on, disabled, onClick, className, children, multi }: { art?: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; on: boolean; disabled?: boolean; onClick: () => void; className?: string; children?: React.ReactNode; multi?: boolean }) {
   return (
     <button
       type="button"
-      role="radio"
+      role={multi ? "checkbox" : "radio"}
       aria-checked={on}
       disabled={disabled}
       onClick={() => {

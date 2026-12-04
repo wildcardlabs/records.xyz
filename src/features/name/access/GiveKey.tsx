@@ -1,8 +1,7 @@
 import * as React from "react"
 import { useConnection } from "wagmi"
-import { type Address, type Hex, encodeFunctionData, getAddress, isAddress } from "viem"
+import { type Address, encodeFunctionData, getAddress, isAddress } from "viem"
 import { normalize } from "viem/ens"
-import { cn } from "cn"
 import { Art, Btn, Dots, Field, Segmented, Sheet } from "@/kit"
 import { sfx } from "@/game"
 import { nameKeyedProfileAbi } from "@/lib/ens/abis"
@@ -10,25 +9,38 @@ import { publicClient } from "@/lib/ens/clients"
 import { dnsName } from "@/lib/ens/links"
 import { featuredAddressDefs } from "@/lib/ens/profile"
 import { TEXT_SPECS } from "@/lib/records"
-import { type Power, ROOT_RESOURCE, bitmapFor, coinResource, keyResource } from "@/lib/ens/roles"
+import { type AccessChange, type Power, ROOT_RESOURCE, bitmapFor, coinResource, describeBitmap, keyResource } from "@/lib/ens/roles"
 import { sameAddr, shortAddr } from "@/lib/format"
 import { useName } from "../model"
 import type { Holder } from "./index"
 import { Choice, Pick } from "./parts"
-import { powerInfo } from "./powers"
 
 type Kind = "text" | "address" | "data" | "link"
-const KINDS: { kind: Kind; power: Power; art: string; title: string; sub: string; all: string; rootOnly?: boolean }[] = [
-  { kind: "text", power: "text", art: "📝", title: "Text records", sub: "Bio, picture, links, any text", all: "all text records" },
-  { kind: "address", power: "address", art: "💰", title: "Payment addresses", sub: "Where people send money, per chain", all: "all payment addresses" },
-  { kind: "data", power: "data", art: "🤝", title: "Proven wallets", sub: "The list of proven wallets", all: "the proven wallets", rootOnly: true },
-  { kind: "link", power: "link", art: "🧩", title: "Shared profile", sub: "Which profile each name shows", all: "which profile each name shows", rootOnly: true },
+const KINDS: { kind: Kind; power: Power; art: string; title: string; sub: string; whole?: boolean }[] = [
+  { kind: "text", power: "text", art: "📝", title: "Text records", sub: "Bio, picture, links, any text" },
+  { kind: "address", power: "address", art: "💰", title: "Payment addresses", sub: "Where people send money, per chain" },
+  { kind: "data", power: "data", art: "🤝", title: "Proven wallets", sub: "The list of proven wallets", whole: true },
+  { kind: "link", power: "link", art: "🧩", title: "Shared profile", sub: "Which profile each name shows", whole: true },
 ]
 
+/** what's picked for one kind: all of it, or some records (text keys or coin types) */
+type Pickings = { on: boolean; scope: "all" | "some"; keys: string[] }
+const NONE: Record<Kind, Pickings> = {
+  text: { on: false, scope: "all", keys: [] },
+  address: { on: false, scope: "all", keys: [] },
+  data: { on: false, scope: "all", keys: [] },
+  link: { on: false, scope: "all", keys: [] },
+}
+
+/** one line of the review: what the person will be able to change, and whether they already can */
+type Line = { art: string; title: string; detail: string; already: boolean }
+
 /**
- * Give a Key: a two-step quest to stage a role grant on the resolver. First who gets it (an address
- * or an ENS name, resolved here), then what it opens: one kind of record, all of them or just one
- * key or chain, and whether it may pass the key on. Grants cover every name on the resolver.
+ * Give a Key, in three steps: who gets it (an address or an ENS name, resolved here); what they can
+ * change, as many kinds as you like, each whole or just some records or chains; then a review of
+ * exactly that before it's added to your changes. Kinds given whole travel as one root grant (and
+ * may come with the power to pass them on); each single record is its own grant. Grants cover every
+ * name on the resolver. Nothing changes until you publish.
  */
 function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange: (o: boolean) => void; holders: Holder[] }) {
   const m = useName()
@@ -38,34 +50,30 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
   const [who, setWho] = React.useState<{ address: Address; name?: string } | null>(null)
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
-  const [kind, setKind] = React.useState<Kind>("text")
-  // "all" or "just one", kept per kind, so visiting a kind that only comes whole doesn't undo a pick elsewhere
-  const [scopes, setScopes] = React.useState<Partial<Record<Kind, "all" | "one">>>({})
-  const [textKey, setTextKey] = React.useState("avatar")
+  const [picks, setPicks] = React.useState<Record<Kind, Pickings>>(NONE)
   const [customKey, setCustomKey] = React.useState("")
-  const [coinType, setCoinType] = React.useState(60)
   const [withAdmin, setWithAdmin] = React.useState(false)
-  const chains = featuredAddressDefs(m.recordsChainId).map((d) => ({ coinType: d.arg as number, label: d.label }))
-  const k = KINDS.find((x) => x.kind === kind)!
-  const scope = k.rootOnly ? "all" : (scopes[kind] ?? "all")
-  const setScope = (v: "all" | "one") => setScopes((s) => ({ ...s, [kind]: v }))
+  const chains = featuredAddressDefs(m.recordsChainId).map((d) => ({ coinType: d.arg as number, label: d.label, longName: d.longName ?? d.label }))
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
+  // as people say them in the review: "Ethereum", "Bitcoin", "Description"
+  const chainLabel = (ct: number) => cap(chains.find((c) => c.coinType === ct)?.longName ?? `coin ${ct}`)
+  const textLabel = (key: string) => cap(TEXT_SPECS.find((t) => t.key === key)?.label ?? key)
 
   const reset = () => {
     setStep(0)
     setInput("")
     setWho(null)
     setError(null)
-    setKind("text")
-    setScopes({})
-    setTextKey("avatar")
+    setPicks(NONE)
     setCustomKey("")
-    setCoinType(60)
     setWithAdmin(false)
   }
   const close = (o: boolean) => {
     onOpenChange(o)
     if (!o) setTimeout(reset, 300)
   }
+  const pick = (kind: Kind, f: (p: Pickings) => Pickings) => setPicks((all) => ({ ...all, [kind]: f(all[kind]) }))
+  const toggleKey = (kind: Kind, key: string) => pick(kind, (p) => ({ ...p, keys: p.keys.includes(key) ? p.keys.filter((k) => k !== key) : [...p.keys, key] }))
 
   async function next() {
     setError(null)
@@ -96,56 +104,97 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
     }
   }
 
-  // the key as it would be staged, or why it can't be
+  // the grants as they'd be staged, and the review lines that describe them
   const plan = React.useMemo(() => {
     if (!who) return null
-    let resource = ROOT_RESOURCE
-    let what = k.all
-    let setter: Hex | undefined
     const dns = dnsName(m.name)
-    if (scope === "one") {
-      if (kind === "text") {
-        const key = textKey === "__custom" ? customKey.trim() : textKey
-        if (!key) return { error: "Type the text key." }
-        resource = keyResource(key)
-        what = `only the ${key} text record`
-        setter = encodeFunctionData({ abi: nameKeyedProfileAbi, functionName: "setText", args: [dns, key, ""] })
-      } else if (kind === "address") {
-        resource = coinResource(coinType)
-        what = `only the ${chains.find((c) => c.coinType === coinType)?.label ?? `coin ${coinType}`} payment address`
-        setter = encodeFunctionData({ abi: nameKeyedProfileAbi, functionName: "setAddress", args: [dns, BigInt(coinType), "0x"] })
+    const keysOf = (p: Pickings, kind: Kind) => (kind === "text" ? [...p.keys.filter((k) => k !== "__custom"), ...(p.keys.includes("__custom") && customKey.trim() ? [customKey.trim()] : [])] : p.keys)
+    const held = holders.find((h) => sameAddr(h.address, who.address))?.keys ?? []
+    const canAlready = (power: Power, resource: bigint, admin: boolean) =>
+      held.some((k) => (k.scope.root || k.resource === resource.toString()) && k.powers.includes(power) && (!admin || k.admin.includes(power)))
+
+    const wholePowers: Power[] = []
+    const changes: AccessChange[] = []
+    const lines: Line[] = []
+    let incomplete: string | null = null
+    for (const k of KINDS) {
+      const p = picks[k.kind]
+      if (!p.on) continue
+      if (k.whole || p.scope === "all") {
+        wholePowers.push(k.power)
+        continue
       }
+      const keys = keysOf(p, k.kind)
+      if (!keys.length) {
+        incomplete = k.kind === "text" ? "Pick the text records, or choose All." : "Pick the chains, or choose All."
+        continue
+      }
+      const names: string[] = []
+      let allHeld = true
+      for (const key of keys) {
+        const resource = k.kind === "text" ? keyResource(key) : coinResource(Number(key))
+        const label = k.kind === "text" ? textLabel(key) : chainLabel(Number(key))
+        names.push(label)
+        if (canAlready(k.power, resource, false)) continue
+        allHeld = false
+        changes.push({
+          account: who.address,
+          resource: resource.toString(),
+          roleBitmap: bitmapFor([k.power], false).toString(),
+          revoke: false,
+          scope: k.kind === "text" ? `Only the ${key} text record` : `Only the ${label} payment address`,
+          setter:
+            k.kind === "text"
+              ? encodeFunctionData({ abi: nameKeyedProfileAbi, functionName: "setText", args: [dns, key, ""] })
+              : encodeFunctionData({ abi: nameKeyedProfileAbi, functionName: "setAddress", args: [dns, BigInt(key), "0x"] }),
+        })
+      }
+      lines.push({ art: k.art, title: k.title, detail: `Only ${names.join(", ")}`, already: allHeld })
     }
-    // the resolver derives one-key grants from the setter and never adds the admin bit to them
-    const admin = withAdmin && scope === "all"
-    const has = holders.find((h) => sameAddr(h.address, who.address))?.keys.find((x) => x.resource === resource.toString() || x.scope.root)
-    const already = has && has.powers.includes(k.power) && (!admin || has.admin.includes(k.power))
-    return {
-      error: already ? `${who.name ?? shortAddr(who.address, 4)} already has this key.` : null,
-      change: {
+
+    // the kinds given whole: one grant on the root, merged with any already staged for this person
+    const admin = withAdmin && wholePowers.length > 0
+    const missing = wholePowers.filter((pw) => !canAlready(pw, ROOT_RESOURCE, admin))
+    // the whole kinds lead the review, in the order they're offered
+    lines.unshift(
+      ...KINDS.filter((k) => wholePowers.includes(k.power)).map((k) => ({ art: k.art, title: k.title, detail: admin ? "All of them, and can give this to others" : "All of them", already: !missing.includes(k.power) })),
+    )
+    if (missing.length) {
+      const staged = m.drafts.access.find((c) => !c.revoke && sameAddr(c.account, who.address) && BigInt(c.resource) === ROOT_RESOURCE)
+      const bits = bitmapFor(missing, admin) | (staged ? BigInt(staged.roleBitmap) : 0n)
+      const { powers, admin: adminPowers } = describeBitmap(bits)
+      const names = (list: Power[]) => KINDS.filter((k) => list.includes(k.power)).map((k) => k.title.toLowerCase()).join(", ")
+      // say which of them it may pass on, when that's not all of them
+      const passOn = !adminPowers.length ? "" : adminPowers.length === powers.length ? " · can give them to others" : ` · can give ${names(adminPowers)} to others`
+      changes.unshift({
         account: who.address,
-        resource: resource.toString(),
-        roleBitmap: bitmapFor([k.power], admin).toString(),
+        resource: ROOT_RESOURCE.toString(),
+        roleBitmap: bits.toString(),
         revoke: false,
-        scope: `${what[0].toUpperCase()}${what.slice(1)}${admin ? " · can give it to others" : ""}`,
-        setter,
-      },
-      what,
-      admin,
+        scope: `All ${names(powers)}${passOn}`,
+      })
     }
-  }, [who, scope, kind, textKey, customKey, coinType, withAdmin, holders, k, chains, m.name])
+    return { changes, lines, incomplete }
+  }, [who, picks, customKey, withAdmin, holders, m.name, m.drafts.access, chains])
+
+  const anyPicked = Object.values(picks).some((p) => p.on)
+  const anyWhole = KINDS.some((k) => picks[k.kind].on && (k.whole || picks[k.kind].scope === "all"))
+  const nothingNew = !!plan && plan.lines.length > 0 && plan.changes.length === 0
 
   const stage = () => {
-    if (!plan || plan.error || !plan.change) return
-    m.drafts.addAccess(plan.change)
+    if (!plan || !plan.changes.length) return
+    for (const c of plan.changes) m.drafts.addAccess(c)
     sfx.yay()
     close(false)
   }
 
+  const whoLabel = who?.name ?? shortAddr(who?.address ?? "0x", 4)
+  const sub = step === 0 ? "Who should be able to edit?" : step === 1 ? `What can ${whoLabel} change?` : "Check it before you add it"
+
   return (
-    <Sheet open={open} onOpenChange={close} title="Give a Key" art="🔑" sub={step === 0 ? "Who should be able to edit?" : `What can ${who?.name ?? shortAddr(who?.address ?? "0x", 4)} change?`}>
+    <Sheet open={open} onOpenChange={close} title="Give a Key" art="🔑" sub={sub}>
       <div className="mb-4 flex justify-center">
-        <Dots total={2} at={step} />
+        <Dots total={3} at={step} />
       </div>
       {step === 0 ? (
         <form
@@ -156,9 +205,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
           }}
         >
           <Field label="Wallet address or name" placeholder="0x… or alice.eth" value={input} autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={(e) => setInput(e.target.value)} error={error} inputClassName="tabular" />
-          {me && !input ? (
-            <p className="t-small px-1">Tip: give one to a second wallet of yours, in case you lose one.</p>
-          ) : null}
+          {me && !input ? <p className="t-small px-1">Tip: give one to a second wallet of yours, in case you lose one.</p> : null}
           <Btn type="submit" block size="lg" disabled={busy || !input.trim()}>{busy ? "Looking it up…" : "Next"}</Btn>
         </form>
       ) : (
@@ -172,80 +219,86 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
             <Btn size="sm" tone="white" onClick={() => setStep(0)}>Change</Btn>
           </div>
 
-          <div role="radiogroup" aria-label="what it can change" className="grid gap-2">
-            {KINDS.map((x) => (
-              <Choice
-                key={x.kind}
-                art={x.art}
-                title={x.title}
-                sub={x.sub}
-                on={kind === x.kind}
-                onClick={() => setKind(x.kind)}
-              />
-            ))}
-          </div>
-
-          <div>
-            <div className="mb-2 px-1 text-sub font-semibold">Which ones?</div>
-            <Segmented
-              value={scope}
-              onChange={(v) => !(v === "one" && k.rootOnly) && setScope(v)}
-              options={[
-                { value: "all", label: "All of them" },
-                { value: "one", label: "Just one" },
-              ]}
-            />
-            {k.rootOnly ? <p className="t-small mt-2 px-1">{k.title} can only be given all at once.</p> : null}
-            {scope === "one" && kind === "text" ? (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {TEXT_SPECS.map((f) => (
-                  <Pick key={f.key} on={textKey === f.key} onClick={() => setTextKey(f.key)}>{f.label}</Pick>
-                ))}
-                <Pick on={textKey === "__custom"} onClick={() => setTextKey("__custom")}>Other…</Pick>
-                {textKey === "__custom" ? <Field className="w-full" placeholder="key, e.g. com.linkedin" value={customKey} autoCapitalize="none" spellCheck={false} onChange={(e) => setCustomKey(e.target.value)} /> : null}
+          {step === 1 ? (
+            <>
+              <div className="grid gap-2" aria-label="what they can change">
+                <p className="px-1 text-sub font-semibold">Pick as many as you like</p>
+                {KINDS.map((k) => {
+                  const p = picks[k.kind]
+                  return (
+                    <div key={k.kind} className="grid gap-2">
+                      <Choice multi art={k.art} title={k.title} sub={k.whole ? `${k.sub}. Given whole.` : k.sub} on={p.on} onClick={() => pick(k.kind, (x) => ({ ...x, on: !x.on }))} />
+                      {p.on && !k.whole ? (
+                        <div className="ml-3 grid gap-3 border-l-[3px] border-lilac pl-3">
+                          <Segmented
+                            value={p.scope}
+                            onChange={(v) => pick(k.kind, (x) => ({ ...x, scope: v }))}
+                            options={[
+                              { value: "all", label: "All of them" },
+                              { value: "some", label: "Pick some" },
+                            ]}
+                          />
+                          {p.scope === "some" && k.kind === "text" ? (
+                            <div className="flex flex-wrap gap-2">
+                              {TEXT_SPECS.map((f) => (
+                                <Pick key={f.key} on={p.keys.includes(f.key)} onClick={() => toggleKey("text", f.key)}>{f.label}</Pick>
+                              ))}
+                              <Pick on={p.keys.includes("__custom")} onClick={() => toggleKey("text", "__custom")}>Other…</Pick>
+                              {p.keys.includes("__custom") ? <Field className="w-full" placeholder="key, e.g. com.linkedin" value={customKey} autoCapitalize="none" spellCheck={false} onChange={(e) => setCustomKey(e.target.value)} /> : null}
+                            </div>
+                          ) : null}
+                          {p.scope === "some" && k.kind === "address" ? (
+                            <div className="flex flex-wrap gap-2">
+                              {chains.map((c) => (
+                                <Pick key={c.coinType} on={p.keys.includes(String(c.coinType))} onClick={() => toggleKey("address", String(c.coinType))}>{c.label}</Pick>
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  )
+                })}
               </div>
-            ) : null}
-            {scope === "one" && kind === "address" ? (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {chains.map((c) => (
-                  <Pick key={c.coinType} on={coinType === c.coinType} onClick={() => setCoinType(c.coinType)}>{c.label}</Pick>
-                ))}
-              </div>
-            ) : null}
-          </div>
 
-          {scope === "all" ? (
-            <Choice art="👑" title="It can give this key to others" sub="And take it back from them" on={withAdmin} onClick={() => setWithAdmin((v) => !v)} />
+              {anyWhole ? (
+                <Choice multi art="👑" title="They can give these to others" sub="Only what's given whole: all text records, all payment addresses, proven wallets, shared profile" on={withAdmin} onClick={() => setWithAdmin((v) => !v)} />
+              ) : null}
+
+              {plan?.incomplete ? <p className="rounded-inner bg-err-bg p-3 text-sub font-semibold text-err">{plan.incomplete}</p> : null}
+
+              <div className="grid grid-cols-[auto_1fr] gap-3">
+                <Btn tone="white" onClick={() => setStep(0)}>Back</Btn>
+                <Btn onClick={() => { sfx.pop(); setStep(2) }} disabled={!anyPicked || !!plan?.incomplete}>Review</Btn>
+              </div>
+            </>
           ) : (
-            <p className="t-small px-1">A key for one record can't be given to others.</p>
+            <>
+              <div className="rounded-inner bg-butter p-4">
+                <p className="text-body font-semibold">{whoLabel} will be able to change:</p>
+                <ul className="mt-3 grid gap-3">
+                  {plan?.lines.map((l) => (
+                    <li key={l.title} className="flex items-start gap-2.5">
+                      <Art e={l.art} size={26} className="mt-0.5 shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block text-sub font-semibold">{l.title}</span>
+                        <span className="t-small block">{l.detail}{l.already ? " · they already can" : ""}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="t-small mt-3">On every name that uses this resolver.</p>
+              </div>
+              {nothingNew ? <p className="rounded-inner bg-err-bg p-3 text-sub font-semibold text-err">{whoLabel} can already change all of this.</p> : null}
+              <div className="grid grid-cols-[auto_1fr] gap-3">
+                <Btn tone="white" onClick={() => setStep(1)}>Back</Btn>
+                <Btn onClick={stage} disabled={!plan || !plan.changes.length}>
+                  <Art e="🔑" size={22} /> {plan && plan.lines.length > 1 ? "Add the keys" : "Add the key"}
+                </Btn>
+              </div>
+              <p className="t-small -mt-2 text-center">Nothing changes until you publish.</p>
+            </>
           )}
-
-          {plan ? (
-            <div className={cn("rounded-inner p-4", plan.error ? "bg-err-bg" : "bg-butter")}>
-              {plan.error ? (
-                <p className="text-sub font-semibold text-err">{plan.error}</p>
-              ) : (
-                <>
-                  <div className="flex items-start gap-2.5 text-body font-semibold leading-snug">
-                    <Art e={powerInfo(k.power).art} size={24} className="mt-0.5" />
-                    <span>
-                      {who?.name ?? shortAddr(who!.address, 4)} can change {plan.what}
-                      {plan.admin ? ", and give this key to others" : ""}.
-                    </span>
-                  </div>
-                  <p className="t-small mt-1.5 pl-[34px]">Works on every name that uses this resolver.</p>
-                </>
-              )}
-            </div>
-          ) : null}
-
-          <div className="grid grid-cols-[auto_1fr] gap-3">
-            <Btn tone="white" onClick={() => setStep(0)}>Back</Btn>
-            <Btn onClick={stage} disabled={!plan || !!plan.error}>
-              <Art e="🔑" size={22} /> Add the key
-            </Btn>
-          </div>
-          <p className="t-small -mt-2 text-center">Nothing changes until you publish.</p>
         </div>
       )}
     </Sheet>
