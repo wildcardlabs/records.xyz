@@ -54,6 +54,9 @@ export type PendingRow = {
 }
 
 /** Where a group's transaction is. */
+/** the record kinds the profile editor writes, as a key may open them */
+export type EditKind = "text" | "address" | "contenthash" | "abi" | "interface"
+
 export type PublishState = {
   sending: boolean
   mining: boolean
@@ -116,33 +119,51 @@ function useNameModel(name: string) {
   const accessAuthority = auth({ adminBits: adminBits ? adminBits.toString() : undefined })
   const linkAuthority = auth({ link: true })
   // may the connected wallet change any profile record? (v1: owner or manager; v2: a text or address role)
+  // the record kinds the profile editor writes, and whether this wallet holds a key for each kind whole
   const editTextAuthority = auth({ text: true })
   const editAddrAuthority = auth({ addr: true })
+  const editSiteAuthority = auth({ contenthash: true })
+  const editAbiAuthority = auth({ abi: true })
+  const editIfaceAuthority = auth({ interface: true })
+  const wholeChecks = [
+    ["text", editTextAuthority],
+    ["address", editAddrAuthority],
+    ["contenthash", editSiteAuthority],
+    ["abi", editAbiAuthority],
+    ["interface", editIfaceAuthority],
+  ] as const
   const l2 = useBasename(name, address)
   const l2Target = l2.data
   // who holds keys on the resolver (ENSv2), from the indexer
-  const resolverRoles = useResolverRoles(recordsChainId, data?.resolver, !!data?.capabilities?.roles)
-  // keys for single records (one text key, one coin) this wallet holds on the resolver, from the indexer:
-  // they let it edit just those, where it holds no key for a whole kind
-  const scopedKeys = React.useMemo(() => {
+  const roles = !!data?.capabilities?.roles
+  const resolverRoles = useResolverRoles(recordsChainId, data?.resolver, roles)
+  const ownerish = sameAddr(owner.data?.owner, address) || sameAddr(owner.data?.manager, address)
+  /**
+   * What a key holder (not the owner or manager) may edit on an ENSv2 resolver: the kinds it holds a
+   * key for whole, and the single records it holds keys for (one text key, one coin; from the
+   * indexer), those not already covered by a whole kind. Null for owners, managers and everyone else.
+   */
+  const keyScope = React.useMemo(() => {
+    if (basename || !roles || ownerish || !address) return null
+    const whole = wholeChecks.filter(([, a]) => a.data?.canPublish).map(([k]) => k as EditKind)
     const mine = (resolverRoles.data ?? []).filter((r) => r.resource !== "0" && sameAddr(r.address, address))
-    return {
-      textKeys: [...new Set(mine.filter((r) => r.record?.kind === "text" && r.record.key && r.powers.includes("set_text")).map((r) => r.record!.key!))],
-      coins: [...new Set(mine.filter((r) => r.record?.kind === "address" && r.record.coinType !== undefined && r.powers.includes("set_addr")).map((r) => r.record!.coinType!))],
-    }
-  }, [resolverRoles.data, address])
-  const wholeEdit = !!(editTextAuthority.data?.canPublish || editAddrAuthority.data?.canPublish)
-  const limitedEdit = !basename && !wholeEdit && !(sameAddr(owner.data?.owner, address) || sameAddr(owner.data?.manager, address)) && (scopedKeys.textKeys.length > 0 || scopedKeys.coins.length > 0)
-  /** may the connected wallet edit this record? everything, unless all it holds are keys for single records */
+    const textKeys = whole.includes("text") ? [] : [...new Set(mine.filter((r) => r.record?.kind === "text" && r.record.key && r.powers.includes("set_text")).map((r) => r.record!.key!))]
+    const coins = whole.includes("address") ? [] : [...new Set(mine.filter((r) => r.record?.kind === "address" && r.record.coinType !== undefined && r.powers.includes("set_addr")).map((r) => r.record!.coinType!))]
+    return whole.length || textKeys.length || coins.length ? { whole, textKeys, coins } : null
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [basename, roles, ownerish, address, resolverRoles.data, ...wholeChecks.map(([, a]) => a.data?.canPublish)])
+  /** may the connected wallet edit this record? everything, unless it's a key holder: then what its keys open */
   const mayEdit = (id: string) => {
-    if (!limitedEdit) return true
+    if (!keyScope) return true
     const def = defFromId(id)
-    if (def?.kind === "text") return scopedKeys.textKeys.includes(def.arg as string)
-    if (def?.kind === "address") return scopedKeys.coins.includes(Number(def.arg))
+    if (!def) return false
+    if ((keyScope.whole as string[]).includes(def.kind)) return true
+    if (def.kind === "text") return keyScope.textKeys.includes(def.arg as string)
+    if (def.kind === "address") return keyScope.coins.includes(Number(def.arg))
     return false
   }
-  const canEditProfile = basename ? !!l2Target?.canWrite : wholeEdit || limitedEdit
-  const checkingEdit = basename ? l2.isLoading : editTextAuthority.isLoading || editAddrAuthority.isLoading || (!!data?.capabilities?.roles && !!address && resolverRoles.isLoading)
+  const canEditProfile = basename ? !!l2Target?.canWrite : wholeChecks.some(([, a]) => a.data?.canPublish) || !!keyScope
+  const checkingEdit = basename ? l2.isLoading : wholeChecks.some(([, a]) => a.isLoading) || (roles && !!address && resolverRoles.isLoading)
   const canPublishAccounts = accountsAuthority.data?.canPublish ?? false
   // while Base is being asked, don't call the name uneditable: the permission check shows instead
   const profileWritable = basename ? l2.isLoading || !!l2Target?.writable : !!data?.capabilities?.profileWrite
@@ -359,8 +380,8 @@ function useNameModel(name: string) {
     canEditProfile,
     /** may the connected wallet edit this record (false outside the keys it holds for single records) */
     mayEdit,
-    /** all it can edit is single records it holds keys for, listed here */
-    limitedEdit: limitedEdit ? scopedKeys : null,
+    /** a key holder's reach: the kinds it holds whole and the single records it holds keys for */
+    keyScope,
     checkingEdit,
     profileWritable,
     isOwnerOrManager,

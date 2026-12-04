@@ -9,7 +9,7 @@ import { COIN_TYPE_DEFAULT, type RecordDef, addressDef, contenthashDef, isEvmCoi
 import { Link } from "react-router-dom"
 import { ACCEPT, type ImageKind, fitImage, uploadImage } from "@/lib/imageUpload"
 import { isRedirectSite } from "@/lib/ens/redirect"
-import type { NameModel } from "../model"
+import type { EditKind, NameModel } from "../model"
 import { ProfileCard } from "./ProfileCard"
 import { ChainBadge, ContentMark, SocialMark, contentTint, socialTint } from "./marks"
 import { isHexColor, recordTitle, sentence, siteFor, siteKind } from "./site"
@@ -372,11 +372,14 @@ type Local = Partial<Record<ImageKind, { url: string; blob: string }>>
  * reached by tapping its tile; Next stages what was typed and moves on.
  */
 function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; step: StepId; setStep: (s: StepId) => void; onDone: () => void }) {
-  // a wallet with keys for single records gets only the steps holding them
-  const steps = m.limitedEdit ? STEPS.filter((x) => w.idsFor(x.id).length > 0) : STEPS
-  // for keys for single records, a step is named by the records in it, not by what it's for
+  // a key holder gets only the steps holding what its keys open
+  const scope = m.keyScope
+  const steps = scope ? STEPS.filter((x) => w.idsFor(x.id).length > 0) : STEPS
+  // a step a key holder sees only some of is named by the records in it; one its keys open whole keeps its name
   const named = (id: StepId) => w.idsFor(id).map((d) => { const n = recordTitle(d, m.recordsChainId); return n.charAt(0).toUpperCase() + n.slice(1) })
+  const partial = (id: StepId) => !!scope && w.idsFor(id).some((d) => !(scope.whole as string[]).includes(d.kind))
   const shortTile = (names: string[]) => (names.length > 1 ? `${names[0]} +${names.length - 1}` : names[0] ?? "")
+  const tileOf = (x: (typeof STEPS)[number]) => (partial(x.id) ? shortTile(named(x.id)) : x.tile)
   const at = Math.max(0, steps.findIndex((s) => s.id === step))
   const s = steps[at] ?? STEPS[0]
   React.useEffect(() => {
@@ -439,7 +442,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
             <Tile
               key={x.id}
               art={x.art}
-              title={m.limitedEdit ? shortTile(named(x.id)) : x.tile}
+              title={tileOf(x)}
               tint={x.tint}
               badge={n || undefined}
               hot={n > 0}
@@ -457,8 +460,8 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
             <Art e={s.art} size={40} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="t-h2">{m.limitedEdit ? named(step).join(", ") : s.title}</h2>
-            {m.limitedEdit ? null : <p className="t-small mt-0.5">{s.sub}</p>}
+            <h2 className="t-h2">{partial(step) ? named(step).join(", ") : s.title}</h2>
+            {partial(step) ? null : <p className="t-small mt-0.5">{s.sub}</p>}
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2 pl-1">
@@ -486,8 +489,8 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
                   <AddChips ids={addable} m={m} onAdd={(id) => addHere(textDef(id.slice(5)))} />
                 </div>
               ) : null}
-              {step === "pay" && !m.limitedEdit ? <RecordSearch m={m} w={w} only="address" placeholder="Find a coin or chain" onPick={addHere} /> : null}
-              {step === "more" && !m.limitedEdit ? (
+              {step === "pay" && (!scope || scope.whole.includes("address")) ? <RecordSearch m={m} w={w} only="address" placeholder="Find a coin or chain" onPick={addHere} /> : null}
+              {step === "more" && (!scope || scope.whole.length > 0) ? (
                 <div>
                   <p className="mb-2 px-1 text-sub font-semibold">Add any record</p>
                   <RecordSearch m={m} w={w} placeholder="A key, a coin, or “abi”" onPick={addHere} />
@@ -505,7 +508,7 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
           ) : null}
           {at < steps.length - 1 ? (
             <Btn block className="flex-1" onClick={() => go(steps[at + 1].id)}>
-              Next: {m.limitedEdit ? shortTile(named(steps[at + 1].id)) : steps[at + 1].tile} <Art e={steps[at + 1].art} size={24} />
+              Next: {tileOf(steps[at + 1])} <Art e={steps[at + 1].art} size={24} />
             </Btn>
           ) : (
             <Btn block tone="green" className="flex-1" onClick={finish}>
@@ -516,6 +519,21 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
       </section>
     </>
   )
+}
+
+const WHOLE_NAMES: Record<EditKind, string> = { text: "all text records", address: "all payment addresses", contenthash: "the website", abi: "contract ABIs", interface: "contract interfaces" }
+
+/**
+ * A key holder's reach in one line: the kinds it holds whole by name ("all text records"), plus a
+ * count of single records on top; single records alone are named up to three, then counted.
+ */
+export function scopeLine(scope: { whole: EditKind[]; textKeys: string[]; coins: number[] }, chainId: number): string {
+  const singles = keyNames(scope, chainId)
+  if (scope.whole.length) {
+    const more = singles.length ? `, and ${singles.length} more ${singles.length === 1 ? "record" : "records"}` : ""
+    return `Your keys open: ${scope.whole.map((k) => WHOLE_NAMES[k]).join(", ")}${more}`
+  }
+  return singles.length <= 3 ? `Your keys open: ${singles.join(", ")}` : `Your keys open ${singles.length} records`
 }
 
 /** the records keys for single records open, as people say them: "Display name", "Ethereum address" */

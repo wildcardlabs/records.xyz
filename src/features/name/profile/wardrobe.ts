@@ -214,7 +214,7 @@ export function useWardrobe(m: NameModel) {
       }
       baseIds(step, chainId).forEach(push)
       // a wallet with keys for single records sees those records wherever they belong
-      if (m.limitedEdit) [...m.limitedEdit.textKeys.map((k) => textDef(k).id), ...m.limitedEdit.coins.map((c) => addressDef(c).id)].forEach(push)
+      if (m.keyScope) [...m.keyScope.textKeys.map((k) => textDef(k).id), ...m.keyScope.coins.map((c) => addressDef(c).id)].forEach(push)
       Object.keys(current).filter((id) => norm(current[id]) !== "").forEach(push)
       Object.keys(records).forEach(push)
       added.forEach(push)

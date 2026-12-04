@@ -9,7 +9,7 @@ import { type NameModel, useName } from "../model"
 import { EditNote } from "../EditNote"
 import { PublishDock } from "../PublishDock"
 import { type Quest, useQuests } from "../quests"
-import { DressUp, keyNames } from "./DressUp"
+import { DressUp, scopeLine } from "./DressUp"
 import { ProfileCard } from "./ProfileCard"
 import { QuestCard } from "./QuestCard"
 import { LinksShelf, OtherShelf, PayShelf, SectionsSkeleton, SiteShelf } from "./sections"
@@ -100,7 +100,7 @@ export default function ProfileApp() {
     const block = m.editBlock
     return (
       <Screen key="edit">
-        <TopBar title={m.limitedEdit ? "Edit" : "Dress Up"} art={m.limitedEdit ? "🔑" : "🪄"} sub={m.name} back={`/${m.name}/profile`} />
+        <TopBar title={m.keyScope ? "Edit" : "Dress Up"} art={m.keyScope ? "🔑" : "🪄"} sub={m.name} back={`/${m.name}/profile`} />
         <div className="col">
           {block && block.kind === "checking" ? (
             <div className="mt-1 grid gap-4">
@@ -154,13 +154,13 @@ export default function ProfileApp() {
         ) : null}
 
         {canEdit && !loading ? (
-          m.limitedEdit ? (
+          m.keyScope ? (
             // keys for single records: say what they open, and go straight to them
             <Hero
               className="mt-5"
               art="🔑"
               title={`Edit ${m.name}`}
-              sub={m.pending.records.length ? `${m.pending.records.length} ${m.pending.records.length === 1 ? "change" : "changes"} ready to publish` : `Your keys open: ${keyNames(m.limitedEdit, m.recordsChainId).join(", ")}`}
+              sub={m.pending.records.length ? `${m.pending.records.length} ${m.pending.records.length === 1 ? "change" : "changes"} ready to publish` : scopeLine(m.keyScope, m.recordsChainId)}
               to={editAt("picture")}
             />
           ) : (
