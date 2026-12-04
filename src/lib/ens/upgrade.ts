@@ -121,7 +121,9 @@ export type UpgradePlan = {
   dropped: string[]
   /** the v1 manager, when it isn't the holder: it loses access */
   manager: Address | null
-  /** when the name runs out on ENSv2 (its reservation) */
+  /** when the name runs out now, on ENSv1 */
+  v1Expiry: number
+  /** when it runs out once upgraded: its ENSv2 reservation, which added 62 days to the v1 date */
   expiry: number
 }
 
@@ -223,6 +225,7 @@ export async function checkUpgrade(client: PublicClient, name: string, account: 
       dropped,
       // an unwrapped name's registry owner is its manager; wrapped names have none apart from the holder
       manager: !wrapped && !isAddressEqual(registryOwner, holder) && !isAddressEqual(registryOwner, zeroAddress) ? registryOwner : null,
+      v1Expiry: Number(expires),
       expiry: Number(state.expiry),
     },
   }

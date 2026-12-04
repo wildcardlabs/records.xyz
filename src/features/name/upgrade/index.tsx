@@ -90,7 +90,7 @@ function Ready({ plan, onUpgrade }: { plan: UpgradePlan; onUpgrade: () => void }
           <Art e="🌟" size={52} />
           <div>
             <h2 className="t-h2">Move {plan.name} to ENSv2</h2>
-            <p className="t-small mt-0.5">The new home for ENS names. It keeps its expiry, until {fmtDate(plan.expiry)}.</p>
+            <p className="t-small mt-0.5">The new home for ENS names.</p>
           </div>
         </div>
 
@@ -133,6 +133,8 @@ function Ready({ plan, onUpgrade }: { plan: UpgradePlan; onUpgrade: () => void }
         <Facts
           className="mt-5"
           items={[
+            { label: "Expires now", value: fmtDate(plan.v1Expiry) },
+            { label: "On ENSv2", value: <>{fmtDate(plan.expiry)} <span className="font-medium text-ok">+{bonusDays(plan)} days</span></> },
             { label: "Signatures", value: steps === 1 ? "One" : "One with a wallet that batches, else two" },
             { label: "Cost", value: "Network fee only" },
           ]}
@@ -159,6 +161,9 @@ function Ready({ plan, onUpgrade }: { plan: UpgradePlan; onUpgrade: () => void }
     </>
   )
 }
+
+/** the days ENSv2's reservation adds to the v1 date (62 at launch) */
+const bonusDays = (plan: UpgradePlan) => Math.round((plan.expiry - plan.v1Expiry) / 86_400)
 
 const StepNo = ({ n }: { n: number }) => <span className="grid size-8 shrink-0 place-items-center rounded-full bg-lilac text-sub font-bold text-primary-d">{n}</span>
 

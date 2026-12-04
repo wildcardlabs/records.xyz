@@ -74,6 +74,9 @@ describe.runIf(process.env.LIVE === "1")("upgrading to ENSv2, simulated on mainn
       const [state] = [decodeFunctionResult({ abi: stateAbi, functionName: "getState", data: out[base].returnData })]
       expect(state.status).toBe(V2_STATUS.registered)
       expect(isAddressEqual(state.latestOwner, holder)).toBe(true)
+      // it runs to its reservation: the v1 date plus the 62 days ENSv2 added
+      expect(Number(state.expiry)).toBe(plan.expiry)
+      expect(plan.expiry - plan.v1Expiry).toBe(62 * 86_400)
       const v1Owner = decodeFunctionResult({ abi: registryAbi, functionName: "owner", data: out[base + 1].returnData }) as Address
       expect(isAddressEqual(v1Owner, UPGRADE.graveyard)).toBe(true)
       // every record, back through the resolver the plan chose

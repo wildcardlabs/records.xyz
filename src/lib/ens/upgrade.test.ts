@@ -19,6 +19,7 @@ const plan = (p: Partial<UpgradePlan>): UpgradePlan => ({
   records: { "text:description": "gm" },
   dropped: [],
   manager: null,
+  v1Expiry: 2_000_000_000 - 62 * 86_400,
   expiry: 2_000_000_000,
   ...p,
 })
