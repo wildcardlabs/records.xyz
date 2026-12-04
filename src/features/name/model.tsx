@@ -5,7 +5,7 @@ import type { Address } from "viem"
 import { type AccountKind, useRecord, recordQueryKey } from "@/hooks/useRecord"
 import { useBasename } from "@/hooks/useBasename"
 import { BASE_CHAIN, baseClient, isBasename } from "@/lib/ens/basenames"
-import { forgetBigName } from "@/lib/ens/bigname"
+import { forgetBigName, hasBigName, waitForIndexer } from "@/lib/ens/bigname"
 import { useNameOwner } from "@/hooks/useNameOwner"
 import { useRenewInfo } from "@/hooks/useRenew"
 import { isEthSecondLevel } from "@/lib/ens/renew"
@@ -54,7 +54,15 @@ export type PendingRow = {
 }
 
 /** Where a group's transaction is. */
-export type PublishState = { sending: boolean; mining: boolean; blocked: boolean; txHash?: `0x${string}`; mined: boolean }
+export type PublishState = {
+  sending: boolean
+  mining: boolean
+  blocked: boolean
+  txHash?: `0x${string}`
+  mined: boolean
+  /** published, and waiting for the indexer to reach its block before the lists show it */
+  catchingUp: boolean
+}
 
 /** Why the connected wallet can't edit this name, most important reason first. */
 export type EditBlock = {
@@ -154,12 +162,14 @@ function useNameModel(name: string) {
     basename ? l2Target?.resolver : data?.resolver,
     basename ? { data: "node", profile: l2Target?.flavour ?? "node" } : { data: data?.capabilities?.writeFlavour ?? "node", profile: data?.capabilities?.profileWrite ?? "node" }
   )
+  const [catching, setCatching] = React.useState<PublishGroup | null>(null)
   const stateFor = (group: PublishGroup): PublishState => ({
     sending: publisher.sending && publisher.active === group,
     mining: publisher.mining && publisher.active === group,
     blocked: publisher.busy && publisher.active !== group,
     txHash: publisher.active === group ? publisher.txHash : undefined,
     mined: publisher.active === group && publisher.mined,
+    catchingUp: catching === group,
   })
   const links = useResolverLinks(name, recordsChainId, data?.resolver, hasLinks)
   const siblings = React.useMemo(() => siblingsOf(links.data?.rows, name), [links.data, name])
@@ -237,10 +247,18 @@ function useNameModel(name: string) {
     qc.invalidateQueries({ queryKey: linksQueryKey(recordsChainId, data?.resolver) })
     qc.invalidateQueries({ queryKey: ["history", recordsChainId, "name", name] })
   }
+  // the staged changes go at once (they're onchain now); the lists, read from the indexer, refresh
+  // again once it has read the block, so a change doesn't vanish and come back a minute later
   const publishGroup = (group: PublishGroup, plan: PublishPlan) =>
-    publisher.publish(group, plan, () => {
+    publisher.publish(group, plan, (block) => {
       drafts.clearGroup(group)
       refetchAll()
+      if (!hasBigName(recordsChainId)) return
+      setCatching(group)
+      void waitForIndexer(recordsChainId, block).then(() => {
+        refetchAll()
+        setCatching((g) => (g === group ? null : g))
+      })
     })
 
   function publishAccounts() {

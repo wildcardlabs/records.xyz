@@ -44,10 +44,10 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
 
   const count = rows.length
   const inFlight = state.sending || state.mining
-  if (count === 0 && !inFlight && !justDone) return null
+  if (count === 0 && !inFlight && !justDone && !state.catchingUp) return null
 
   const [one, many] = NOUN[group]
-  const phase = state.sending ? "sign" : state.mining ? "mining" : justDone ? "done" : "idle"
+  const phase = state.sending ? "sign" : state.mining ? "mining" : justDone || state.catchingUp ? "done" : "idle"
   const reason = !can.capable
     ? can.incapable ?? "These changes can't be published here."
     : can.checking
@@ -99,8 +99,11 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
           <div className="p-4">
             {phase === "done" ? (
               <div className="mb-3 flex items-center gap-2 px-1">
-                <span className="t-h3 flex-1">Published!</span>
-                <button type="button" className="t-small font-semibold" onClick={() => setJustDone(null)}>Close</button>
+                <span className="min-w-0 flex-1">
+                  <span className="t-h3 block">Published!</span>
+                  {state.catchingUp ? <span className="t-small block">Updating… it shows here in a few seconds.</span> : null}
+                </span>
+                {state.catchingUp ? null : <button type="button" className="t-small font-semibold" onClick={() => setJustDone(null)}>Close</button>}
               </div>
             ) : null}
             <TxSteps phase={phase} hash={state.txHash} explorer={m.explorer} />

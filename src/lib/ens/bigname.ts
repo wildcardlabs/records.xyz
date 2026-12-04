@@ -196,3 +196,25 @@ export async function fetchResolverRoles(chainId: number, resolver: Address): Pr
     .filter((r) => r.address && /^0x[0-9a-fA-F]{40}$/.test(r.address))
     .map((r) => ({ address: r.address as Address, resource: r.eac_resource ?? "0", powers: r.powers ?? [] }))
 }
+
+/**
+ * Wait until the indexer has read `block` (where a transaction just landed), so a refetch shows it.
+ * Polls its status every 2 s; gives up after `maxMs` (the refetch then still runs). Resolves at once
+ * where the chain has no BigName.
+ */
+export async function waitForIndexer(chainId: number, block: bigint, maxMs = 90_000): Promise<void> {
+  const base = BIGNAME_BASE[chainId]
+  if (!base) return
+  const until = Date.now() + maxMs
+  while (Date.now() < until) {
+    try {
+      const res = await fetch(`${base}/status`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(5000) })
+      const body = (await res.json()) as { data?: { chains?: Record<string, { indexed_block?: number }> } }
+      const indexed = body.data?.chains?.[String(chainId)]?.indexed_block
+      if (typeof indexed === "number" && BigInt(indexed) >= block) return
+    } catch {
+      /* try again */
+    }
+    await new Promise((r) => setTimeout(r, 2000))
+  }
+}

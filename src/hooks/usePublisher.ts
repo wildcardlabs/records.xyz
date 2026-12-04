@@ -21,7 +21,7 @@ export function usePublisher(name: string | undefined, recordsChainId: number, r
   const { chainId: walletChainId } = useConnection()
   const { switchChainAsync } = useSwitchChain()
   const { writeContractAsync, isPending: sending } = useWriteContract()
-  const [tx, setTx] = useState<{ hash: Hex; group: PublishGroup; onMined: () => void } | null>(null)
+  const [tx, setTx] = useState<{ hash: Hex; group: PublishGroup; onMined: (block: bigint) => void } | null>(null)
   const [signing, setSigning] = useState<PublishGroup | null>(null)
   const receipt = useWaitForTransactionReceipt({ hash: tx?.hash, chainId: asChainId(recordsChainId) })
   const handled = useRef<Hex | null>(null)
@@ -29,11 +29,11 @@ export function usePublisher(name: string | undefined, recordsChainId: number, r
   useEffect(() => {
     if (!tx || !receipt.isSuccess || handled.current === tx.hash) return
     handled.current = tx.hash
-    tx.onMined()
+    tx.onMined(receipt.data.blockNumber)
     toast.success("Published!", { description: shortAddr(tx.hash, 8) })
   }, [tx, receipt.isSuccess])
 
-  async function publish(group: PublishGroup, plan: PublishPlan, onMined: () => void) {
+  async function publish(group: PublishGroup, plan: PublishPlan, onMined: (block: bigint) => void) {
     if (!name || !resolver) return
     const calls = buildPublishCalls(name, plan, flavours)
     if (calls.length === 0) return

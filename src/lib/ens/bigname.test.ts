@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { fetchBigName, forgetBigName, indexerGet, onIndexerFallback, pinCursor, unpinCursor } from "./bigname"
+import { fetchBigName, forgetBigName, indexerGet, onIndexerFallback, pinCursor, unpinCursor, waitForIndexer } from "./bigname"
 
 const json = (status: number) => new Response(JSON.stringify({ data: {} }), { status, headers: { "content-type": "application/json" } })
 
@@ -90,5 +90,35 @@ describe("indexer fallback", () => {
     expect(unpinCursor("goldsky|abc")).toEqual({ source: "goldsky", cursor: "abc" })
     expect(unpinCursor(null)).toEqual({ cursor: null })
     expect(pinCursor("bigname", null)).toBeNull()
+  })
+})
+
+describe("waitForIndexer", () => {
+  const status = (indexed: number) => new Response(JSON.stringify({ data: { chains: { "1": { indexed_block: indexed } } } }), { status: 200 })
+
+  it("returns once the indexer has read the block", async () => {
+    vi.useFakeTimers()
+    const heights = [100, 101, 103]
+    const f = vi.spyOn(globalThis, "fetch").mockImplementation(async () => status(heights.shift() ?? 103))
+    const done = waitForIndexer(1, 103n)
+    await vi.advanceTimersByTimeAsync(5000)
+    await done
+    expect(f).toHaveBeenCalledTimes(3)
+    f.mockRestore()
+    vi.useRealTimers()
+  })
+
+  it("gives up after its time, so the refresh still happens", async () => {
+    vi.useFakeTimers()
+    const f = vi.spyOn(globalThis, "fetch").mockImplementation(async () => status(1))
+    const done = waitForIndexer(1, 999n, 6000)
+    await vi.advanceTimersByTimeAsync(8000)
+    await expect(done).resolves.toBeUndefined()
+    f.mockRestore()
+    vi.useRealTimers()
+  })
+
+  it("doesn't wait where the chain has no indexer", async () => {
+    await expect(waitForIndexer(8453, 1n)).resolves.toBeUndefined()
   })
 })
