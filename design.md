@@ -195,6 +195,12 @@ The kit (`@/kit`). Props, and how a screen is put together, are in `src/kit/READ
 - `prefers-reduced-motion` turns it all off.
 - **Nothing jumps on load:** a section that will appear holds its place with a placeholder, answers
   from last visit show at once and refresh in place, and a picture arrives once.
+- **The opening film** (`src/shell/Splash.tsx`), first visit to the home page only, about 3 seconds:
+  the R sits on a dark stage (the same frame as the phone's launch image), its four pieces pull apart
+  and snap back, and the snap opens the indigo world of shapes through a growing circle. The mark
+  rises into the logo, the mascot springs up, the line arrives, then one button: Let's go. It never
+  asks for a wallet. A tap skips to the end. Each element's resting style is its last frame, so
+  skipping and reduced motion land on the same screen.
 
 ## Sound
 

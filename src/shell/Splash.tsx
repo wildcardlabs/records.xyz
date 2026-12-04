@@ -1,14 +1,13 @@
-import { useEffect, useState } from "react"
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useLocation } from "react-router-dom"
 import { useConnection, useEnsName } from "wagmi"
 import { cn } from "cn"
-import { Art, Btn, Icon, Logo, Mascot } from "@/kit"
+import { Btn, Icon, Mascot } from "@/kit"
 import { sfx } from "@/game"
-import { useShell } from "./context"
 import { shortName } from "@/lib/format"
+import { MARK_PARTS, MARK_SOFT, MARK_VIEWBOX, partTransform } from "../../api/_lib/brand"
 
 const SEEN = "records.xyz:welcomed"
-const ONBOARDED = "records.xyz:onboarded"
 const read = (store: Storage | undefined, key: string) => {
   try {
     return store?.getItem(key) ?? null
@@ -27,55 +26,68 @@ const ls = () => (typeof window === "undefined" ? undefined : window.localStorag
 /** search engines and link previews read the page itself; a welcome screen over it hides what it's about */
 const isBot = () => typeof navigator !== "undefined" && /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|lighthouse|headless/i.test(navigator.userAgent)
 
-/** The cream page with soft coloured blobs that both screens sit on. */
-function Blobs() {
+/** on the dark stage and the indigo world the mark is white, with a sun-yellow bowl */
+const FILM_FILL = ["#ffffff", "#ffd23f", "#ffffff", "#ffffff"]
+/** where each piece pulls out to before the snap, in the mark's own 32-unit grid */
+const PULL = [
+  { x: -7, y: -7, r: -28 },
+  { x: 8, y: -6, r: 24 },
+  { x: -6, y: 8, r: 22 },
+  { x: 7, y: 7, r: -26 },
+]
+
+/** The R, piece by piece, so the film can pull it apart and snap it back. */
+function FilmMark() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      <i className="absolute -top-[18vmin] -left-[22vmin] size-[62vmin] rounded-full bg-butter" />
-      <i className="absolute top-[12vh] -right-[16vmin] size-[44vmin] rounded-full bg-lilac" />
-      <i className="absolute -bottom-[16vmin] -left-[20vmin] size-[52vmin] rounded-full bg-mint" />
-      <i className="absolute right-[-9vmin] bottom-[7vh] size-[30vmin] rounded-full bg-rose" />
+    <svg viewBox={MARK_VIEWBOX} aria-hidden className="size-full overflow-visible">
+      {MARK_PARTS.map((p, i) => (
+        <g key={p.d} className="film-piece f-in" style={{ "--px": `${PULL[i].x}px`, "--py": `${PULL[i].y}px`, "--pr": `${PULL[i].r}deg` } as CSSProperties}>
+          <path d={p.d} fill={FILM_FILL[i]} stroke={FILM_FILL[i]} strokeWidth={MARK_SOFT} strokeLinejoin="round" transform={partTransform(p.cx, p.cy)} />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/** The big brand shapes around the edges of the indigo world, the same family as the share cards. */
+function Shapes() {
+  return (
+    <div aria-hidden className="film-shapes f-in pointer-events-none absolute inset-0 overflow-hidden">
+      <i className="film-drift absolute -top-[12vmin] -left-[16vmin] size-[64vmin] rounded-br-full bg-sun" style={{ "--d": "9s" } as CSSProperties} />
+      <i className="film-drift absolute top-[14vh] -right-[20vmin] h-[60vmin] w-[30vmin] rounded-l-full bg-pink" style={{ "--d": "11s" } as CSSProperties} />
+      <i className="film-drift absolute -bottom-[6vmin] -left-[10vmin] size-[46vmin] bg-teal [clip-path:polygon(0_0,0_100%,100%_100%)]" style={{ "--d": "10s" } as CSSProperties} />
+      <i className="film-drift absolute -right-[14vmin] -bottom-[14vmin] size-[58vmin] rounded-tl-full bg-primary-d" style={{ "--d": "12s" } as CSSProperties} />
+      <i className="film-drift absolute top-[9vh] right-[22vw] size-[7vmin] rounded-full bg-white/90" style={{ "--d": "7s" } as CSSProperties} />
+      <i className="film-drift absolute bottom-[9vh] left-[38vw] size-[5vmin] rounded-full border-[1.4vmin] border-sun" style={{ "--d": "8s" } as CSSProperties} />
     </div>
   )
 }
 
-/** The middle of the splash: the logo, the big picture in a white circle, the greeting. */
-function Welcome({ hello, still }: { hello: string; still?: boolean }) {
-  return (
-    <>
-      <Logo className="text-title3 sm:text-title2" />
-      {/* the mascot stands in the scene, its shadow on the page, rather than framed in a circle */}
-      <Mascot size="min(50vmin, 260px)" mood={still ? "idle" : "wave"} still={still} className="my-[1vmin]" />
-      <h1 className="text-[clamp(34px,9.5vmin,64px)] leading-[1.05] font-semibold">{hello}</h1>
-      <p className="max-w-[20em] text-body sm:text-title3 leading-snug text-soft">
-        Level up your ENS name.
-      </p>
-    </>
-  )
-}
-
 /**
- * The opening: the splash, then (first time only) how you want to start.
+ * The opening film, on someone's very first visit to this browser, on the home page only: a shared
+ * link opens straight onto what was shared, and search engines and link previews never see it.
  *
- * Only on someone's very first visit to this browser, and only on the home page: a shared link opens
- * straight onto what was shared, and search engines and link previews never see it. It
- * welcomes them, the tap on "Let's go" switches the app's sounds on (browsers only allow sound
- * after a tap), and then it gets out of the way of whatever page they opened. `?launch-image`
- * renders it still, without the button, for the phone launch images (scripts/launch-images.cjs).
+ * The R sits on a dark stage (the same frame as the phone's launch image), its four pieces pull apart
+ * and snap back together, and the snap opens the indigo world through a growing circle. The mark
+ * rises into the logo, the mascot springs up to wave, the line arrives, then one button: Let's go.
+ * Nothing asks for a wallet. A tap skips to the end; reduced motion shows the end at once. The tap on
+ * "Let's go" also switches the app's sounds on (browsers only allow sound after a tap).
+ * `?launch-image` renders the first frame, still, for the launch images (scripts/launch-images.cjs).
  */
 function Splash() {
   const { search, pathname } = useLocation()
   const still = search.includes("launch-image")
-  // only on the home page: a shared link to a name or a page opens straight onto it
-  const [stage, setStage] = useState<"splash" | "pick" | "done">(() => (still || (pathname === "/" && !read(ls(), SEEN) && !isBot()) ? "splash" : "done"))
+  const [open, setOpen] = useState(() => still || (pathname === "/" && !read(ls(), SEEN) && !isBot()))
+  const [skipped, setSkipped] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const { address, isConnected } = useConnection()
+  const { address } = useConnection()
   const primary = useEnsName({ address, chainId: 1, query: { enabled: !!address, staleTime: 60_000 } })
-  const { openWallet, openSearch } = useShell()
+  const mark = useRef<HTMLDivElement>(null)
+  const target = useRef<HTMLSpanElement>(null)
 
-  // the page keeps room for a scrollbar; while the splash covers it, give that strip back so the blobs reach the edge
+  // the page keeps room for a scrollbar; while the film covers it, give that strip back so the world reaches the edge
   useEffect(() => {
-    if (stage === "done") return
+    if (!open) return
     const html = document.documentElement
     const was = html.style.scrollbarGutter
     html.style.scrollbarGutter = "auto"
@@ -84,72 +96,97 @@ function Splash() {
       html.style.scrollbarGutter = was
       html.style.overflow = ""
     }
-  }, [stage])
+  }, [open])
 
-  if (stage === "done") return null
+  // the mark starts in the middle of the stage and ends as the logo's mark: measure the way there
+  useLayoutEffect(() => {
+    if (!open || still) return
+    const place = () => {
+      const from = mark.current
+      const to = target.current
+      const stage = from?.offsetParent as HTMLElement | null
+      if (!from || !to || !stage) return
+      // from the middle of the stage (where the mark sits before it travels) to the logo's spot
+      const s = stage.getBoundingClientRect()
+      const b = to.getBoundingClientRect()
+      from.style.setProperty("--tx", `${b.left + b.width / 2 - (s.left + s.width / 2)}px`)
+      from.style.setProperty("--ty", `${b.top + b.height / 2 - (s.top + s.height / 2)}px`)
+      from.style.setProperty("--ts", String(b.width / from.offsetWidth))
+    }
+    place()
+    window.addEventListener("resize", place)
+    return () => window.removeEventListener("resize", place)
+  }, [open, still])
 
-  const close = () => {
-    setLeaving(true)
-    setTimeout(() => setStage("done"), 280)
-  }
-  const start = () => {
+  // past the film, the button pulses now and then
+  const [settled, setSettled] = useState(false)
+  useEffect(() => {
+    if (!open || still) return
+    const t = setTimeout(() => setSettled(true), skipped ? 0 : 3100)
+    return () => clearTimeout(t)
+  }, [open, still, skipped])
+
+  if (!open) return null
+
+  const go = () => {
     sfx.fanfare()
     write(ls(), SEEN)
-    if (!read(ls(), ONBOARDED) && !isConnected) setStage("pick")
-    else close()
+    setLeaving(true)
+    setTimeout(() => setOpen(false), 420)
   }
-  const pick = (how: "wallet" | "look") => {
-    write(ls(), ONBOARDED)
-    sfx.pop()
-    close()
-    setTimeout(how === "wallet" ? openWallet : openSearch, 320)
-  }
+  // a tap during the film skips to its end; once it has ended, a tap anywhere goes
+  const tap = () => (settled ? go() : setSkipped(true))
+  const hello = primary.data ? `Hi, ${shortName(primary.data, 16)}!` : "Hi, friend!"
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={stage === "splash" ? "Welcome" : "How do you want to start?"}
-      onClick={stage === "splash" && !still ? start : undefined}
-      className={cn(
-        "fixed inset-0 z-[100] flex flex-col items-center justify-center gap-[clamp(10px,2.8vmin,22px)] overflow-hidden bg-paper px-[6vmin] text-center transition-opacity duration-300",
-        leaving && "opacity-0"
-      )}
+      aria-label="Welcome to records.xyz"
+      onClick={still ? undefined : tap}
+      className={cn("film fixed inset-0 z-[100] overflow-hidden text-center select-none", still && "film-still", skipped && "film-skip", leaving && "film-leave")}
     >
-      <Blobs />
-      <div className="relative z-[1] flex w-full flex-col items-center gap-[clamp(10px,2.8vmin,22px)]">
-        {stage === "splash" ? (
-          <>
-            <Welcome hello={primary.data ? `Hi, ${shortName(primary.data, 16)}!` : "Hi, friend!"} still={still} />
-            {still ? null : (
-              <Btn size="lg" className="mt-[2vmin] min-w-[min(72vw,320px)] animate-pulse-soft" onClick={(e) => { e.stopPropagation(); start() }}>
-                Let's go <Icon name="arrow" className="text-[26px]" />
-              </Btn>
-            )}
-          </>
-        ) : (
-          <div className="flex w-full max-w-[560px] flex-col items-center gap-6 animate-rise">
-            <Mascot size="clamp(90px, 26vmin, 140px)" mood="think" />
-            <h1 className="-mt-2 text-[clamp(30px,8vmin,48px)] leading-tight font-semibold">How do you want to start?</h1>
-            <div className="grid w-full auto-rows-fr grid-cols-2 gap-[clamp(12px,3.4vmin,20px)]">
-              <button type="button" onClick={() => pick("wallet")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-card bg-butter p-3 sm:p-4">
-                <Art e="👛" size="clamp(64px, 20vmin, 110px)" />
-                {/* both titles break the same way: two lines on phones, one on wider screens */}
-                <span className="text-body sm:text-title3 leading-tight font-semibold">
-                  <span className="block sm:inline">Connect</span> a Wallet
-                </span>
-                <span className="t-small whitespace-nowrap">Edit your names</span>
-              </button>
-              <button type="button" onClick={() => pick("look")} className="press flex min-h-[clamp(210px,56vw,300px)] flex-col items-center justify-center gap-3 rounded-card bg-lilac p-3 sm:p-4">
-                <Art e="🔍" size="clamp(64px, 20vmin, 110px)" />
-                <span className="text-body sm:text-title3 leading-tight font-semibold">
-                  <span className="block sm:inline">Look Up</span> a Name
-                </span>
-                <span className="t-small whitespace-nowrap">See any name</span>
-              </button>
-            </div>
+      {/* the dark stage the film opens on */}
+      <div aria-hidden className="film-stage absolute inset-0" />
+
+      {/* the indigo world the snap opens */}
+      <div className="film-world f-in absolute inset-0 bg-primary">
+        <Shapes />
+        <div className="relative z-[1] mx-auto flex h-full w-full max-w-[560px] flex-col items-center justify-center gap-[clamp(10px,2.6vmin,22px)] px-[6vmin] pb-[env(safe-area-inset-bottom)]">
+          <span role="img" aria-label="records.xyz" className="inline-flex items-center gap-[0.28em] text-[clamp(26px,7.4vmin,40px)] font-semibold leading-none tracking-[-0.01em] text-white">
+            {/* where the film's mark lands */}
+            <span ref={target} className="inline-block size-[1.15em] shrink-0" />
+            <span aria-hidden className="film-word f-in">
+              records<span className="text-sun">.xyz</span>
+            </span>
+          </span>
+          <div className="film-mascot f-in my-[1vmin]">
+            <Mascot size="min(56vmin, 280px)" mood="wave" />
           </div>
-        )}
+          <p className="film-rise f-in text-body font-semibold text-sun sm:text-title3" style={{ "--at": "2.15s" } as CSSProperties}>
+            {hello}
+          </p>
+          <h1 className="text-[clamp(34px,9.6vmin,62px)] leading-[1.04] font-semibold text-white">
+            {["Level up", "your ENS name."].map((line, i) => (
+              <span key={line} className="film-rise f-in block" style={{ "--at": `${2.25 + i * 0.12}s` } as CSSProperties}>
+                {line}
+              </span>
+            ))}
+          </h1>
+          <div className={cn("film-cta f-in mt-[2.4vmin]", !settled && "pointer-events-none")}>
+            <Btn size="lg" tone="sun" className={cn("min-w-[min(72vw,320px)]", settled && "animate-pulse-soft")} onClick={(e) => { e.stopPropagation(); go() }}>
+              Let's go <Icon name="arrow" className="text-[26px]" />
+            </Btn>
+          </div>
+        </div>
+      </div>
+
+      {/* the snap's shockwave, then the mark itself, above both */}
+      <i aria-hidden className="film-ring f-in pointer-events-none absolute top-1/2 left-1/2 size-[min(34vmin,150px)] rounded-full border-[3px] border-white" />
+      <div ref={mark} aria-hidden className="film-mark f-in pointer-events-none absolute top-1/2 left-1/2 size-[min(34vmin,150px)]">
+        <div className="film-punch f-in size-full">
+          <FilmMark />
+        </div>
       </div>
     </div>
   )

@@ -520,3 +520,50 @@
   .hscroll.wrap-wide::after { display: none; }
 }
 }
+
+/* ---- the opening film (shell/Splash.tsx) ----
+   Every element's resting style is its last frame; the keyframes only say where it comes from, so
+   skipping, reduced motion and a late mount all land on the same finished screen. */
+.film { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --spring-out: cubic-bezier(0.34, 1.56, 0.64, 1); }
+.film-stage { background: radial-gradient(120% 80% at 50% 45%, #3a3474 0%, #221d4d 48%, #15122f 100%); }
+.film-mark { transform: translate(-50%, -50%) translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--ts, 1)); animation: film-travel 2.15s var(--ease-out) both; }
+.film-punch { animation: film-punch 1.25s both; }
+.film-piece { transform-box: fill-box; transform-origin: center; animation: film-piece 1.05s cubic-bezier(0.5, 0, 0.2, 1) both; }
+/* forwards, not both: before its cue the ring rests at its last frame, gone */
+.film-ring { transform: translate(-50%, -50%) scale(4.2); opacity: 0; animation: film-ring 0.8s var(--ease-out) 0.95s forwards; }
+.film-world { animation: film-open 0.85s cubic-bezier(0.7, 0, 0.18, 1) 0.95s both; }
+.film-shapes { animation: film-push 1.6s var(--ease-out) 0.95s both; }
+.film-drift { animation: film-drift var(--d, 9s) ease-in-out 2.2s 4 alternate; }
+.film-word { animation: film-wipe 0.6s var(--ease-out) 1.95s both; }
+.film-mascot { animation: film-spring 0.75s var(--spring-out) 1.7s both; }
+.film-rise { animation: film-rise 0.6s var(--ease-out) var(--at, 2.2s) both; }
+.film-cta { animation: film-pop 0.55s var(--spring-out) 2.75s both; }
+.film-leave { transition: opacity 0.42s ease-in; opacity: 0; }
+.film-leave .film-world { transition: transform 0.42s cubic-bezier(0.5, 0, 0.75, 0); transform: scale(1.06); }
+
+@keyframes film-travel { 0%, 70% { transform: translate(-50%, -50%); } }
+@keyframes film-punch { 0%, 70% { transform: scale(1); } 80% { transform: scale(1.14); } 92% { transform: scale(0.97); } }
+@keyframes film-piece {
+  0%, 30% { transform: none; }
+  58% { transform: translate(var(--px), var(--py)) rotate(var(--pr)) scale(0.9); }
+  82% { transform: translate(calc(var(--px) * -0.1), calc(var(--py) * -0.1)) rotate(calc(var(--pr) * -0.08)) scale(1.04); }
+}
+@keyframes film-ring { from { transform: translate(-50%, -50%) scale(0.85); opacity: 0.9; } }
+@keyframes film-open { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+@keyframes film-push { from { transform: scale(1.22) rotate(-4deg); } }
+@keyframes film-drift { to { transform: translate(1.6vmin, -2.2vmin) rotate(3deg); } }
+@keyframes film-wipe { from { clip-path: inset(0 100% 0 0); transform: translateX(-0.3em); } to { clip-path: inset(0 -10% 0 0); } }
+@keyframes film-spring { from { transform: translateY(38vmin) scale(0.55); opacity: 0; } 40% { opacity: 1; } }
+@keyframes film-rise { from { transform: translateY(0.7em); opacity: 0; filter: blur(6px); } }
+@keyframes film-pop { from { transform: scale(0.6) translateY(16px); opacity: 0; } }
+
+/* the launch image: the first frame, still */
+.film-still .film-world, .film-still .film-ring { display: none; }
+.film-still .film-mark { --tx: 0px; --ty: 0px; --ts: 1; }
+.film-still .f-in { animation: none; }
+
+/* a tap skips to the end; so does reduced motion */
+.film-skip .f-in { animation-delay: 0s !important; animation-duration: 1ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  .film .f-in, .film-drift { animation: none !important; }
+}
