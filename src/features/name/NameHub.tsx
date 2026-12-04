@@ -39,6 +39,8 @@ export default function NameHub() {
   // the tiles that depend on the resolver (and, connected, on your primary names) can be decided
   const exploreKnown = !m.record.isLoading && !(address && m.primaryLoading)
 
+  // still on ENSv1, live, and yours: it can move to ENSv2 (the upgrade screen checks the rest)
+  const v1Upgradable = mine && eth2ld && m.renewInfo.data?.status === "registered" && m.renewInfo.data.v2 === false
   // the one thing to do next, most urgent first
   const hero = m.expired
     ? m.expired.status === "grace"
@@ -46,6 +48,8 @@ export default function NameHub() {
       : { tone: "sun" as const, art: "⌛", title: `${m.name} Has Expired`, sub: "It's too late to extend it", to: `/renew/${m.name}` }
     : staged > 0
       ? { tone: "sun" as const, art: "📝", title: `${staged} ${staged === 1 ? "Change" : "Changes"} to Publish`, sub: "Review and publish them", to: `/${m.name}/${counts.records ? "profile" : counts.accounts ? "wallets" : counts.access ? "access" : "shared"}` }
+      : v1Upgradable
+        ? { tone: "primary" as const, art: "🌟", title: "Upgrade to ENSv2", sub: "Move it to the new ENS, profile and all", to: `/${m.name}/upgrade` }
       : nextQuest && ready
         ? { tone: "primary" as const, art: nextQuest.art, title: questHeadline(nextQuest.title), sub: `Next quest · ${stars} of ${quests.length} stars`, to: nextQuest.to, quest: true }
         : address && (mine || isMyAddress) && m.canAddAccount && !walletOnRecord && !m.record.isLoading

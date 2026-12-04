@@ -32,7 +32,7 @@ export const ALL_ROLES = 0x11111111111111111111111111111111111111111111111111111
 
 /** what a contract returns from onERC1155Received to accept a token: ENSv2 names are ERC-1155 tokens */
 const ERC1155_ACCEPTED = "0xf23a6e61"
-const ETH_REGISTRY = "0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2"
+export const ETH_REGISTRY = "0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2"
 
 const registrarAbi = [
   { type: "function", name: "commit", stateMutability: "nonpayable", inputs: [{ name: "commitment", type: "bytes32" }], outputs: [] },

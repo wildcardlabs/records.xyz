@@ -20,6 +20,7 @@ const HistoryApp = lazy(() => import("@/features/name/history"))
 const AccessApp = lazy(() => import("@/features/name/access"))
 const SharedApp = lazy(() => import("@/features/name/access/shared"))
 const RedirectApp = lazy(() => import("@/features/name/redirect"))
+const UpgradeApp = lazy(() => import("@/features/name/upgrade"))
 
 
 const L = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
@@ -51,6 +52,7 @@ export default function App() {
             <Route path="access" element={L(<AccessApp />)} />
             <Route path="shared" element={L(<SharedApp />)} />
             <Route path="redirect" element={L(<RedirectApp />)} />
+            <Route path="upgrade" element={L(<UpgradeApp />)} />
             <Route path="*" element={<NotFound />} />
           </Route>
           <Route path="*" element={<NotFound />} />

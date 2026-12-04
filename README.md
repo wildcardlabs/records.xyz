@@ -64,8 +64,8 @@ the way.
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>Register on ENSv2</h3>
-      Reserve, wait a minute, register. Wallets that batch reserve the name and set up its profile in one step.
+      <h3>Register and upgrade on ENSv2</h3>
+      Reserve, wait a minute, register. Names still on ENSv1 upgrade with their profile. Wallets that batch do either in one step.
     </td>
     <td width="50%" valign="top">
       <h3>Extend by budget</h3>
