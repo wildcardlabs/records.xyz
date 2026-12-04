@@ -13,6 +13,8 @@ import { isEthSecondLevel } from "@/lib/ens/renew"
 import { bySoonest } from "@/features/account/sort"
 import { NameRow } from "@/features/account/NameList"
 import { type Pending, usePendingRegistrations } from "@/features/register/store"
+import { type InstallWay, installLater, promptInstall, useInstall } from "@/lib/install"
+import { toast } from "sonner"
 
 
 /** Home: hello, the one big thing to do, your names, and every tool as a tile. */
@@ -29,7 +31,9 @@ export default function Home() {
   const soon = useMemo(() => names.filter((n) => n.expiresAt !== null && isEthSecondLevel(n.name) && isSoon(daysUntil(n.expiresAt)) && !(n.renewBy !== null && daysUntil(n.renewBy) < 0)), [names])
   // registrations started on this device and not finished
   const registering = usePendingRegistrations(isConnected ? address : undefined)
-  const alerts = soon.length + registering.length
+  // not on the home screen yet, where this browser can put it there: the bell's first item
+  const install = useInstall()
+  const alerts = soon.length + registering.length + (install ? 1 : 0)
   // the big card: your name if you have one, else picking one (when you own names), else looking one up
   // while a connected wallet's primary name (or its names) is first being read there is nothing to
   // say yet: hold the hero's place rather than show "Look Up a Name" and swap it out. On a return
@@ -73,8 +77,8 @@ export default function Home() {
             </span>
           </button>
           <div className="flex shrink-0 items-center gap-2">
-            {/* names running out live behind the bell, with a count */}
-            {isConnected ? (
+            {/* adding the app, and names running out, live behind the bell, with a count */}
+            {isConnected || install ? (
               <Round label={alerts ? `Notifications: ${alerts}` : "Notifications"} size="sm" onClick={() => { sfx.pop(); setBell(true) }}>
                 <Art e="🔔" size={24} />
                 {alerts ? (
@@ -137,7 +141,7 @@ export default function Home() {
       </div>
 
       <Sheet open={bell} onOpenChange={setBell} title="Notifications" art="🔔">
-        <Notifications names={soon} registering={registering} />
+        <Notifications names={soon} registering={registering} install={install} onInstalled={() => setBell(false)} />
       </Sheet>
 
     </Screen>
@@ -145,8 +149,8 @@ export default function Home() {
 }
 
 /** What the bell holds: names that have expired (and can still be extended), then names running out soon. */
-function Notifications({ names, registering }: { names: MyName[]; registering: Pending[] }) {
-  if (!names.length && !registering.length) {
+function Notifications({ names, registering, install, onInstalled }: { names: MyName[]; registering: Pending[]; install: InstallWay; onInstalled: () => void }) {
+  if (!names.length && !registering.length && !install) {
     return (
       <div className="flex flex-col items-center pt-2 pb-6 text-center">
         <Mascot size={110} mood="happy" />
@@ -170,6 +174,7 @@ function Notifications({ names, registering }: { names: MyName[]; registering: P
     ) : null
   return (
     <div className="grid gap-5 pb-4">
+      {install ? <AddToHome way={install} onDone={onInstalled} /> : null}
       {registering.length ? (
         <div>
           <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e="✨" size={20} /> Finish registering</p>
@@ -185,6 +190,60 @@ function Notifications({ names, registering }: { names: MyName[]; registering: P
     </div>
   )
 }
+
+/**
+ * Putting records.xyz on the home screen (lib/install). Where the browser offers an install dialog,
+ * "Add" opens it; on iPhone and iPad, where only Share does it, "How" shows the three taps.
+ */
+function AddToHome({ way, onDone }: { way: NonNullable<InstallWay>; onDone: () => void }) {
+  const [steps, setSteps] = useState(false)
+  const phone = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches
+  const add = async () => {
+    sfx.pop()
+    if (way === "ios") return setSteps((s) => !s)
+    if (await promptInstall()) {
+      sfx.yay()
+      toast.success("Added! Open records.xyz from your home screen.")
+      onDone()
+    }
+  }
+  return (
+    <div>
+      <Rows className="!shadow-none !bg-paper">
+        <Row
+          lead={<img src="/icons/icon-192.png" alt="" className="size-11 rounded-[11px]" />}
+          title={phone ? "Add to Home Screen" : "Install the app"}
+          sub="Opens full screen in one tap, like an app"
+          end={<Btn size="sm" tone={steps ? "white" : "primary"} onClick={() => void add()}>{way === "ios" ? (steps ? "Hide" : "How") : "Add"}</Btn>}
+        />
+      </Rows>
+      {steps ? (
+        <ol className="mt-3 grid gap-2.5 rounded-inner bg-paper p-4 text-sub font-medium animate-rise">
+          <li className="flex items-center gap-3">
+            <Step n={1} />
+            <span>
+              Tap <Icon name="share" className="-mt-1 inline text-[20px] text-primary" /> <b className="font-semibold">Share</b>
+              <span className="block text-small text-soft">In Safari, it may be under •••</span>
+            </span>
+          </li>
+          <li className="flex items-center gap-3">
+            <Step n={2} />
+            <span>Choose <Icon name="add-home" className="-mt-1 inline text-[20px] text-primary" /> <b className="font-semibold">Add to Home Screen</b></span>
+          </li>
+          <li className="flex items-center gap-3">
+            <Step n={3} />
+            <span>Tap <b className="font-semibold">Add</b></span>
+          </li>
+        </ol>
+      ) : null}
+      <button type="button" className="hit mt-2 px-1 text-small font-semibold text-soft" onClick={() => { sfx.pop(); installLater(); onDone() }}>
+        Not now
+      </button>
+    </div>
+  )
+}
+
+const Step = ({ n }: { n: number }) => <span className="grid size-7 shrink-0 place-items-center rounded-full bg-lilac text-small font-bold text-primary-d">{n}</span>
 
 /** a reservation lasts a day from its commit (the registrar's MAX_COMMITMENT_AGE) */
 function reservedLine(p: Pending) {

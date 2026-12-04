@@ -35,7 +35,8 @@ function client(): Promise<UniversalProvider> {
           name: "records.xyz",
           description: "Your ENS names",
           url: window.location.origin,
-          icons: [`${window.location.origin}/icons/icon-512.png`],
+          // versioned: wallets keep a picture by its address, so a new icon needs a new address
+          icons: [`${window.location.origin}/icons/icon-512.png?v=r`],
           // Asks wallets to hand the person back once they've decided. MetaMask on Android then steps
           // aside to the browser; without it, it only says "you can go back now". No link is given:
           // the site has no app, and a web link would make Android ask which app should open it.

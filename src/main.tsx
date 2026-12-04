@@ -10,6 +10,8 @@ import { getConnection } from "wagmi/actions"
 import App from "./App"
 import { MascotArt } from "@/kit/MascotArt"
 import "./index.css"
+// listen for the browser's install offer from the start: it can arrive before any screen asks
+import "@/lib/install"
 
 const queryClient = new QueryClient()
 // last visit's answers for the home screen, shown at once and checked again (lib/persist)
