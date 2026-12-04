@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react"
+import { award } from "@/game/stickers"
 
 /**
  * Putting records.xyz on the home screen, wherever the browser allows it.
@@ -9,21 +10,24 @@ import { useSyncExternalStore } from "react"
  *   those steps.
  * - Already installed (opened from the home screen, or installed just now): nothing to offer.
  * - Anywhere else (Firefox on a computer, an in-app browser without the event): nothing to offer.
- * "Not now" hides the offer for a month.
+ * "Not now" only takes it off the bell's count: the offer stays in the list, in case of a slip or a
+ * change of mind. Installing earns the Home Sweet Home sticker (also on every launch from the home
+ * screen, the only sign iPhones give).
  */
 
 type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> }
 export type InstallWay = "prompt" | "ios" | null
+export type Install = { way: InstallWay; quiet: boolean }
 
-const LATER = "records.xyz:install-later"
-const MONTH = 30 * 86_400_000
+const QUIET = "records.xyz:install-quiet"
 
 let deferred: PromptEvent | null = null
 let installed = false
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((f) => f())
 
-const standalone = () =>
+/** opened from the home screen (or as an installed app on a computer) */
+export const standalone = () =>
   typeof window !== "undefined" && (matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true)
 
 /**
@@ -40,10 +44,9 @@ const ios = () => {
   return device && browser && !wallet
 }
 
-const later = () => {
+const quiet = () => {
   try {
-    const until = Number(localStorage.getItem(LATER) ?? 0)
-    return until > Date.now()
+    return localStorage.getItem(QUIET) === "1"
   } catch {
     return false
   }
@@ -59,6 +62,7 @@ if (typeof window !== "undefined") {
   addEventListener("appinstalled", () => {
     installed = true
     deferred = null
+    award("home")
     emit()
   })
 }
@@ -67,21 +71,30 @@ if (typeof window !== "undefined") {
 const framed = () => typeof window !== "undefined" && window.parent !== window
 
 function way(): InstallWay {
-  if (installed || standalone() || framed() || later()) return null
+  if (installed || standalone() || framed()) return null
   if (deferred) return "prompt"
   if (ios()) return "ios"
   return null
 }
 
-/** How this browser can install the app, or null when there's nothing to offer. */
-export function useInstall(): InstallWay {
+// one object per answer, so React sees no change until there is one
+let last: Install = { way: null, quiet: false }
+const snapshot = (): Install => {
+  const next = { way: way(), quiet: quiet() }
+  if (next.way !== last.way || next.quiet !== last.quiet) last = next
+  return last
+}
+const NONE: Install = { way: null, quiet: false }
+
+/** How this browser can install the app (null when there's nothing to offer), and whether it's been "not now"-ed. */
+export function useInstall(): Install {
   return useSyncExternalStore(
     (f) => {
       listeners.add(f)
       return () => listeners.delete(f)
     },
-    way,
-    () => null,
+    snapshot,
+    () => NONE,
   )
 }
 
@@ -93,17 +106,20 @@ export async function promptInstall(): Promise<boolean> {
   const { outcome } = await e.userChoice
   // the event can be used once; the browser offers a fresh one if it still can
   deferred = null
-  if (outcome === "accepted") installed = true
+  if (outcome === "accepted") {
+    installed = true
+    award("home")
+  }
   emit()
   return outcome === "accepted"
 }
 
-/** "Not now": ask again in a month. */
-export function installLater() {
+/** "Not now": off the bell's count, still in its list. */
+export function installQuiet() {
   try {
-    localStorage.setItem(LATER, String(Date.now() + MONTH))
+    localStorage.setItem(QUIET, "1")
   } catch {
-    /* private mode: it shows again next visit, that's fine */
+    /* private mode: it counts again next visit, that's fine */
   }
   emit()
 }

@@ -89,7 +89,7 @@ the way.
     </td>
     <td width="50%" valign="top">
       <h3>Quests and stickers</h3>
-      Quests for every name, and 19 stickers to collect as you go.
+      Quests for every name, and 20 stickers to collect as you go.
     </td>
   </tr>
 </table>

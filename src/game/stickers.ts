@@ -4,13 +4,14 @@
  * pops it up with a fanfare (see StickerPop).
  */
 export type StickerId =
-  | "hello" | "explorer" | "spotter" | "picture" | "story" | "linked" | "primary" | "handshake"
+  | "hello" | "home" | "explorer" | "spotter" | "picture" | "story" | "linked" | "primary" | "handshake"
   | "launch" | "signpost" | "extender" | "saver" | "six" | "builder" | "keys" | "time" | "collector" | "upgraded" | "sharer"
 
 export type Sticker = { id: StickerId; art: string; title: string; how: string }
 
 export const STICKERS: Sticker[] = [
   { id: "hello", art: "👋", title: "Hello!", how: "Connect wallet" },
+  { id: "home", art: "🏡", title: "Home Sweet Home", how: "Add to home screen" },
   { id: "explorer", art: "🔍", title: "Explorer", how: "Look up 3 names" },
   { id: "spotter", art: "👀", title: "Wallet Spotter", how: "View a wallet" },
   { id: "time", art: "🕰️", title: "Time Traveller", how: "Open a history" },

@@ -13,7 +13,7 @@ import { isEthSecondLevel } from "@/lib/ens/renew"
 import { bySoonest } from "@/features/account/sort"
 import { NameRow } from "@/features/account/NameList"
 import { type Pending, usePendingRegistrations } from "@/features/register/store"
-import { type InstallWay, installLater, promptInstall, useInstall } from "@/lib/install"
+import { type InstallWay, installQuiet, promptInstall, useInstall } from "@/lib/install"
 import { toast } from "sonner"
 
 
@@ -33,7 +33,8 @@ export default function Home() {
   const registering = usePendingRegistrations(isConnected ? address : undefined)
   // not on the home screen yet, where this browser can put it there: the bell's first item
   const install = useInstall()
-  const alerts = soon.length + registering.length + (install ? 1 : 0)
+  // "Not now" takes it off the count; it stays in the list
+  const alerts = soon.length + registering.length + (install.way && !install.quiet ? 1 : 0)
   // the big card: your name if you have one, else picking one (when you own names), else looking one up
   // while a connected wallet's primary name (or its names) is first being read there is nothing to
   // say yet: hold the hero's place rather than show "Look Up a Name" and swap it out. On a return
@@ -78,7 +79,7 @@ export default function Home() {
           </button>
           <div className="flex shrink-0 items-center gap-2">
             {/* adding the app, and names running out, live behind the bell, with a count */}
-            {isConnected || install ? (
+            {isConnected || install.way ? (
               <Round label={alerts ? `Notifications: ${alerts}` : "Notifications"} size="sm" onClick={() => { sfx.pop(); setBell(true) }}>
                 <Art e="🔔" size={24} />
                 {alerts ? (
@@ -141,7 +142,7 @@ export default function Home() {
       </div>
 
       <Sheet open={bell} onOpenChange={setBell} title="Notifications" art="🔔">
-        <Notifications names={soon} registering={registering} install={install} onInstalled={() => setBell(false)} />
+        <Notifications names={soon} registering={registering} install={install.way} quiet={install.quiet} onDone={() => setBell(false)} />
       </Sheet>
 
     </Screen>
@@ -149,7 +150,7 @@ export default function Home() {
 }
 
 /** What the bell holds: names that have expired (and can still be extended), then names running out soon. */
-function Notifications({ names, registering, install, onInstalled }: { names: MyName[]; registering: Pending[]; install: InstallWay; onInstalled: () => void }) {
+function Notifications({ names, registering, install, quiet, onDone }: { names: MyName[]; registering: Pending[]; install: InstallWay; quiet: boolean; onDone: () => void }) {
   if (!names.length && !registering.length && !install) {
     return (
       <div className="flex flex-col items-center pt-2 pb-6 text-center">
@@ -174,7 +175,7 @@ function Notifications({ names, registering, install, onInstalled }: { names: My
     ) : null
   return (
     <div className="grid gap-5 pb-4">
-      {install ? <AddToHome way={install} onDone={onInstalled} /> : null}
+      {install ? <AddToHome way={install} quiet={quiet} onDone={onDone} /> : null}
       {registering.length ? (
         <div>
           <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e="✨" size={20} /> Finish registering</p>
@@ -195,7 +196,7 @@ function Notifications({ names, registering, install, onInstalled }: { names: My
  * Putting records.xyz on the home screen (lib/install). Where the browser offers an install dialog,
  * "Add" opens it; on iPhone and iPad, where only Share does it, "How" shows the three taps.
  */
-function AddToHome({ way, onDone }: { way: NonNullable<InstallWay>; onDone: () => void }) {
+function AddToHome({ way, quiet, onDone }: { way: NonNullable<InstallWay>; quiet: boolean; onDone: () => void }) {
   const [steps, setSteps] = useState(false)
   const phone = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches
   const add = async () => {
@@ -236,9 +237,12 @@ function AddToHome({ way, onDone }: { way: NonNullable<InstallWay>; onDone: () =
           </li>
         </ol>
       ) : null}
-      <button type="button" className="hit mt-2 px-1 text-small font-semibold text-soft" onClick={() => { sfx.pop(); installLater(); onDone() }}>
-        Not now
-      </button>
+      {/* off the bell's count only: it stays here for whenever they want it */}
+      {quiet ? null : (
+        <button type="button" className="hit mt-2 px-1 text-small font-semibold text-soft" onClick={() => { sfx.pop(); installQuiet(); onDone() }}>
+          Not now
+        </button>
+      )}
     </div>
   )
 }

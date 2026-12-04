@@ -13,6 +13,7 @@ import { SearchSheet } from "./SearchSheet"
 import { WalletSheet } from "./WalletSheet"
 import { SettingsSheet } from "./SettingsSheet"
 import { Splash } from "./Splash"
+import { standalone } from "@/lib/install"
 
 /** Every screen sits in here: the tab bar along the bottom and the search and wallet sheets on call. */
 function AppShell() {
@@ -33,6 +34,8 @@ function AppShell() {
   useEffect(() => {
     setStickerOwner(address)
     if (address) award("hello")
+    // opened from the home screen: the only sign of an install iPhones give
+    if (standalone()) award("home")
   }, [address])
   useEffect(() => {
     const names = mine.data?.names ?? []
