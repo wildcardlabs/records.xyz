@@ -58,7 +58,7 @@ function Shapes() {
       <i className="film-drift absolute -bottom-[6vmin] -left-[10vmin] size-[46vmin] bg-teal [clip-path:polygon(0_0,0_100%,100%_100%)]" style={{ "--d": "10s" } as CSSProperties} />
       <i className="film-drift absolute -right-[14vmin] -bottom-[14vmin] size-[58vmin] rounded-tl-full bg-primary-d" style={{ "--d": "12s" } as CSSProperties} />
       <i className="film-drift absolute top-[9vh] right-[22vw] size-[7vmin] rounded-full bg-white/90" style={{ "--d": "7s" } as CSSProperties} />
-      <i className="film-drift absolute bottom-[5vh] left-[38vw] size-[5vmin] rounded-full border-[1.4vmin] border-sun" style={{ "--d": "8s" } as CSSProperties} />
+      <i className="film-drift absolute bottom-[5vh] left-[38vw] size-[5vmin] rounded-full border-[1.4vmin] border-sun sm:top-[30vh] sm:bottom-auto sm:left-[22vw]" style={{ "--d": "8s" } as CSSProperties} />
     </div>
   )
 }
@@ -152,7 +152,7 @@ function Splash() {
       {/* the indigo world the snap opens */}
       <div className="film-world f-in absolute inset-0 bg-primary">
         <Shapes />
-        <div className="relative z-[1] mx-auto flex h-full w-full max-w-[560px] flex-col items-center justify-center gap-[clamp(10px,2.6vmin,22px)] px-[6vmin] pb-[env(safe-area-inset-bottom)]">
+        <div className="relative z-[1] mx-auto flex h-full w-full max-w-[560px] flex-col items-center justify-center gap-[clamp(10px,2.6vmin,22px)] px-[6vmin] pt-[max(env(safe-area-inset-top),5vh)] pb-[max(env(safe-area-inset-bottom),5vh)]">
           <span role="img" aria-label="records.xyz" className="inline-flex items-center gap-[0.28em] text-[clamp(26px,7.4vmin,40px)] font-semibold leading-none tracking-[-0.01em] text-white">
             {/* where the film's mark lands */}
             <span ref={target} className="inline-block size-[1.15em] shrink-0" />
@@ -161,12 +161,12 @@ function Splash() {
             </span>
           </span>
           <div className="film-mascot f-in my-[1vmin]">
-            <Mascot size="min(56vmin, 280px)" mood="wave" />
+            <Mascot size="min(56vmin, 280px, 28vh)" mood="wave" />
           </div>
           <p className="film-rise f-in text-body font-semibold text-sun sm:text-title3" style={{ "--at": "2.15s" } as CSSProperties}>
             {hello}
           </p>
-          <h1 className="text-[clamp(34px,9.6vmin,62px)] leading-[1.04] font-semibold text-white">
+          <h1 className="text-[clamp(30px,min(9.6vmin,7.4vh),62px)] leading-[1.04] font-semibold text-white">
             {["Level up", "your ENS name."].map((line, i) => (
               <span key={line} className="film-rise f-in block" style={{ "--at": `${2.25 + i * 0.12}s` } as CSSProperties}>
                 {line}
