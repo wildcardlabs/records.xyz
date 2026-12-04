@@ -151,11 +151,13 @@ Soft and friendly, never flat, never glassy except where content scrolls under.
 - **The mark** is an R built from four pieces on a 2 × 2 grid: a triangle, a half-disc bowl and two
   quarter circles. Ink pieces with an indigo bowl, set slightly apart with softened corners. On black
   it's white with a purple (`#7c6cf0`) bowl. Source of truth: `api/_lib/brand.ts`.
+- **The app and site icons** are the mark in white with a sun-yellow bowl on the dark stage gradient,
+  the same picture the opening film and the phone launch images start on (`npm run icons`).
 - **The lockup** (`<Logo>`): the mark at 1.15em beside "records**.xyz**" in Fredoka 600, `.xyz` in
   primary. 1.15em puts the mark just above the letters (top of the "d" to the bottom of the "y" is
   0.95em).
 - **The mascot** is a yellow, tag-shaped character with a purple loop (`<Mascot mood>`): idle, wave,
-  happy, think, point, sleep, sad. It greets people on the splash, fills empty states and cheers on
+  happy, think, point, sleep, sad. It springs up in the opening film, fills empty states and cheers on
   celebrations. It stands in the scene with its own shadow rather than inside a frame.
 
 ## Components

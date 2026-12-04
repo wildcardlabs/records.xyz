@@ -18,7 +18,7 @@ keepAnswers(queryClient)
 // book before the first frame rather than the guest's and then switching
 setStickerOwner(getConnection(wagmiConfig).address)
 
-// `?mascot-art` draws only the mascot, for making icons and launch art (scripts/icons.cjs)
+// `?mascot-art` draws only the mascot, for brand art (scripts/x-brand.mjs)
 const art = new URLSearchParams(window.location.search).get("mascot-art")
 
 createRoot(document.getElementById("root")!).render(

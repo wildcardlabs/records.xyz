@@ -26,6 +26,9 @@ const ls = () => (typeof window === "undefined" ? undefined : window.localStorag
 /** search engines and link previews read the page itself; a welcome screen over it hides what it's about */
 const isBot = () => typeof navigator !== "undefined" && /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|lighthouse|headless/i.test(navigator.userAgent)
 
+/** the stage's middle colour and the world's indigo, for the phone's status bar while the film plays */
+const STAGE = "#221d4d"
+const WORLD = "#5b5bd6"
 /** on the dark stage and the indigo world the mark is white, with a sun-yellow bowl */
 const FILM_FILL = ["#ffffff", "#ffd23f", "#ffffff", "#ffffff"]
 /** where each piece pulls out to before the snap, in the mark's own 32-unit grid */
@@ -97,6 +100,21 @@ function Splash() {
       html.style.overflow = ""
     }
   }, [open])
+
+  // the phone's status bar follows the film: the dark stage, then the indigo world once the snap opens
+  // it (at once when skipped), then the app's cream again
+  useEffect(() => {
+    if (!open || still) return
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!meta) return
+    const was = meta.content
+    meta.content = skipped || matchMedia("(prefers-reduced-motion: reduce)").matches ? WORLD : STAGE
+    const t = setTimeout(() => (meta.content = WORLD), 1100)
+    return () => {
+      clearTimeout(t)
+      meta.content = was
+    }
+  }, [open, still, skipped])
 
   // the mark starts in the middle of the stage and ends as the logo's mark: measure the way there
   useLayoutEffect(() => {

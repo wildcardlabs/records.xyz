@@ -1,5 +1,5 @@
 // The X (Twitter) avatar and cover: public/brand/x-avatar.png (800x800), x-cover.png (1500x500) and x-cover@2x.png.
-// Needs a large transparent mascot (render /?mascot-art=wave at 4x, as scripts/mascot.cjs does):
+// Needs a large transparent mascot (render /?mascot-art=wave at 4x):
 //   node --experimental-strip-types scripts/x-brand.mjs path/to/mascot-hi.png
 import fs from 'node:fs'
 import { createRequire } from 'node:module'

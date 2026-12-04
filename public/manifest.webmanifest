@@ -1,14 +1,24 @@
 {
+  "id": "/",
   "name": "records.xyz",
   "short_name": "records",
   "description": "Level up your ENS name. Look up names, dress up your profile, prove wallets and extend.",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#fff6e8",
+  "background_color": "#221d4d",
   "theme_color": "#fff6e8",
+  "categories": ["utilities", "productivity"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/home.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Home: look up a name, your sticker book and things to do" },
+    { "src": "/screenshots/name.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "A name: its profile, owner, quests and mini apps" },
+    { "src": "/screenshots/extend.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Extend a name by budget or by years" },
+    { "src": "/screenshots/wide.jpg", "sizes": "1280x800", "type": "image/jpeg", "form_factor": "wide", "label": "A name's page on a wider screen" }
   ]
 }

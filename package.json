@@ -12,7 +12,7 @@
     "typecheck": "tsc -b",
     "art": "python3 scripts/art.py",
     "launch-images": "node scripts/launch-images.cjs",
-    "icons": "node scripts/mascot.cjs"
+    "icons": "node scripts/icons.mjs"
   },
   "dependencies": {
     "@adraffy/ens-normalize": "^1.11.1",
