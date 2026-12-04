@@ -39,13 +39,16 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
   const [busy, setBusy] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [kind, setKind] = React.useState<Kind>("text")
-  const [scope, setScope] = React.useState<"all" | "one">("all")
+  // "all" or "just one", kept per kind, so visiting a kind that only comes whole doesn't undo a pick elsewhere
+  const [scopes, setScopes] = React.useState<Partial<Record<Kind, "all" | "one">>>({})
   const [textKey, setTextKey] = React.useState("avatar")
   const [customKey, setCustomKey] = React.useState("")
   const [coinType, setCoinType] = React.useState(60)
   const [withAdmin, setWithAdmin] = React.useState(false)
   const chains = featuredAddressDefs(m.recordsChainId).map((d) => ({ coinType: d.arg as number, label: d.label }))
   const k = KINDS.find((x) => x.kind === kind)!
+  const scope = k.rootOnly ? "all" : (scopes[kind] ?? "all")
+  const setScope = (v: "all" | "one") => setScopes((s) => ({ ...s, [kind]: v }))
 
   const reset = () => {
     setStep(0)
@@ -53,7 +56,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
     setWho(null)
     setError(null)
     setKind("text")
-    setScope("all")
+    setScopes({})
     setTextKey("avatar")
     setCustomKey("")
     setCoinType(60)
@@ -177,10 +180,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
                 title={x.title}
                 sub={x.sub}
                 on={kind === x.kind}
-                onClick={() => {
-                  setKind(x.kind)
-                  if (x.rootOnly) setScope("all")
-                }}
+                onClick={() => setKind(x.kind)}
               />
             ))}
           </div>
