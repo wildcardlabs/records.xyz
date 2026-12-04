@@ -10,9 +10,14 @@ import { award } from "@/game/stickers"
  *   those steps.
  * - Already installed (opened from the home screen, or installed just now): nothing to offer.
  * - Anywhere else (Firefox on a computer, an in-app browser without the event): nothing to offer.
- * "Not now" only takes it off the bell's count: the offer stays in the list, in case of a slip or a
- * change of mind. Installing earns the Home Sweet Home sticker (also on every launch from the home
- * screen, the only sign iPhones give).
+ * "Not now" only takes it off the bell's count, for a week: the offer stays in the list, in case of a
+ * slip or a change of mind. Installing earns the Home Sweet Home sticker (also on every launch from
+ * the home screen, the only sign iPhones give).
+ *
+ * Nothing tells a page the app was removed. Where the installed app shares the browser's storage
+ * (Chrome, Edge), being installed is noted, and the browser offering to install again later means it
+ * was removed: the count comes back at once. iPhones keep the installed app's storage apart and give
+ * Safari no sign at all, so there the week is what brings it back.
  */
 
 type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> }
@@ -20,6 +25,32 @@ export type InstallWay = "prompt" | "ios" | null
 export type Install = { way: InstallWay; quiet: boolean }
 
 const QUIET = "records.xyz:install-quiet"
+const WAS = "records.xyz:installed"
+const WEEK = 7 * 86_400_000
+
+const store = {
+  get: (k: string) => {
+    try {
+      return localStorage.getItem(k)
+    } catch {
+      return null
+    }
+  },
+  set: (k: string, v: string) => {
+    try {
+      localStorage.setItem(k, v)
+    } catch {
+      /* private mode: forgotten next visit, that's fine */
+    }
+  },
+  drop: (k: string) => {
+    try {
+      localStorage.removeItem(k)
+    } catch {
+      /* ignore */
+    }
+  },
+}
 
 let deferred: PromptEvent | null = null
 let installed = false
@@ -44,12 +75,13 @@ const ios = () => {
   return device && browser && !wallet
 }
 
-const quiet = () => {
-  try {
-    return localStorage.getItem(QUIET) === "1"
-  } catch {
-    return false
-  }
+/** "Not now" holds for a week from the tap */
+const quiet = () => Number(store.get(QUIET) ?? 0) > Date.now()
+
+/** installed: noted (where the browser shares storage with the app), and a fresh start for "Not now" */
+const noteInstalled = () => {
+  store.set(WAS, "1")
+  store.drop(QUIET)
 }
 
 if (typeof window !== "undefined") {
@@ -57,14 +89,22 @@ if (typeof window !== "undefined") {
   addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault()
     deferred = e as PromptEvent
+    // offered again after being installed: it was removed, so the bell counts it again
+    if (store.get(WAS)) {
+      store.drop(WAS)
+      store.drop(QUIET)
+    }
     emit()
   })
   addEventListener("appinstalled", () => {
     installed = true
     deferred = null
+    noteInstalled()
     award("home")
     emit()
   })
+  // running as the installed app
+  if (standalone()) noteInstalled()
 }
 
 /** inside another page's frame (a Safe, another wallet's app list) there's no home screen of ours to add */
@@ -108,18 +148,15 @@ export async function promptInstall(): Promise<boolean> {
   deferred = null
   if (outcome === "accepted") {
     installed = true
+    noteInstalled()
     award("home")
   }
   emit()
   return outcome === "accepted"
 }
 
-/** "Not now": off the bell's count, still in its list. */
+/** "Not now": off the bell's count for a week, still in its list. */
 export function installQuiet() {
-  try {
-    localStorage.setItem(QUIET, "1")
-  } catch {
-    /* private mode: it counts again next visit, that's fine */
-  }
+  store.set(QUIET, String(Date.now() + WEEK))
   emit()
 }
