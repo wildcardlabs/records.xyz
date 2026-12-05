@@ -177,13 +177,13 @@ export default function NameHub() {
           ) : (
           <Rail>
             <Tile art="😎" title="Profile" tint="lilac" to={`/${m.name}/profile`} badge={counts.records || undefined} hot={counts.records > 0} />
-            {canHoldProofs ? <Tile art="🤝" title="Proven Wallets" tint="ice" to={`/${m.name}/wallets`} badge={counts.accounts || undefined} hot={counts.accounts > 0} /> : null}
-            {canRedirect ? <Tile art="🪧" title="Redirect" tint="peach" to={`/${m.name}/redirect`} /> : null}
-            {hasBigName(m.recordsChainId) ? <Tile art="🕰️" title="History" tint="ice" to={`/${m.name}/history`} /> : null}
+            {canHoldProofs ? <Tile art="🤝" title="Proven Wallets" tint="mint" to={`/${m.name}/wallets`} badge={counts.accounts || undefined} hot={counts.accounts > 0} /> : null}
+            {canRedirect ? <Tile art="🪧" title="Redirect" tint="sand" to={`/${m.name}/redirect`} /> : null}
+            {hasBigName(m.recordsChainId) ? <Tile art="🕰️" title="History" tint="butter" to={`/${m.name}/history`} /> : null}
             {eth2ld ? <Tile art="🗓️" title="Extend" tint="peach" to={`/renew/${m.name}`} /> : null}
-            {m.hasRoles ? <Tile art="🔑" title="Who Can Edit" tint="lilac" to={`/${m.name}/access`} badge={counts.access || undefined} hot={counts.access > 0} /> : null}
-            {m.hasLinks ? <Tile art="🧩" title="Shared Profile" tint="peach" to={`/${m.name}/shared`} badge={counts.links || undefined} hot={counts.links > 0} /> : null}
-            {isMyAddress && !alreadyPrimary ? <Tile art="⭐" title="Set as Primary" tint="ice" to={`/primary?name=${encodeURIComponent(m.name)}`} /> : null}
+            {m.hasRoles ? <Tile art="🔑" title="Who Can Edit" tint="ice" to={`/${m.name}/access`} badge={counts.access || undefined} hot={counts.access > 0} /> : null}
+            {m.hasLinks ? <Tile art="🧩" title="Shared Profile" tint="aqua" to={`/${m.name}/shared`} badge={counts.links || undefined} hot={counts.links > 0} /> : null}
+            {isMyAddress && !alreadyPrimary ? <Tile art="⭐" title="Set as Primary" tint="rose" to={`/primary?name=${encodeURIComponent(m.name)}`} /> : null}
           </Rail>
           )}
         </Shelf>

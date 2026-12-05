@@ -131,12 +131,12 @@ export default function Home() {
         <Shelf title="Things to Do" art="🧰">
           <Rail three>
             {/* the same six tools in the same order for everyone, signed in or not */}
-            <Tile art="🔍" title="Look Up" tint="peach" onClick={openSearch} />
-            <Tile art="🗂️" title="Your Names" tint="lilac" to="/account" />
-            <Tile art="⭐" title="Primary Name" tint="ice" to="/primary" />
-            <Tile art="✨" title="Register a Name" tint="ice" to="/register" />
+            <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} />
+            <Tile art="🗂️" title="Your Names" tint="mint" to="/account" />
+            <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" />
+            <Tile art="✨" title="Register a Name" tint="aqua" to="/register" />
             <Tile art="🗓️" title="Extend a Name" tint="peach" to="/renew" />
-            <Tile art="🏗️" title="Contract Names" tint="lilac" to="/contract-names" />
+            <Tile art="🏗️" title="Contract Names" tint="ice" to="/contract-names" />
           </Rail>
         </Shelf>
       </div>
@@ -168,7 +168,7 @@ function Notifications({ names, registering, install, quiet, onDone }: { names: 
         <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e={art} size={20} /> {title}</p>
         <Rows className="!shadow-none !bg-paper">
           {list.map((n) => (
-            <Row key={`${n.chainId}:${n.name}`} lead={<Avatar name={n.name} size={44} />} title={<NameText name={shortName(n.name, 24)} />} sub={lifeLine(n)} end={<Btn size="sm" tone="primary" to={`/renew/${n.name}`}>Extend</Btn>} />
+            <Row key={`${n.chainId}:${n.name}`} lead={<Avatar name={n.name} size={44} />} title={<NameText name={shortName(n.name, 24)} />} sub={lifeLine(n)} end={<Btn size="sm" tone="sun" to={`/renew/${n.name}`}>Extend</Btn>} />
           ))}
         </Rows>
       </div>
