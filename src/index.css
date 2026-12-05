@@ -325,14 +325,14 @@
   .rail.two { --cols: 2; }
   @media (min-width: 640px) { .rail { --cols: 4; } .rail.two, .rail.three { --cols: 3; } }
   .tile {
-    position: relative; container-type: inline-size; aspect-ratio: 1 / 1.12; min-width: 0;
+    position: relative; container-type: inline-size; aspect-ratio: 1; min-width: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px 12px;
     border-radius: 20px; background: var(--c, var(--lilac)); color: var(--ink);
     text-align: center; transition: transform 0.1s, filter 0.15s;
   }
   .tile:active { transform: scale(0.95); }
   .tile[aria-disabled="true"] { filter: grayscale(0.7) opacity(0.55); }
-  .tile-art { font-size: 50cqw; line-height: 1; display: grid; place-items: center; }
+  .tile-art { font-size: 40cqw; line-height: 1; display: grid; place-items: center; }
   .tile-art img { width: 1em; height: 1em; filter: drop-shadow(0 0.06em 0.05em rgba(42, 37, 80, 0.15)); }
   .tile-title { font-size: clamp(13px, 12cqw, 18px); font-weight: 600; line-height: 1.08; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .tile-sub { font-size: clamp(12px, 9.5cqw, 15px); color: var(--soft); line-height: 1.1; font-weight: 500; margin-top: -2px; }
@@ -345,7 +345,7 @@
   /* a tile left alone on the last row lies across it instead (Rail picks columns to avoid this) */
   @media (max-width: 639.98px) {
     .rail.lone-p > .tile:last-child { grid-column: 1 / -1; aspect-ratio: auto !important; flex-direction: row; justify-content: flex-start; gap: 16px; padding: 14px 20px; text-align: left; container-type: normal; }
-    .rail.lone-p > .tile:last-child .tile-art { font-size: 60px; }
+    .rail.lone-p > .tile:last-child .tile-art { font-size: 48px; }
     .rail.lone-p > .tile:last-child .tile-words { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .rail.lone-p > .tile:last-child .tile-title { font-size: 17px; }
     .rail.lone-p > .tile:last-child .tile-sub { font-size: 15px; margin: 0; }
@@ -353,7 +353,7 @@
   }
   @media (min-width: 640px) {
     .rail.lone-w > .tile:last-child { grid-column: 1 / -1; aspect-ratio: auto !important; flex-direction: row; justify-content: flex-start; gap: 16px; padding: 14px 20px; text-align: left; container-type: normal; }
-    .rail.lone-w > .tile:last-child .tile-art { font-size: 64px; }
+    .rail.lone-w > .tile:last-child .tile-art { font-size: 52px; }
     .rail.lone-w > .tile:last-child .tile-words { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .rail.lone-w > .tile:last-child .tile-title { font-size: 17px; }
     .rail.lone-w > .tile:last-child .tile-sub { font-size: 15px; margin: 0; }
