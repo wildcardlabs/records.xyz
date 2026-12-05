@@ -121,14 +121,14 @@ export default function Home() {
             <NameShelf names={names} />
           </Shelf>
         ) : isConnected && mine.isLoading ? (
-          // first visit with this wallet: the shelf's place, so Things to Do doesn't jump down
+          // first visit with this wallet: the shelf's place, so Quick Actions doesn't jump down
           <Shelf title="Your Names" art="🗂️">
             <ShelfSkel />
           </Shelf>
         ) : null}
 
         {/* every tool */}
-        <Shelf title="Things to Do" art="🧰">
+        <Shelf title="Quick Actions" art="⚡">
           <Rail three>
             {/* the same six tools in the same order for everyone, signed in or not */}
             <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} />

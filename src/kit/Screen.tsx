@@ -49,8 +49,8 @@ function Shelf({ title, art, action, children, className }: { title: React.React
   return (
     <section className={className}>
       <h2 className="shelf-title">
-        {/* a line icon in the brand colour: section titles shouldn't compete with the content's pictures */}
-        {art ? <Art e={art} size={20} className="text-primary" /> : null}
+        {/* a 3D picture a little taller than the words */}
+        {art ? <Art e={art} size="1.3em" /> : null}
         <span className="min-w-0 flex-1">{title}</span>
         {action ? <span className="shelf-action text-sub font-semibold">{action}</span> : null}
       </h2>
