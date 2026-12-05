@@ -118,7 +118,7 @@ export default function ContractNamesApp() {
 
   return (
     <Screen>
-      <TopBar title="Contract Names" art="🏗️" sub="Name a contract you own" />
+      <TopBar title="Contract Names" art="🏗️" />
       <div className="col">
         {/* the building site: the sign shows the name as you type, the building appears when it's named */}
         <section ref={stage} className="relative mt-1 overflow-hidden rounded-card px-5 pt-4 pb-6 text-center shadow-[var(--shadow)]" style={{ background: "linear-gradient(175deg, var(--ice), var(--mint) 90%)" }}>

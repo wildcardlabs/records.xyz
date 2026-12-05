@@ -31,7 +31,7 @@ export default function PrimaryApp() {
   const setName = (n: string) => setParams({ name: n }, { replace: true })
   return (
     <Screen>
-      <TopBar title="Primary Name" art="⭐" sub="The name apps show for your wallet" />
+      <TopBar title="Primary Name" art="⭐" />
       <div className="col">{isConnected && address ? <Connected key={address} address={address} name={name} raw={raw} setName={setName} /> : <Disconnected name={name} />}</div>
     </Screen>
   )
