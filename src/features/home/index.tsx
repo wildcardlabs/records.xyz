@@ -2,8 +2,8 @@ import { useMemo, useState } from "react"
 import { cn } from "cn"
 import { Link } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
-import { Art, Avatar, Btn, HScroll, Hero, HeroSkel, Icon, Mascot, MascotCircle, Meter, NameText, Rail, Round, Row, Rows, Screen, Sheet, Shelf, Tile } from "@/kit"
-import { STICKERS, sfx, useStickers } from "@/game"
+import { Art, Avatar, Btn, HScroll, Hero, HeroSkel, Icon, Mascot, MascotCircle, NameText, Rail, Round, Row, Rows, Screen, Sheet, Shelf, Tile } from "@/kit"
+import { sfx } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
 import { useAvatarThumb } from "@/lib/thumb"
@@ -51,8 +51,6 @@ export default function Home() {
   const avatarPending = (!!address && primary.isLoading) || (!!primary.data && avatar.isLoading)
   // last visit's copy of your picture, drawn at once under the real one (lib/thumb)
   const still = useAvatarThumb(primary.data, avatar.data)
-  const book = useStickers()
-  const got = STICKERS.filter((s) => book[s.id]).length
 
   return (
     <Screen enter="up">
@@ -60,11 +58,8 @@ export default function Home() {
       <div className="topbar">
         <div className="col topbar-in">
           <button type="button" onClick={openWallet} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={isConnected ? "Your wallet" : "Connect wallet"}>
-            {isConnected && address ? (
-              <Avatar src={avatar.data ?? (primary.data ? undefined : null)} pending={avatarPending} still={still} name={primary.data ?? null} seed={address} size={56} ring />
-            ) : (
-              <MascotCircle size={60} mood="wave" />
-            )}
+            {/* signed in, your picture is on your name's card just below; signed out, the mascot waves */}
+            {isConnected ? null : <MascotCircle size={60} mood="wave" />}
             <span className="min-w-0">
               <span className="t-hello block truncate">Hi, {primary.data ? shortName(primary.data, 18) : "friend"}!</span>
               {/* signed out, the greeting is the way in */}
@@ -96,7 +91,7 @@ export default function Home() {
 
       <div className="col">
         {/* the big thing */}
-        <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,1fr)_170px]">
+        <div className="mt-2">
           {heroIs === "name" ? (
             <Hero visual={<Avatar src={avatar.data ?? undefined} pending={avatarPending} still={still} name={primary.data} size={84} ring className="!size-[clamp(64px,21vw,84px)] animate-floaty" />} title={<NameText name={primary.data ?? ""} />} sub="Your primary name" to={`/${primary.data}`} />
           ) : heroIs === "wait" ? (
@@ -106,13 +101,6 @@ export default function Home() {
           ) : (
             <Hero title="Look Up a Name" sub="See its profile, wallets and history" onClick={openSearch} />
           )}
-          <Link to="/stickers" onClick={() => sfx.pop()} className="hero sun press !min-h-0 flex-row !justify-start !gap-3 !py-3 sm:!min-h-[128px] sm:!flex-col sm:!justify-center sm:!gap-2 sm:!text-center">
-            <Art e="📒" size="clamp(44px, 12vw, 64px)" />
-            <span className="flex min-w-0 flex-1 flex-col gap-1.5 sm:w-full sm:flex-none">
-              <b className="text-body font-semibold leading-tight">Sticker Book <span className="font-medium whitespace-nowrap text-soft">{got} of {STICKERS.length}</span></b>
-              <Meter value={got} max={STICKERS.length} />
-            </span>
-          </Link>
         </div>
 
         {/* your names */}
