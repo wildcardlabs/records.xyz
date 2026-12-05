@@ -165,7 +165,7 @@ function Notifications({ names, registering, install, quiet, onDone }: { names: 
   const group = (title: string, art: string, list: MyName[]) =>
     list.length ? (
       <div>
-        <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e={art} size={20} /> {title}</p>
+        <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e={art} size="1.3em" /> {title}</p>
         <Rows className="!shadow-none !bg-paper">
           {list.map((n) => (
             <Row key={`${n.chainId}:${n.name}`} lead={<Avatar name={n.name} size={44} />} title={<NameText name={shortName(n.name, 24)} />} sub={lifeLine(n)} end={<Btn size="sm" tone="sun" to={`/renew/${n.name}`}>Extend</Btn>} />
@@ -178,7 +178,7 @@ function Notifications({ names, registering, install, quiet, onDone }: { names: 
       {install ? <AddToHome way={install} quiet={quiet} onDone={onDone} /> : null}
       {registering.length ? (
         <div>
-          <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e="✨" size={20} /> Finish registering</p>
+          <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e="✨" size="1.3em" /> Finish registering</p>
           <Rows className="!shadow-none !bg-paper">
             {registering.map((p) => (
               <Row key={p.name} lead={<Avatar name={p.name} size={44} />} title={<NameText name={shortName(p.name, 24)} />} sub={reservedLine(p)} end={<Btn size="sm" tone="green" to={`/register/${p.name}`}>Finish</Btn>} />
