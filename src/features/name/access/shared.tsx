@@ -172,7 +172,7 @@ export default function SharedProfile() {
                   {isDefault ? (
                     <Btn size="sm" tone="white" onClick={() => stage({ sourceName: ROOT_NAME, recordId: "0", scope: "No default profile" })}>Clear the default</Btn>
                   ) : (
-                    <Btn size="sm" tone="sun" onClick={() => stage({ sourceName: ROOT_NAME, recordId: myId, scope: `Names without a profile show ${m.name}'s` })}>Make this the default</Btn>
+                    <Btn size="sm" tone="butter" onClick={() => stage({ sourceName: ROOT_NAME, recordId: myId, scope: `Names without a profile show ${m.name}'s` })}>Make this the default</Btn>
                   )}
                 </div>
               ) : null}
