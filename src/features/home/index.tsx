@@ -120,7 +120,7 @@ export default function Home() {
           <Rail three>
             {/* the same six tools in the same order for everyone, signed in or not */}
             <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} />
-            <Tile art="🗂️" title="Your Names" tint="mint" to="/account" />
+            <Tile art="🕰️" title="Activity" tint="mint" to="/account?view=history" />
             <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" />
             <Tile art="✨" title="Register a Name" tint="aqua" to="/register" />
             <Tile art="🗓️" title="Extend a Name" tint="peach" to="/renew" />
