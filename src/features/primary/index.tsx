@@ -275,18 +275,13 @@ function PointsNote({ name, mine, error, onRetry, back, wallet, elsewhere, elsew
 
 function Disconnected({ name }: { name: string | null }) {
   return (
-    <>
-      <ConnectCard art="⭐" title="Set Your Primary Name" body={name ? `Connect the wallet ${name} points to. Then set it as your primary name.` : "Apps show your primary name instead of 0x…"}>
+    <ConnectCard art="⭐" title="Set Your Primary Name" body={name ? `Connect the wallet ${name} points to. Then set it as your primary name.` : "Apps show your primary name instead of 0x…"}>
         {/* the arrow stays with the address, so a narrow screen breaks before the name */}
         <span className="flex items-center gap-2">
           <span className="pill mono text-soft">0x8f3c…21ab</span>
           <span className="text-title3 font-bold text-primary">→</span>
         </span>
         <span className={cn("pill animate-popin [animation-delay:.3s]")}><Art e="⭐" size={22} /> {name ?? "you.eth"}</span>
-      </ConnectCard>
-      <Note tone="info" art="🌐" className="mt-4" title="One name, many chains">
-        Set it once for all chains, or one chain at a time. The name must point to your wallet.
-      </Note>
-    </>
+    </ConnectCard>
   )
 }
