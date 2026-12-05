@@ -54,13 +54,6 @@ export default function AccountApp({ address: given }: { address?: Address }) {
       <TopBar
         title={yours ? "Your Names" : `${shortTitle(who)}'s Names`}
         art="🗂️"
-        right={
-          yours ? (
-            <Round label="Your wallet" onClick={openWallet}>
-              <Icon name="wallet" className="text-[34px]" />
-            </Round>
-          ) : undefined
-        }
       />
       <div className="col">
         {/* who */}

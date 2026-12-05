@@ -4,6 +4,7 @@ import { cn } from "cn"
 import { Art } from "./Art"
 import { Round } from "./Btn"
 import { Icon } from "./Icon"
+import { useShell } from "@/shell/context"
 
 /** A whole screen: the shared column, room for the tab bar, and a gentle entrance. */
 function Screen({ className, children, enter = "in" }: { className?: string; children: React.ReactNode; enter?: "in" | "up" | "none" }) {
@@ -12,11 +13,19 @@ function Screen({ className, children, enter = "in" }: { className?: string; chi
 
 /**
  * The sticky bar at the top of a mini app: a round back button, the app's picture and title, and
- * an optional slot on the right. Back always returns to the page you came from. `back` is only where to go when
+ * a slot on the right. Back always returns to the page you came from. `back` is only where to go when
  * there is no page before this one in the app (a link opened in a new tab, a shared link).
+ * The right slot holds the wallet button unless a page puts its own there (`right={null}` leaves it empty).
  */
 function TopBar({ title, art, back, sub, right }: { title: React.ReactNode; art?: string; back?: string | false; sub?: React.ReactNode; right?: React.ReactNode }) {
   const nav = useNavigate()
+  const { openWallet } = useShell()
+  const slot =
+    right === undefined ? (
+      <Round label="Your wallet" onClick={openWallet}>
+        <Icon name="wallet" className="text-[34px]" />
+      </Round>
+    ) : right
   const goBack = () => {
     const idx: number | undefined = window.history.state?.idx
     if (typeof idx === "number" && idx > 0) nav(-1)
@@ -38,7 +47,7 @@ function TopBar({ title, art, back, sub, right }: { title: React.ReactNode; art?
             {sub ? <div className="t-small clamp-1">{sub}</div> : null}
           </div>
         </div>
-        {right ? <div className="flex shrink-0 items-center gap-2">{right}</div> : null}
+        {slot ? <div className="flex shrink-0 items-center gap-2">{slot}</div> : null}
       </div>
     </div>
   )
