@@ -56,8 +56,8 @@ export default function AccountApp({ address: given }: { address?: Address }) {
         art="🗂️"
         right={
           yours ? (
-            <Round label="Your wallet" size="sm" onClick={openWallet}>
-              <Icon name="wallet" className="text-[22px]" />
+            <Round label="Your wallet" onClick={openWallet}>
+              <Icon name="wallet" className="text-[34px]" />
             </Round>
           ) : undefined
         }
