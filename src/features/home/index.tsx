@@ -128,7 +128,7 @@ export default function Home() {
         ) : null}
 
         {/* every tool */}
-        <Shelf title="Quick Actions" art="⚡">
+        <Shelf title="Quick Actions" art="🕹️">
           <Rail three>
             {/* the same six tools in the same order for everyone, signed in or not */}
             <Tile art="🔍" title="Look Up" tint="lilac" onClick={openSearch} />
