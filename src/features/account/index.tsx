@@ -2,7 +2,8 @@ import { Link, useSearchParams } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
 import type { Address } from "viem"
 import { ChevronRight } from "lucide-react"
-import { Addr, Art, Avatar, Btn, Chip, Icon, Meter, Round, Screen, Segmented, Skel, TopBar, Mascot } from "@/kit"
+import { Addr, Art, Avatar, Chip, Meter, Round, Screen, Segmented, Skel, TopBar } from "@/kit"
+import { ConnectCard } from "@/features/primary/bits"
 import { STICKERS, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
 import { useMyNames } from "@/hooks/useMyNames"
@@ -19,7 +20,7 @@ type View = "names" | "history"
  */
 export default function AccountApp({ address: given }: { address?: Address }) {
   const { address: connected, isConnected } = useConnection()
-  const { openWallet, openSettings } = useShell()
+  const { openSettings } = useShell()
   const address = given ?? (isConnected ? connected : undefined)
   const yours = !!address && !!connected && address.toLowerCase() === connected.toLowerCase()
   const [params, setParams] = useSearchParams()
@@ -39,7 +40,7 @@ export default function AccountApp({ address: given }: { address?: Address }) {
   const avatar = useEnsAvatar({ name: primary.data ?? undefined, chainId: 1, query: { enabled: !!primary.data, staleTime: 60_000 } })
   const mine = useMyNames(address)
 
-  if (!address) return <ConnectFirst onConnect={openWallet} onSettings={openSettings} />
+  if (!address) return <ConnectFirst />
 
   const names = mine.data?.names ?? []
   const v2 = names.filter((n) => n.authority === "ens_v2").length
@@ -139,30 +140,17 @@ function StickerCard() {
   )
 }
 
-/** /account with no wallet: a warm hello and one button. */
-function ConnectFirst({ onConnect, onSettings }: { onConnect: () => void; onSettings: () => void }) {
+/** /account with no wallet: the same card every page that needs a wallet shows. */
+function ConnectFirst() {
   return (
     <Screen>
-      <TopBar
-        title="Your Names"
-        art="🗂️"
-        right={
-          <Round label="Settings" size="sm" onClick={onSettings}>
-            <Art e="⚙️" size={24} />
-          </Round>
-        }
-      />
+      <TopBar title="Your Names" art="🗂️" />
       <div className="col">
-        <section className="card relative isolate mt-1 flex flex-col items-center overflow-clip px-6 pt-10 pb-8 text-center">
-          <span aria-hidden className="absolute -top-16 -left-14 -z-10 size-48 rounded-full bg-butter" />
-          <span aria-hidden className="absolute -right-12 top-16 -z-10 size-32 rounded-full bg-lilac" />
-          <span aria-hidden className="absolute -right-10 -bottom-20 -z-10 size-40 rounded-full bg-mint" />
-          <Mascot size="clamp(110px, 32vw, 150px)" mood="wave" />
-          <h2 className="t-title mt-3">No wallet connected</h2>
-          <Btn size="lg" className="mt-6" onClick={onConnect}>
-            <Icon name="wallet" className="text-[26px]" /> Connect wallet
-          </Btn>
-        </section>
+        <ConnectCard art="🗂️" title="See Your Names" body="Connect your wallet to see its names, their history and your stickers.">
+          <span className="pill"><Art e="🗂️" size={22} /> Names</span>
+          <span className="pill"><Art e="📜" size={22} /> History</span>
+          <span className="pill"><Art e="📒" size={22} /> Stickers</span>
+        </ConnectCard>
       </div>
     </Screen>
   )

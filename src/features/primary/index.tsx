@@ -11,7 +11,7 @@ import { primaryQueryKey, usePrimaryNames } from "@/hooks/usePrimaryNames"
 import { useMyNames } from "@/hooks/useMyNames"
 import { sameAddr, shortAddr } from "@/lib/format"
 import type { PrimaryRow, PrimaryTarget } from "@/lib/ens/primary"
-import { ConnectButton, Step } from "./bits"
+import { ConnectCard, Step } from "./bits"
 import { Mission } from "./Mission"
 import { Picker } from "./Picker"
 import { Overview, useShown } from "./Overview"
@@ -276,21 +276,14 @@ function PointsNote({ name, mine, error, onRetry, back, wallet, elsewhere, elsew
 function Disconnected({ name }: { name: string | null }) {
   return (
     <>
-      <section className="card relative mt-1 flex flex-col items-center overflow-hidden px-6 pt-8 pb-7 text-center">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, var(--butter), transparent)" }} />
-        <Art e="⭐" size={112} className="relative animate-floaty drop-shadow-[0_10px_10px_rgba(42,37,80,.15)]" />
-        <h2 className="t-title relative mt-3">Set Your Primary Name</h2>
-        <p className="t-body relative mt-2 max-w-[34ch] text-balance">{name ? `Connect the wallet ${name} points to. Then set it as your primary name.` : "Apps show your primary name instead of 0x…"}</p>
-        <div className="relative mt-5 flex flex-wrap items-center justify-center gap-2">
-          {/* the arrow stays with the address, so a narrow screen breaks before the name */}
-          <span className="flex items-center gap-2">
-            <span className="pill mono text-soft">0x8f3c…21ab</span>
-            <span className="text-title3 font-bold text-primary">→</span>
-          </span>
-          <span className={cn("pill animate-popin [animation-delay:.3s]")}><Art e="⭐" size={18} /> {name ?? "you.eth"}</span>
-        </div>
-        <ConnectButton className="relative mt-7" />
-      </section>
+      <ConnectCard art="⭐" title="Set Your Primary Name" body={name ? `Connect the wallet ${name} points to. Then set it as your primary name.` : "Apps show your primary name instead of 0x…"}>
+        {/* the arrow stays with the address, so a narrow screen breaks before the name */}
+        <span className="flex items-center gap-2">
+          <span className="pill mono text-soft">0x8f3c…21ab</span>
+          <span className="text-title3 font-bold text-primary">→</span>
+        </span>
+        <span className={cn("pill animate-popin [animation-delay:.3s]")}><Art e="⭐" size={22} /> {name ?? "you.eth"}</span>
+      </ConnectCard>
       <Note tone="info" art="🌐" className="mt-4" title="One name, many chains">
         Set it once for all chains, or one chain at a time. The name must point to your wallet.
       </Note>

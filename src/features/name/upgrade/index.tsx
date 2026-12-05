@@ -6,7 +6,7 @@ import { publicClient } from "@/lib/ens/clients"
 import { type UpgradeBlock, type UpgradePlan, checkUpgrade } from "@/lib/ens/upgrade"
 import { type RecordDef, defFromId } from "@/lib/records"
 import { fmtDate } from "@/lib/format"
-import { ConnectButton } from "@/features/primary/bits"
+import { ConnectCard } from "@/features/primary/bits"
 import { useName } from "../model"
 import { useUpgrade } from "./useUpgrade"
 
@@ -44,12 +44,13 @@ export default function UpgradeApp() {
       <TopBar title="Upgrade to ENSv2" sub={m.name} art="🌟" />
       <div className="col">
         {!m.isConnected ? (
-          <Empty
-            mood="wave"
-            title={`Upgrade ${m.name}`}
-            body="Connect the wallet that holds this name to move it to ENSv2."
-            action={<ConnectButton />}
-          />
+          <ConnectCard art="🌟" title={`Upgrade ${m.name}`} body="Connect the wallet that holds this name to move it to ENSv2.">
+            <span className="flex items-center gap-2">
+              <span className="pill text-soft">ENSv1</span>
+              <span className="text-title3 font-bold text-primary">→</span>
+            </span>
+            <span className="pill animate-popin [animation-delay:.3s]"><Art e="🌟" size={22} /> ENSv2</span>
+          </ConnectCard>
         ) : flow.kind === "done" ? (
           <Empty
             art="🌟"
