@@ -5,7 +5,7 @@ import { sfx } from "@/game"
 import { useShell } from "./context"
 
 /**
- * The tab bar: Home · the big raised button in the middle (look up a name) · You.
+ * The tab bar: Home · the big raised button in the middle (look up a name) · My Names.
  * Solid glyphs in grey, the open tab in indigo. Full width on phones, a floating pill on wide screens.
  */
 function TabBar() {
@@ -25,7 +25,7 @@ function TabBar() {
       {isConnected ? (
         <NavLink to="/account" className="tab" aria-current={onYou ? "page" : undefined} onClick={() => sfx.pop()}>
           <Icon name="you" className="tab-ico" />
-          <span>You</span>
+          <span>My Names</span>
         </NavLink>
       ) : (
         <button type="button" className="tab" onClick={openWallet}>

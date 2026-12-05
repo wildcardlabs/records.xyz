@@ -14,7 +14,7 @@ import { NameList } from "./NameList"
 type View = "names" | "history"
 
 /**
- * Your Names (the "You" tab): the connected wallet's names, its history and its sticker book
+ * Your Names (the "My Names" tab): the connected wallet's names, its history and its sticker book
  * (/account, /names), or any wallet's names and history, read-only (/0x…).
  */
 export default function AccountApp({ address: given }: { address?: Address }) {
