@@ -25,7 +25,7 @@ function EditNote({ className }: { className?: string }) {
         b.kind === "connect" ? (
           <Btn size="sm" onClick={openWallet}>Connect wallet</Btn>
         ) : b.kind === "expired" ? (
-          <Btn size="sm" tone="sun" to={`/renew/${m.name}`}>Extend it</Btn>
+          <Btn size="sm" tone="butter" to={`/renew/${m.name}`}>Extend it</Btn>
         ) : b.kind === "no-resolver" ? (
           <Btn size="sm" tone="white" href={`https://app.ens.domains/${m.name}`}>Open the ENS App</Btn>
         ) : undefined

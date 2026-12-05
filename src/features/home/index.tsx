@@ -156,7 +156,7 @@ function Notifications({ names, registering, install, quiet, onDone }: { names: 
         <p className="mb-2 flex items-center gap-2 px-1 text-sub font-semibold"><Art e={art} size="1.3em" /> {title}</p>
         <Rows className="!shadow-none !bg-paper">
           {list.map((n) => (
-            <Row key={`${n.chainId}:${n.name}`} lead={<Avatar name={n.name} size={44} />} title={<NameText name={shortName(n.name, 24)} />} sub={lifeLine(n)} end={<Btn size="sm" tone="sun" to={`/renew/${n.name}`}>Extend</Btn>} />
+            <Row key={`${n.chainId}:${n.name}`} lead={<Avatar name={n.name} size={44} />} title={<NameText name={shortName(n.name, 24)} />} sub={lifeLine(n)} end={<Btn size="sm" tone="butter" to={`/renew/${n.name}`}>Extend</Btn>} />
           ))}
         </Rows>
       </div>

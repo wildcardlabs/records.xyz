@@ -256,6 +256,8 @@
   .btn.green { --face: #a4ecab; --ledge: #5fc06b; --txt: var(--ink); --glow: rgba(98, 207, 92, 0.22); }
   .btn.blue { --face: #b5dcff; --ledge: #6aaee6; --txt: var(--ink); --glow: rgba(77, 171, 255, 0.2); }
   .btn.sun { --face: var(--sun); --ledge: #e0ad12; --txt: var(--ink); --glow: rgba(255, 210, 63, 0.3); }
+  /* the butter of the tiles: Extend, a quieter yellow beside a list */
+  .btn.butter { --face: var(--butter); --ledge: #efc46a; --txt: var(--ink); --glow: rgba(239, 196, 106, 0.28); }
   .btn.pink { --face: #ffc2dc; --ledge: #ec87b2; --txt: var(--ink); --glow: rgba(255, 126, 182, 0.2); }
   .btn.white { --face: #fff; --ledge: #dedbea; --txt: var(--primary); --glow: rgba(42, 37, 80, 0.08); }
   .btn.danger { --face: var(--alert); --ledge: #a82828; --txt: #fff; --glow: rgba(212, 56, 56, 0.3); }

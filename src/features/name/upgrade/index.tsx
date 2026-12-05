@@ -189,7 +189,7 @@ function Blocked({ name, block, onRetry }: { name: string; block: UpgradeBlock; 
   const ensApp = <Btn tone="white" href={ENS_APP(name)}>Open in the ENS app</Btn>
   switch (block.why) {
     case "grace":
-      return <Empty mood="think" title={`${name} has expired`} body={`Extend it first, by ${fmtDate(block.graceEnds)}, then upgrade it.`} action={<Btn tone="sun" to={`/renew/${name}`}>Extend {name}</Btn>} />
+      return <Empty mood="think" title={`${name} has expired`} body={`Extend it first, by ${fmtDate(block.graceEnds)}, then upgrade it.`} action={<Btn tone="butter" to={`/renew/${name}`}>Extend {name}</Btn>} />
     case "expired":
       return <Empty mood="sad" title={`${name} has expired`} body="It can't be upgraded now. It may be available to register again." action={<Btn to={`/register/${name}`}>See if it's free</Btn>} />
     case "not-holder":

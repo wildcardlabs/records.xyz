@@ -2,7 +2,7 @@ import * as React from "react"
 import { Link } from "react-router-dom"
 import { cn } from "cn"
 
-export type BtnTone = "primary" | "green" | "blue" | "sun" | "pink" | "white" | "danger" | "soft-danger"
+export type BtnTone = "primary" | "green" | "blue" | "sun" | "butter" | "pink" | "white" | "danger" | "soft-danger"
 type Common = { tone?: BtnTone; size?: "sm" | "md" | "lg"; block?: boolean; className?: string; children?: React.ReactNode }
 
 /** The chunky pressable button: a coloured face sitting on a darker ledge it sinks into when pressed. */

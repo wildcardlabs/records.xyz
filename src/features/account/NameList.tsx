@@ -200,7 +200,7 @@ function NameRow({ n, onlyWhenDue }: { n: MyName; onlyWhenDue?: boolean }) {
         </span>
       </Link>
       {canExtend ? (
-        <Btn size="sm" tone={urgent ? "sun" : "white"} to={`/renew/${n.name}`} className="!min-h-10 shrink-0 !px-3.5">
+        <Btn size="sm" tone={urgent ? "butter" : "white"} to={`/renew/${n.name}`} className="!min-h-10 shrink-0 !px-3.5">
           Extend
         </Btn>
       ) : null}
