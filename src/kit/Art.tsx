@@ -37,8 +37,10 @@ const TINT: Record<string, { color: string; fill?: string }> = {
  * run `npm run art` after using a new emoji to fetch its picture. At 20 px and under, a line icon
  * stands in where there is one (see LINE).
  */
-function Art({ e, size, className, label }: { e: string; size?: number | string; className?: string; label?: string }) {
+function Art({ e, size, className, label, hue }: { e: string; size?: number | string; className?: string; label?: string; /** a tile tint: the picture recoloured in that tile's hue (scripts/art-hue.mjs), else the plain one */ hue?: string }) {
   const [broken, setBroken] = useState(false)
+  const [noHue, setNoHue] = useState(false)
+  const tinted = !!hue && !noHue
   const style = size !== undefined ? { fontSize: typeof size === "number" ? `${size}px` : size } : undefined
   const Line = typeof size === "number" && size <= 20 ? LINE[e] ?? LINE[e.replace(/️/g, "")] ?? LINE[`${e}️`] : undefined
   if (Line) {
@@ -64,12 +66,12 @@ function Art({ e, size, className, label }: { e: string; size?: number | string;
   }
   return (
     <img
-      src={`/art/${code(e)}.webp`}
+      src={tinted ? `/art/hue/${hue}/${code(e)}.webp` : `/art/${code(e)}.webp`}
       alt={label ?? ""}
       aria-hidden={label ? undefined : true}
       draggable={false}
       decoding="async"
-      onError={() => setBroken(true)}
+      onError={() => (tinted ? setNoHue(true) : setBroken(true))}
       className={cn("inline-block h-[1em] w-[1em] shrink-0 select-none object-contain align-[-0.15em]", className)}
       style={style}
     />

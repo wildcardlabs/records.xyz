@@ -327,13 +327,16 @@
   .tile {
     position: relative; container-type: inline-size; aspect-ratio: 1; min-width: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px 12px;
-    border-radius: 20px; background: var(--c, var(--lilac)); color: var(--ink);
+    border-radius: 20px; color: var(--ink);
+    /* soft depth: lit from above (a lighter top, a bright rim), a darker lip below, and a shadow in its own colour */
+    background: linear-gradient(180deg, color-mix(in oklab, var(--c, var(--lilac)) 70%, white), var(--c, var(--lilac)) 70%);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 0 color-mix(in oklab, var(--c, var(--lilac)), var(--ink) 7%), 0 6px 14px -8px color-mix(in oklab, var(--c, var(--lilac)) 50%, var(--ink) 50%);
     text-align: center; transition: transform 0.1s, filter 0.15s;
   }
   .tile:active { transform: scale(0.95); }
   .tile[aria-disabled="true"] { filter: grayscale(0.7) opacity(0.55); }
   .tile-art { font-size: 40cqw; line-height: 1; display: grid; place-items: center; }
-  .tile-art img { width: 1em; height: 1em; filter: drop-shadow(0 0.06em 0.05em rgba(42, 37, 80, 0.15)); }
+  .tile-art img { width: 1em; height: 1em; filter: drop-shadow(0 0.07em 0.06em rgba(42, 37, 80, 0.22)); }
   .tile-title { font-size: clamp(13px, 12cqw, 18px); font-weight: 600; line-height: 1.08; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
   .tile-sub { font-size: clamp(12px, 9.5cqw, 15px); color: var(--soft); line-height: 1.1; font-weight: 500; margin-top: -2px; }
   .tile-badge {

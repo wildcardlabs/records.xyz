@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "art": "python3 scripts/art.py",
+    "art": "python3 scripts/art.py && node scripts/art-hue.mjs",
     "launch-images": "node scripts/launch-images.cjs",
     "icons": "node scripts/icons.mjs"
   },

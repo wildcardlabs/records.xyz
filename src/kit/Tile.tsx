@@ -22,13 +22,13 @@ type TileProps = {
   className?: string
 }
 
-/** One mini app on a shelf: a big 3D picture on a pastel square, its name underneath. */
+/** One mini app on a shelf: a 3D picture in the tile's own hue on a pastel square, its name underneath. */
 function Tile({ art, title, sub, tint = "lilac", badge, hot, to, onClick, disabled, className }: TileProps) {
   const style = { "--c": TINTS[tint] } as React.CSSProperties
   const body = (
     <>
       {badge !== undefined && badge !== null && badge !== false ? <span className={cn("tile-badge", hot && "hot")}>{badge}</span> : null}
-      <span className="tile-art"><Art e={art} /></span>
+      <span className="tile-art"><Art e={art} hue={tint} /></span>
       {/* the words stack under the picture, or beside it when the tile lies across a row */}
       <span className="tile-words">
         <span className="tile-title">{title}</span>
