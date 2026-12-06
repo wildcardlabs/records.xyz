@@ -124,7 +124,7 @@ export default function Home() {
             <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" />
             <Tile art="✨" title="Register a Name" tint="aqua" to="/register" />
             <Tile art="🗓️" title="Extend a Name" tint="peach" to="/renew" />
-            <Tile art="🏗️" title="Contract Names" tint="ice" to="/contract-names" />
+            <Tile art="📑" title="Contract Names" tint="ice" to="/contract-names" />
           </Rail>
         </Shelf>
       </div>
