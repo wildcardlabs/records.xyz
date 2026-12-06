@@ -14,6 +14,7 @@ import { WalletSheet } from "./WalletSheet"
 import { SettingsSheet } from "./SettingsSheet"
 import { Splash } from "./Splash"
 import { standalone } from "@/lib/install"
+import { Crash } from "@/kit"
 
 /** Every screen sits in here: the tab bar along the bottom and the search and wallet sheets on call. */
 function AppShell() {
@@ -72,7 +73,10 @@ function AppShell() {
 
   return (
     <ShellProvider value={value}>
-      <Outlet />
+      {/* a screen that throws shows a note instead of a blank page; the tab bar stays */}
+      <Crash resetKey={pathname}>
+        <Outlet />
+      </Crash>
       <TabBar />
       <SearchSheet open={search} onOpenChange={setSearch} />
       <WalletSheet open={wallet} onOpenChange={setWallet} />

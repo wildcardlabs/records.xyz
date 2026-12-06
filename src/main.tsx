@@ -12,6 +12,9 @@ import { MascotArt } from "@/kit/MascotArt"
 import "./index.css"
 // listen for the browser's install offer from the start: it can arrive before any screen asks
 import "@/lib/install"
+// a page open from before a deploy reloads onto the new build when a screen's code is gone
+import "@/lib/stale"
+import { Crash } from "@/kit/Crash"
 
 const queryClient = new QueryClient()
 // last visit's answers for the home screen, shown at once and checked again (lib/persist)
@@ -26,11 +29,14 @@ const art = new URLSearchParams(window.location.search).get("mascot-art")
 createRoot(document.getElementById("root")!).render(
   art !== null ? <MascotArt mood={art} /> :
   <StrictMode>
-    <WagmiProvider config={wagmiConfig}>
-      <QueryClientProvider client={queryClient}>
-        <App />
-        <Toaster />
-      </QueryClientProvider>
-    </WagmiProvider>
+    {/* last resort: should the shell itself throw, a note with Reload rather than a blank page */}
+    <Crash>
+      <WagmiProvider config={wagmiConfig}>
+        <QueryClientProvider client={queryClient}>
+          <App />
+          <Toaster />
+        </QueryClientProvider>
+      </WagmiProvider>
+    </Crash>
   </StrictMode>
 )
