@@ -44,7 +44,7 @@ export default function NameHub() {
   // the one thing to do next, most urgent first
   const hero = m.expired
     ? m.expired.status === "grace"
-      ? { tone: "sun" as const, art: "⌛", title: `Extend ${m.name}`, sub: `Expired · extend by ${fmtDate(m.expired.graceEnds!).replace(/ /g, "\u00a0")}`, to: `/renew/${m.name}` }
+      ? { tone: "sun" as const, art: "⌛", title: `Extend ${m.name}`, sub: `Grace period · extend by ${fmtDate(m.expired.graceEnds!).replace(/ /g, "\u00a0")}`, to: `/renew/${m.name}` }
       : { tone: "sun" as const, art: "⌛", title: `${m.name} Has Expired`, sub: "It's too late to extend it", to: `/renew/${m.name}` }
     : staged > 0
       ? { tone: "sun" as const, art: "📝", title: `${staged} ${staged === 1 ? "Change" : "Changes"} to Publish`, sub: "Review and publish them", to: `/${m.name}/${counts.records ? "profile" : counts.accounts ? "wallets" : counts.access ? "access" : "shared"}` }
@@ -113,7 +113,7 @@ export default function NameHub() {
               {mine ? <Chip tone="info">Yours</Chip> : null}
               {m.isV2 ? <Chip tone="info">ENSv2</Chip> : null}
               {m.expired ? (
-                <Chip tone="err"><Art e="⌛" size={16} /> Expired</Chip>
+                <Chip tone="err"><Art e="⌛" size={16} /> {m.expired.status === "grace" ? "Grace period" : "Expired"}</Chip>
               ) : days !== null ? (
                 <Chip tone={isSoon(days) ? "wait" : "ok"}><Art e="🗓️" size={16} /> {days < 1 ? "Expires today" : `${days.toLocaleString()} days left`}</Chip>
               ) : null}

@@ -428,7 +428,7 @@ function NameStatus({ typed, name, info, canPick, yours }: { typed: string; name
   if (d.status === "grace")
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <Chip tone="err" title={`Expired ${niceDate(d.expiry!)}`}><Art e="⌛" size={16} /> Expired · extend by {niceDate(d.graceEnds!)}</Chip>
+        <Chip tone="err" title={`Expired ${niceDate(d.expiry!)}`}><Art e="⌛" size={16} /> Grace period · extend by {niceDate(d.graceEnds!)}</Chip>
         {v2}
       </div>
     )

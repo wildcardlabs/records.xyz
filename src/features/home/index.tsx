@@ -174,7 +174,7 @@ function Notifications({ names, registering, install, quiet, onDone }: { names: 
           </Rows>
         </div>
       ) : null}
-      {group("Expired", "⌛", expired)}
+      {group("Grace period", "⌛", expired)}
       {group("Expiring soon", "⏰", expiring)}
     </div>
   )
@@ -250,7 +250,7 @@ function reservedLine(p: Pending) {
 function lifeLine(n: MyName) {
   const days = daysUntil(n.expiresAt!)
   // the date never splits over two lines
-  if (days < 0) return n.renewBy !== null ? `Expired · extend by ${fmtDate(n.renewBy).replace(/ /g, "\u00a0")}` : "Expired"
+  if (days < 0) return n.renewBy !== null ? `Grace period · extend by ${fmtDate(n.renewBy).replace(/ /g, "\u00a0")}` : "Expired"
   if (days === 0) return "Expires today"
   return `${days} ${days === 1 ? "day" : "days"} left`
 }

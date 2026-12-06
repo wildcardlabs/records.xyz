@@ -182,7 +182,7 @@ function useNameModel(name: string) {
     ? { kind: "gone", art: "🌱", tone: "info", title: `${name} isn't registered`, body: "Anyone can register it in the ENS App." }
     : expired
     ? expired.status === "grace"
-      ? { kind: "expired", art: "⌛", tone: "err", title: `Expired · extend by ${fmtDate(expired.graceEnds!).replace(/ /g, "\u00a0")}`, body: `It expired on ${fmtDate(expired.expiry!).replace(/ /g, "\u00a0")}.` }
+      ? { kind: "expired", art: "⌛", tone: "err", title: `Grace period · extend by ${fmtDate(expired.graceEnds!).replace(/ /g, "\u00a0")}`, body: `It expired on ${fmtDate(expired.expiry!).replace(/ /g, "\u00a0")}.` }
       : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: "It's too late to extend it." }
     : !isConnected
       ? { kind: "connect", art: "👛", tone: "info", title: `Is ${name} yours?`, body: "Connect the wallet that owns it to edit." }
