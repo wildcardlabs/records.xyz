@@ -202,7 +202,7 @@ function AddToHome({ way, quiet, onDone }: { way: NonNullable<InstallWay>; quiet
         <Row
           lead={<img src="/icons/icon-192.png" alt="" className="size-11 rounded-[11px]" />}
           title={phone ? "Add to Home Screen" : "Install the app"}
-          sub="Opens full screen in one tap, like an app"
+          sub="Opens full screen in one tap"
           end={<Btn size="sm" tone={steps ? "white" : "primary"} onClick={() => void add()}>{way === "ios" ? (steps ? "Hide" : "How") : "Add"}</Btn>}
         />
       </Rows>
