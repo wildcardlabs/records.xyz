@@ -124,7 +124,7 @@ export default function Home() {
             <Tile art="⭐" title="Primary Name" tint="butter" to="/primary" />
             <Tile art="✨" title="Register a Name" tint="aqua" to="/register" />
             <Tile art="🗓️" title="Extend a Name" tint="peach" to="/renew" />
-            <Tile art="🏗️" title="Contract Names" tint="ice" to="/contract-names" />
+            <Tile art="📑" title="Contract Names" tint="ice" to="/contract-names" />
           </Rail>
         </Shelf>
       </div>
@@ -174,7 +174,7 @@ function Notifications({ names, registering, install, quiet, onDone }: { names: 
           </Rows>
         </div>
       ) : null}
-      {group("Expired", "⌛", expired)}
+      {group("Grace period", "⌛", expired)}
       {group("Expiring soon", "⏰", expiring)}
     </div>
   )
@@ -202,7 +202,7 @@ function AddToHome({ way, quiet, onDone }: { way: NonNullable<InstallWay>; quiet
         <Row
           lead={<img src="/icons/icon-192.png" alt="" className="size-11 rounded-[11px]" />}
           title={phone ? "Add to Home Screen" : "Install the app"}
-          sub="Opens full screen in one tap, like an app"
+          sub="Opens full screen in one tap"
           end={<Btn size="sm" tone={steps ? "white" : "primary"} onClick={() => void add()}>{way === "ios" ? (steps ? "Hide" : "How") : "Add"}</Btn>}
         />
       </Rows>
@@ -250,7 +250,7 @@ function reservedLine(p: Pending) {
 function lifeLine(n: MyName) {
   const days = daysUntil(n.expiresAt!)
   // the date never splits over two lines
-  if (days < 0) return n.renewBy !== null ? `Expired · extend by ${fmtDate(n.renewBy).replace(/ /g, "\u00a0")}` : "Expired"
+  if (days < 0) return n.renewBy !== null ? `Grace period · extend by ${fmtDate(n.renewBy).replace(/ /g, "\u00a0")}` : "Expired"
   if (days === 0) return "Expires today"
   return `${days} ${days === 1 ? "day" : "days"} left`
 }

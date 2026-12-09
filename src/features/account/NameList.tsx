@@ -147,12 +147,15 @@ function NoIndex({ className }: { className?: string }) {
 }
 
 /** How long a name has left, in words and colour. */
-function lifeOf(n: MyName): { art: string; text: string; tone: "ok" | "wait" | "err" | "plain" } | null {
+function lifeOf(n: MyName): { art: string; text: string; short?: string; tone: "ok" | "wait" | "err" | "plain" } | null {
   if (n.expiresAt === null) return null
   const days = daysUntil(n.expiresAt)
   if (days < 0) {
     const canRenew = n.renewBy !== null && daysUntil(n.renewBy) >= 0
-    return { art: "⌛", text: canRenew ? `Expired · extend by ${prettyDay(n.renewBy!).replace(/, \d{4}$/, "")}` : `Expired ${prettyDay(n.expiresAt)}`, tone: "err" }
+    // past its date but still extendable: the grace period, not expired yet
+    return canRenew
+      ? { art: "⌛", text: `Grace period · extend by ${prettyDay(n.renewBy!).replace(/, \d{4}$/, "")}`, short: "Grace period", tone: "err" }
+      : { art: "⌛", text: `Expired ${prettyDay(n.expiresAt)}`, short: "Expired", tone: "err" }
   }
   if (days === 0) return { art: "⏳", text: "Expires today", tone: "wait" }
   if (isSoon(days)) return { art: "⏳", text: `${days} ${days === 1 ? "day" : "days"} left`, tone: "wait" }
@@ -165,8 +168,8 @@ function lifeOf(n: MyName): { art: string; text: string; tone: "ok" | "wait" | "
  */
 function NameRow({ n, onlyWhenDue }: { n: MyName; onlyWhenDue?: boolean }) {
   const full = lifeOf(n)
-  // on home's shelf an expired name just says so: every row stays one line under its name
-  const life = onlyWhenDue && full?.tone === "err" ? { ...full, text: "Expired" } : full
+  // on home's shelf a name past its date just says which: every row stays one line under its name
+  const life = onlyWhenDue && full?.short ? { ...full, text: full.short } : full
   const urgent = life?.tone === "err" || life?.tone === "wait"
   const canExtend = n.expiresAt !== null && isEthSecondLevel(n.name) && (!onlyWhenDue || urgent)
   const chain = n.chainId !== DEFAULT_RECORDS_CHAIN.chain.id ? chainById(n.chainId)?.label : null
