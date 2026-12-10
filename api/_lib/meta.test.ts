@@ -11,6 +11,7 @@ describe("metaFor", () => {
   it("a name and its pages", () => {
     expect(metaFor("/Vitalik.eth")).toMatchObject({ title: "vitalik.eth · records.xyz", image: "/api/og?name=vitalik.eth", canonical: `${SITE}/vitalik.eth` })
     expect(metaFor("/vitalik.eth/wallets")).toMatchObject({ title: "vitalik.eth wallets · records.xyz", canonical: `${SITE}/vitalik.eth/wallets` })
+    expect(metaFor("/moltclaw.eth/upgrade")).toMatchObject({ title: "Upgrade moltclaw.eth to ENSv2 · records.xyz" })
     expect(metaFor("/vitalik.eth/nope").noindex).toBe(true)
   })
   it("register and extend a name", () => {

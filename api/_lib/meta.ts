@@ -52,6 +52,7 @@ const NAME_PAGES: Record<string, (n: string) => { title: string; description: st
   access: (n) => ({ title: `${n} access`, description: `Who can manage ${n}.` }),
   shared: (n) => ({ title: `${n} shared profile`, description: `The names that show the same profile as ${n}.` }),
   redirect: (n) => ({ title: `${n} redirect`, description: `The web address ${n} redirects to.` }),
+  upgrade: (n) => ({ title: `Upgrade ${n} to ENSv2`, description: `Move ${n} to ENSv2.` }),
 }
 
 const safeDecode = (s: string) => {
