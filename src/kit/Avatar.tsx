@@ -29,6 +29,12 @@ const loaded = new Set<string>()
 export const avatarKnown = (name: string | null | undefined) => !!name && seen.has(name.toLowerCase())
 
 /**
+ * The banner a name shows when it has no header picture (and no banner colour): DiceBear "glass",
+ * gently animated, seeded with the name (or address) so it's always the same for that name.
+ */
+export const defaultBanner = (seed: string) => `https://api.dicebear.com/11.x/glass/svg?animation=true&animationSpeed=2&seed=${encodeURIComponent(seed.toLowerCase())}`
+
+/**
  * A round avatar. `src` is the name's avatar url when known; when it's missing or fails to load the
  * avatar is a generated one for the name (DiceBear), or a gradient with its first letter if that fails too.
  * A bare address (as `name` or `seed`, with no name) gets a DiceBear one seeded with the address. While the picture is on its way it's a placeholder circle, and the

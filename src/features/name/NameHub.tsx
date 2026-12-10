@@ -1,5 +1,5 @@
 import { useConnection } from "wagmi"
-import { Art, Avatar, avatarKnown, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton, HScroll } from "@/kit"
+import { Art, Avatar, avatarKnown, defaultBanner, Btn, Chip, Empty, Hero, Mascot, NameText, Rail, Screen, Shelf, Skel, Tile, TopBar, ShareButton, HScroll } from "@/kit"
 import { daysUntil, fmtDate, isSoon, shortName } from "@/lib/format"
 import { isEthSecondLevel } from "@/lib/ens/renew"
 import { hasBigName } from "@/lib/ens/bigname"
@@ -91,8 +91,12 @@ export default function NameHub() {
           <div
             className="h-24 sm:h-28"
             style={{
-              // the header picture over a soft gradient, so a broken picture still leaves a banner
-              backgroundImage: [p?.header ? `url("${/^https?:\/\//.test(p.header) ? p.header : `https://metadata.ens.domains/mainnet/header/${m.name}`}")` : null, `linear-gradient(120deg, ${themeColour(p?.theme) ?? "var(--lilac)"}, var(--butter))`].filter(Boolean).join(", "),
+              // the header picture (or, with no header and no banner colour, the name's generated one)
+              // over a soft gradient, so a broken picture still leaves a banner
+              backgroundImage: [
+                p?.header ? `url("${/^https?:\/\//.test(p.header) ? p.header : `https://metadata.ens.domains/mainnet/header/${m.name}`}")` : p && !themeColour(p.theme) ? `url("${defaultBanner(m.name)}")` : null,
+                `linear-gradient(120deg, ${themeColour(p?.theme) ?? "var(--lilac)"}, var(--butter))`,
+              ].filter(Boolean).join(", "),
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}

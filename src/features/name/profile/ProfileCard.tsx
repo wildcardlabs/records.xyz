@@ -1,18 +1,19 @@
 import * as React from "react"
 import { cn } from "cn"
-import { Art, Avatar, Skel } from "@/kit"
+import { Art, Avatar, Skel, defaultBanner } from "@/kit"
 import type { Profile } from "@/lib/ens/profile"
 import { SocialMark, socialTint } from "./marks"
 import { host, isHexColor, webHref } from "./site"
 
-/** The wide strip across the top: the header image, else the theme colour, else a soft pastel wash. */
-function Banner({ src, theme, className }: { src: string | null; theme: string | null; className?: string }) {
+/** The wide strip across the top: the header image, else the theme colour, else the name's generated banner. */
+function Banner({ src, theme, seed, className }: { src: string | null; theme: string | null; /** the name, for its generated banner */ seed?: string; className?: string }) {
   const [broken, setBroken] = React.useState<string | null>(null)
   const color = isHexColor(theme) ? theme.trim() : null
   const wash = color ? `linear-gradient(120deg, ${color}, color-mix(in srgb, ${color} 45%, var(--paper)))` : "linear-gradient(120deg, var(--lilac), var(--butter))"
+  const pic = src ?? (!color && seed ? defaultBanner(seed) : null)
   return (
     <div className={cn("relative overflow-hidden", className)} style={{ background: wash }}>
-      {src && broken !== src ? <img src={src} alt="" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" onError={() => setBroken(src)} /> : null}
+      {pic && broken !== pic ? <img src={pic} alt="" referrerPolicy="no-referrer" className="absolute inset-0 size-full object-cover" onError={() => setBroken(pic)} /> : null}
     </div>
   )
 }
@@ -40,7 +41,7 @@ function ProfileCard({ name, profile: p, loading, avatarSrc, headerSrc, compact,
   const size = compact ? 72 : 116
   return (
     <section className={cn("card relative overflow-hidden", className)}>
-      {loading ? <Skel className={cn("!rounded-none", compact ? "h-24" : "h-28 sm:h-36")} /> : <Banner src={headerSrc ?? null} theme={p?.theme ?? null} className={compact ? "h-24" : "h-28 sm:h-36"} />}
+      {loading ? <Skel className={cn("!rounded-none", compact ? "h-24" : "h-28 sm:h-36")} /> : <Banner src={headerSrc ?? null} theme={p?.theme ?? null} seed={name} className={compact ? "h-24" : "h-28 sm:h-36"} />}
       <div className="flex flex-col items-center px-5 pb-6 text-center" style={{ marginTop: -size / 2 }}>
         {loading ? (
           <Skel className="!rounded-full" style={{ width: size, height: size }} />

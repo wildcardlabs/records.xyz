@@ -2,7 +2,7 @@ import { Link, useSearchParams } from "react-router-dom"
 import { useConnection, useEnsAvatar, useEnsName } from "wagmi"
 import type { Address } from "viem"
 import { ChevronRight } from "lucide-react"
-import { Addr, Art, Avatar, Chip, Meter, Round, Screen, Segmented, Skel, TopBar } from "@/kit"
+import { Addr, Art, Avatar, Chip, Meter, Round, Screen, Segmented, Skel, TopBar, defaultBanner } from "@/kit"
 import { ConnectCard } from "@/features/primary/bits"
 import { STICKERS, useStickers } from "@/game"
 import { useShell } from "@/shell/context"
@@ -60,7 +60,7 @@ export default function AccountApp({ address: given }: { address?: Address }) {
         {/* who */}
         {/* the same card as a name's page */}
         <section className="card relative mt-1 overflow-hidden">
-          <div className="h-24 sm:h-28" style={{ background: "linear-gradient(120deg, var(--lilac), var(--butter))" }} />
+          <div className="h-24 sm:h-28" style={{ backgroundImage: `url("${defaultBanner(primary.data ?? address)}"), linear-gradient(120deg, var(--lilac), var(--butter))`, backgroundSize: "cover", backgroundPosition: "center" }} />
           {/* settings live on your own card, as on home's hello bar */}
           {yours ? (
             <Round label="Settings" size="sm" onClick={openSettings} className="!absolute top-3 right-3">
