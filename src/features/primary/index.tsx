@@ -69,7 +69,8 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
   const elsewherePrimary = !!name && theirs.data?.find((r) => r.target.kind === "home")?.name === name
   const back = (t: PrimaryTarget): boolean | undefined => (fwd.data ? sameAddr(fwd.data[targetKey(t)], address) : undefined)
   const rowFor = (t: PrimaryTarget) => rows?.find((r) => targetKey(r.target) === targetKey(t))
-  const allSet = !!name && !!rows && rows.every((r) => r.name === name && back(r.target) !== false)
+  // step 2 is setting the name; whether it points back is the overview's to show and fix
+  const allSet = !!name && !!rows && rows.every((r) => r.name === name)
   // it doesn't point here and this wallet can't change that: setting it would show nowhere
   const stuck = !!name && back(homeTarget) === false && !mine.isLoading && !myNames.includes(name)
 

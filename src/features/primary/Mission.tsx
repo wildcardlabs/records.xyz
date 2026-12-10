@@ -73,15 +73,17 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
     : null
 
   const shining = (isSet || done) && pointsBack !== false
-  const waiting = (isSet || done) && pointsBack === false
+  // set, but the name doesn't point back on other chains yet: still your default. The overview above
+  // says where it isn't shown and points it back, so this card doesn't raise the alarm twice
+  const setOnly = (isSet || done) && pointsBack === false
   const trigger = sun ? (
     <Hero
-      tone={shining ? "mint" : "sun"}
+      tone={shining || setOnly ? "mint" : "sun"}
       visual={<ChainMark target={target} size={72} className="mx-1" />}
-      title={shining ? "Your Default" : waiting ? "Default Not Shown" : "Set as Your Default"}
-      sub={shining ? `Other chains show ${name}` : waiting ? `Other chains don't show ${name}` : "For chains without their own"}
+      title={shining || setOnly ? "Your Default" : "Set as Your Default"}
+      sub={shining ? `Other chains show ${name}` : setOnly ? name : "For chains without their own"}
       onClick={onOpen}
-      go={tx.phase === "mining" ? <Art e="⏳" size={30} className="animate-pulse-soft" /> : shining ? <Art e="✅" size={30} /> : waiting ? <Art e="⚠️" size={30} /> : undefined}
+      go={tx.phase === "mining" ? <Art e="⏳" size={30} className="animate-pulse-soft" /> : shining || setOnly ? <Art e="✅" size={30} /> : undefined}
     />
   ) : (
     <button type="button" onClick={onOpen} className="row press">
