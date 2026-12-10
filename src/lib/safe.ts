@@ -30,8 +30,8 @@ const CHAIN_NAMES: Record<number, string> = { 1: "Ethereum", 8453: "Base", 10: "
 const chainName = (id: number) => CHAIN_NAMES[id] ?? `chain ${id}`
 
 /** The step needs `want` but the Safe is on `have`. */
-export const wrongChain = (have: number, want: number) =>
-  new Error(`Your Safe is open on ${chainName(have)}. This step happens on ${chainName(want)}: open records.xyz again with ${chainName(want)} picked.`)
+export const wrongChain = (_have: number, want: number) =>
+  new Error(`Switch your Safe to ${chainName(want)}.`)
 
 /** The Safe connector, for any Safe host, with a plain reason when asked to switch chains. */
 export function safeApp() {
@@ -73,8 +73,8 @@ export async function onchainHash(config: Config, hash: Hex, onWaiting?: () => v
     // the Safe's service may not know the transaction for a moment after it's proposed
     const tx = await provider.sdk.txs.getBySafeTxHash(hash).catch(() => null)
     if (tx?.txHash) return tx.txHash as Hex
-    if (tx?.txStatus === "CANCELLED") throw new Error("The Safe transaction was cancelled. Nothing changed.")
-    if (tx?.txStatus === "FAILED") throw new Error("The Safe transaction failed. Nothing changed.")
+    if (tx?.txStatus === "CANCELLED") throw new Error("The Safe transaction was cancelled.")
+    if (tx?.txStatus === "FAILED") throw new Error("The Safe transaction failed.")
     if (!told && (tx || i > 2)) {
       told = true
       onWaiting?.()
@@ -84,13 +84,13 @@ export async function onchainHash(config: Config, hash: Hex, onWaiting?: () => v
 }
 
 /** What a Safe owner sees while the others sign: the step stays where it is until then. */
-export const safeWaiting = () => toast("Sent to your Safe", { description: "It goes onchain once enough owners have signed. Keep this open to follow it." })
+export const safeWaiting = () => toast("Sent to your Safe", { description: "Goes onchain once enough owners sign." })
 
 /**
  * A Safe signs off-chain once enough owners have; until then it hands back "0x". Say so rather than
  * pass on a signature that isn't one.
  */
 export function signedOrThrow(signature: Hex): Hex {
-  if (signature === "0x" || signature.length < 4) throw new Error("Your Safe hasn't signed yet: more of its owners need to sign. Nothing was saved.")
+  if (signature === "0x" || signature.length < 4) throw new Error("More Safe owners need to sign.")
   return signature
 }

@@ -10,7 +10,6 @@ import { hasBigName } from "@/lib/ens/bigname"
 import { type AccessChange, type Power, ROLE, adminOf, powersFromBigName } from "@/lib/ens/roles"
 import { shortName, sameAddr, shortAddr } from "@/lib/format"
 import { EditNote } from "../EditNote"
-import { chainName } from "../profile/site"
 import { PublishDock } from "../PublishDock"
 import { useName } from "../model"
 import { GiveKey } from "./GiveKey"
@@ -78,7 +77,7 @@ export default function WhoCanEdit() {
       <Screen>
         <TopBar title="Who Can Edit" art="🔑" sub={m.name} back={`/${m.name}`} />
         <div className="col">
-          <Empty mood="think" title="No keys to share here" body={`${m.name} doesn't hand out keys. Only the owner${m.owner.data?.manager ? " or manager" : ""} can edit.`} action={<Btn to={`/${m.name}`}>Open {m.name}</Btn>} />
+          <Empty mood="think" title="No keys to share here" action={<Btn to={`/${m.name}`}>Open {m.name}</Btn>} />
         </div>
       </Screen>
     )
@@ -105,7 +104,7 @@ export default function WhoCanEdit() {
                 <>
                   <h2 className="t-title">{indexed ? `${sorted.length} ${sorted.length === 1 ? "wallet" : "wallets"} can edit` : "Keys to this name"}</h2>
                   <p className="t-body mt-1.5 !text-ink/75">
-                    {namesHere.length > 1 ? `A key works on all ${namesHere.length} of these\u00a0names.` : "A key works on every name that shares these\u00a0settings."}
+                    {namesHere.length > 1 ? `Keys work on all ${namesHere.length} of these\u00a0names` : null}
                   </p>
                   {namesHere.length > 1 ? (
                     <div className="mt-3 flex flex-wrap justify-center gap-1.5 sm:justify-start">
@@ -135,11 +134,11 @@ export default function WhoCanEdit() {
         {m.isConnected && (loading || m.checkingAdmin || m.editBlock?.kind === "checking") ? (
           <HeroSkel className="mt-4" />
         ) : m.canAdmin ? (
-          <Hero className="mt-4" art="🎁" title="Give a Key" sub="Let another wallet edit" onClick={() => setGiving(true)} />
+          <Hero className="mt-4" art="🎁" title="Give a Key" onClick={() => setGiving(true)} />
         ) : m.editBlock ? (
           <EditNote className="mt-4" />
         ) : !loading && m.isConnected && !m.checkingAdmin ? (
-          <Note className="mt-4" art="👀" title="You can look, not change">Only a wallet that can give keys can change this.</Note>
+          <Note className="mt-4" art="👀" title="You can look, not change" />
         ) : null}
 
         {m.resolverRoles.isError ? (
@@ -185,7 +184,7 @@ export default function WhoCanEdit() {
               ))}
               {sorted.length === 0 && newKeys.length === 0 ? (
                 <div className="card">
-                  <Empty mood="think" title="No one holds a key yet" body={m.canAdmin ? "Give one to a wallet you trust." : undefined} />
+                  <Empty mood="think" title="No one holds a key yet" />
                 </div>
               ) : null}
             </div>
@@ -196,11 +195,10 @@ export default function WhoCanEdit() {
 
         <Faq
           items={[
-            { art: "🏘️", q: "Does a key work on my other names?", a: <>Yes, on every name that uses the same resolver{namesHere.length > 1 ? `: ${namesHere.join(", ")}` : ""}.</> },
+            { art: "🏘️", q: "Does a key work on my other names?", a: <>Yes, every name on the same resolver{namesHere.length > 1 ? `: ${namesHere.join(", ")}` : ""}.</> },
             ...(sorted.some((h) => hca.data?.[h.address.toLowerCase()])
-              ? [{ art: "📱", q: "What is the ENS App key?", a: "An account the ENS App uses to edit these names. Its card shows whose it is. Take its key back and the ENS App can't edit them." }]
+              ? [{ art: "📱", q: "What is the ENS App key?", a: "The account the ENS App edits these names with. Take its key back and the app can't." }]
               : []),
-            ...(m.data?.resolver ? [{ art: "🗄️", q: "Where are keys kept?", a: <>In the contract that holds {m.name}'s records, <Addr value={m.data.resolver} explorer={m.explorer} />, on {chainName(m.recordsChain.label)}.</> }] : []),
           ]}
         />
       </div>
@@ -218,14 +216,13 @@ export default function WhoCanEdit() {
               </div>
             </div>
             <p className="t-body !text-ink">
-              It can no longer change {taking.key.scope.short} on any name that shares these{"\u00a0"}settings.{taking.holder.keys.length > 1 ? " Its other keys stay." : ""}
+              It can no longer change {taking.key.scope.short} on any of these{"\u00a0"}names.
             </p>
             {taking.hcaOwner ? <Danger title={HCA_WARNING}>The ENS App made this account for <HolderName address={taking.hcaOwner} />.</Danger> : null}
             <div className="grid grid-cols-2 gap-3">
               <Btn tone="white" onClick={() => setTaking(null)}>Keep it</Btn>
               <Btn tone="danger" onClick={stageRevoke}>Take it back</Btn>
             </div>
-            <p className="t-small text-center">Nothing changes until you publish.</p>
           </div>
         ) : null}
       </Sheet>

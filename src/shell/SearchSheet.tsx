@@ -35,7 +35,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} tall title="Look Up a Name" art="🔍" sub="A name or a wallet address">
+    <Sheet open={open} onOpenChange={onOpenChange} tall title="Look Up a Name" art="🔍">
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -67,7 +67,7 @@ function SearchSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
             Open <span className="clamp-1 max-w-[60vw]">{target.label.startsWith("0x") ? `${target.label.slice(0, 8)}…${target.label.slice(-4)}` : target.label}</span>
           </Btn>
         ) : q ? (
-          <p className="mt-3 px-1 text-sub font-medium text-soft">Type a name like alice.eth, or an address.</p>
+          <p className="mt-3 px-1 text-sub font-medium text-soft">Try alice.eth or 0x…</p>
         ) : null}
       </form>
 

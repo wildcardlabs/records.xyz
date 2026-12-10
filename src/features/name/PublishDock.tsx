@@ -101,7 +101,7 @@ function PublishDock({ group, className }: { group: PublishGroup; className?: st
               <div className="mb-3 flex items-center gap-2 px-1">
                 <span className="min-w-0 flex-1">
                   <span className="t-h3 block">Published!</span>
-                  {state.catchingUp ? <span className="t-small block">Updating… it shows here in a few seconds.</span> : null}
+                  {state.catchingUp ? <span className="t-small block">Updating…</span> : null}
                 </span>
                 {state.catchingUp ? null : <button type="button" className="t-small font-semibold" onClick={() => setJustDone(null)}>Close</button>}
               </div>

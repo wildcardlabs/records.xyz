@@ -14,7 +14,7 @@ function Picker({ open, onOpenChange, names, loading, current, picked, onPick }:
     onOpenChange(false)
   }
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} tall title="Pick a Name" art="🏷️" sub="One of yours, or any name that points to your wallet.">
+    <Sheet open={open} onOpenChange={onOpenChange} tall title="Pick a Name" art="🏷️">
       <form
         className="flex items-start gap-2"
         onSubmit={(e) => {
@@ -28,7 +28,7 @@ function Picker({ open, onOpenChange, names, loading, current, picked, onPick }:
         </label>
         <Btn type="submit" className="!min-h-[56px]" disabled={!typed}>Use it</Btn>
       </form>
-      {text && !typed && q.length > 2 ? <p className="mt-2 px-1 text-sub font-medium text-soft">Type a full name, like alice.eth</p> : null}
+      {text && !typed && q.length > 2 ? <p className="mt-2 px-1 text-sub font-medium text-soft">Type the full name, like alice.eth</p> : null}
 
       <div className="mt-5 mb-2 px-1 text-sub font-semibold">Your names</div>
       {loading ? (
@@ -36,7 +36,7 @@ function Picker({ open, onOpenChange, names, loading, current, picked, onPick }:
           {[0, 1, 2].map((i) => <Skel key={i} className="h-16 !rounded-inner" />)}
         </div>
       ) : list.length === 0 ? (
-        <Empty mood="think" title={q ? "None of your names match" : "No names in this wallet"} body={typed ? `Tap "Use it" to pick ${typed}.` : undefined} className="!py-6" />
+        <Empty mood="think" title={q ? "None of your names match" : "No names in this wallet"} className="!py-6" />
       ) : (
         <Rows className="mb-4 !shadow-none !bg-paper">
           {list.map((n) => (

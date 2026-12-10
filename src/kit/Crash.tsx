@@ -36,7 +36,7 @@ class Crash extends React.Component<Props, State> {
           <Empty
             mood="sad"
             title="Something went wrong"
-            body={isStaleBuild(this.state.error) ? "A new version of the app is out. Reload to get it." : "This screen hit a snag. Reloading usually fixes it."}
+            body={isStaleBuild(this.state.error) ? "A new version is out." : undefined}
             action={<Btn onClick={() => window.location.reload()}>Reload</Btn>}
           />
         </div>

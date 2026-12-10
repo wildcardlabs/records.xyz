@@ -97,9 +97,9 @@ export default function Home() {
           ) : heroIs === "wait" ? (
             <HeroSkel />
           ) : heroIs === "primary" ? (
-            <Hero title="Set Your Primary Name" sub="Apps show it instead of 0x…" to="/primary" />
+            <Hero title="Set Your Primary Name" to="/primary" />
           ) : (
-            <Hero title="Look Up a Name" sub="See its profile, wallets and history" onClick={openSearch} />
+            <Hero title="Look Up a Name" onClick={openSearch} />
           )}
         </div>
 
@@ -192,7 +192,7 @@ function AddToHome({ way, quiet, onDone }: { way: NonNullable<InstallWay>; quiet
     if (way === "ios") return setSteps((s) => !s)
     if (await promptInstall()) {
       sfx.yay()
-      toast.success("Added! Open records.xyz from your home screen.")
+      toast.success("Added to home screen")
       onDone()
     }
   }
@@ -202,7 +202,6 @@ function AddToHome({ way, quiet, onDone }: { way: NonNullable<InstallWay>; quiet
         <Row
           lead={<img src="/icons/icon-192.png" alt="" className="size-11 rounded-[11px]" />}
           title={phone ? "Add to Home Screen" : "Install the app"}
-          sub="Opens full screen in one tap"
           end={<Btn size="sm" tone={steps ? "white" : "primary"} onClick={() => void add()}>{way === "ios" ? (steps ? "Hide" : "How") : "Add"}</Btn>}
         />
       </Rows>
@@ -239,11 +238,11 @@ const Step = ({ n }: { n: number }) => <span className="grid size-7 shrink-0 pla
 
 /** a reservation lasts a day from its commit (the registrar's MAX_COMMITMENT_AGE) */
 function reservedLine(p: Pending) {
-  if (!p.committedAt) return "Started on this device. Pick it up where you left off."
+  if (!p.committedAt) return "Not reserved yet"
   const left = Number(p.committedAt) + 86_400 - Date.now() / 1000
-  if (left <= 0) return "The reservation ran out. Reserve it again; nothing was paid."
+  if (left <= 0) return "Reservation ran out"
   const h = Math.floor(left / 3600)
-  return h >= 1 ? `Reserved. Register it in the next ${h} ${h === 1 ? "hour" : "hours"}.` : "Reserved. Register it within the hour."
+  return h >= 1 ? `Register within ${h} ${h === 1 ? "hour" : "hours"}` : "Register within the hour"
 }
 
 /** How long a name has left, the same words as its row in Your Names. */

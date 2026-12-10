@@ -154,7 +154,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
   const s = STEPS[step]
 
   return (
-    <Sheet open={open} onOpenChange={(o) => !busy && onOpenChange(o)} title={s.title} art={s.art} sub={step < 3 ? `Prove your wallet belongs to ${m.name}` : undefined}>
+    <Sheet open={open} onOpenChange={(o) => !busy && onOpenChange(o)} title={s.title} art={s.art} sub={step < 3 ? m.name : undefined}>
       <div className="pb-3">
         <div className="mb-4 flex justify-center">
           <Dots total={4} at={step} />
@@ -223,7 +223,7 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
                 )
               })}
             </div>
-            <p className="t-small mt-3 px-1">You can't cancel a signature. The owner can still remove the wallet.</p>
+            <p className="t-small mt-3 px-1">A signature can't be cancelled.</p>
             <div className="mt-5 grid grid-cols-[auto_1fr] gap-3">
               <Btn tone="white" size="lg" onClick={() => setStep(0)}>Back</Btn>
               <Btn size="lg" onClick={() => setStep(2)}>Next</Btn>
@@ -242,13 +242,13 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
             <SignSteps chains={chains} phase={phase} className="mt-4" />
             {wrongWallet ? (
               <Note tone="wait" art="🔁" className="mt-4" title={`Switch to ${shortAddr(target!)}`}>
-                Only that wallet can sign for itself. You're using {shortAddr(address)}.
+                You're on {shortAddr(address)}
               </Note>
             ) : error ? (
               <Note tone="err" art="🙈" className="mt-4">{error}</Note>
             ) : (
               <p className="t-small mt-3 px-1 text-center">
-                Signing is free. It isn't a transaction.{m.recordsChainId !== walletChainId ? ` Your wallet may ask to switch to ${chainLook(m.recordsChainId).title} first.` : ""}
+                Free, no transaction
               </p>
             )}
             <div className="mt-5 grid grid-cols-[auto_1fr] gap-3">
@@ -279,7 +279,6 @@ function ProveSheet({ open, onOpenChange, initialChainId, target }: { open: bool
               <Art e="🚀" size={34} />
               <div className="min-w-0 flex-1">
                 <div className="t-h3">{m.can.accounts.allowed ? "Last step: publish it" : "Next: the owner publishes it"}</div>
-                <div className="t-small !text-ink/70">Then it shows on {m.name}.</div>
               </div>
             </div>
             {canPublishNow ? (

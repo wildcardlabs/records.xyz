@@ -12,8 +12,8 @@ type Job = { phase: TxPhase; chainId: number; hash?: Hex; error?: string }
 export function txError(e: unknown): string {
   const err = e as { shortMessage?: string; message?: string; code?: number } | undefined
   const msg = err?.shortMessage ?? err?.message ?? ""
-  if (err?.code === 4001 || /reject|denied|cancel/i.test(msg)) return "You said no in your wallet. Nothing was sent."
-  return msg.split("\n")[0].slice(0, 140) || "Something went wrong. Nothing was sent."
+  if (err?.code === 4001 || /reject|denied|cancel/i.test(msg)) return "Cancelled in your wallet."
+  return msg.split("\n")[0].slice(0, 140) || "Something went wrong."
 }
 
 /**
@@ -37,7 +37,7 @@ export function useTx(onDone?: (hash: Hex) => void) {
   if (job?.phase === "mining") {
     if (receipt.data) {
       phase = receipt.data.status === "success" ? "done" : "failed"
-      if (phase === "failed") error = "The transaction failed. Nothing changed."
+      if (phase === "failed") error = "The transaction failed."
     } else if (receipt.isError) {
       phase = "failed"
       error = "Couldn't confirm it. Check the transaction link."

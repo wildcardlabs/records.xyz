@@ -109,13 +109,13 @@ function ConnectButton({ className }: { className?: string }) {
  * a title, one line on what connecting unlocks, a small picture of it, and the Connect button. Every
  * such page uses this one card.
  */
-function ConnectCard({ art, title, body, children }: { art: string; title: React.ReactNode; body: React.ReactNode; /** a small picture of what you get */ children?: React.ReactNode }) {
+function ConnectCard({ art, title, body, children }: { art: string; title: React.ReactNode; body?: React.ReactNode; /** a small picture of what you get */ children?: React.ReactNode }) {
   return (
     <section className="card relative mt-1 flex flex-col items-center overflow-hidden px-6 pt-8 pb-7 text-center">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, var(--butter), transparent)" }} />
       <Art e={art} size={112} className="relative animate-floaty drop-shadow-[0_10px_10px_rgba(42,37,80,.15)]" />
       <h2 className="t-title relative mt-3">{title}</h2>
-      <p className="t-body relative mt-2 max-w-[34ch] text-balance">{body}</p>
+      {body ? <p className="t-body relative mt-2 max-w-[34ch] text-balance">{body}</p> : null}
       {children ? <div className="relative mt-5 flex flex-wrap items-center justify-center gap-2">{children}</div> : null}
       <ConnectButton className="relative mt-7" />
     </section>

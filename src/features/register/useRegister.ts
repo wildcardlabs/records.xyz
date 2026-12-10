@@ -51,8 +51,8 @@ const regOf = (p: Pending): Registration => ({ label: p.label, owner: p.owner, s
 function plain(e: unknown): string {
   const err = e as { shortMessage?: string; message?: string; walk?: (f: (x: unknown) => boolean) => unknown }
   const msg = err.shortMessage ?? err.message?.split("\n")[0] ?? "Something went wrong"
-  if (/reject|denied|cancel/i.test(msg)) return "You cancelled in your wallet."
-  if (/CommitmentTooNew/.test(msg)) return "It isn't ready yet. Wait a few more seconds."
+  if (/reject|denied|cancel/i.test(msg)) return "Cancelled in your wallet."
+  if (/CommitmentTooNew/.test(msg)) return "Not ready yet. Wait a few seconds."
   if (/CommitmentTooOld/.test(msg)) return "The wait ran out. Start again."
   if (/NameNotAvailable/.test(msg)) return "Someone else registered it first."
   if (/insufficient|exceeds balance/i.test(msg)) return "Not enough to pay for it."
@@ -193,7 +193,7 @@ export function useRegister(name: string | null, owner: Address | undefined) {
     try {
       report({ what: "commit", state: "sign" })
       const c = client()
-      if (!(await canHoldNames(c, input.owner))) throw new Error("This wallet can't hold ENSv2 names: it doesn't accept ERC-1155 tokens.")
+      if (!(await canHoldNames(c, input.owner))) throw new Error("This wallet can't hold ENSv2 names.")
       const resolver = await sharedResolver(c, input.owner)
       // a registration already under way for this name keeps its secret, so its commitment stays valid
       const was = pendingFor(input.owner, input.name)

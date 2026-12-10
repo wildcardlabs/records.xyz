@@ -132,9 +132,7 @@ export function BudgetPanel({ usdText, setUsd, budget, decimals, tiers, costs, s
               </>
             ) : budget !== null && budget > 0n ? (
               "Not enough for 1 day"
-            ) : (
-              "Tap to type an amount"
-            )}
+            ) : null}
           </div>
         </div>
       </div>

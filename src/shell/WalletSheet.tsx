@@ -84,12 +84,12 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Connect a Wallet" art="👛" sub="To edit or extend names">
+    <Sheet open={open} onOpenChange={onOpenChange} title="Connect a Wallet" art="👛">
       {visible.length === 0 ? (
         <div className="rounded-inner bg-paper p-5 text-center">
           <Mascot size={96} mood="think" className="mx-auto" />
           <p className="t-h3 mt-2">No wallet found in this browser</p>
-          <p className="t-small mt-1">Install a wallet extension, or open this page in your wallet app.</p>
+          <p className="t-small mt-1">Install a wallet extension or open this in your wallet app.</p>
         </div>
       ) : (
         <Rows className="!shadow-none !bg-paper">
@@ -98,14 +98,14 @@ function WalletSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: 
               key={c.uid}
               lead={c.icon ? <img src={c.icon} alt="" className="size-10 rounded-inner" /> : <Art e={c.type === "walletConnect" ? "📱" : "👛"} size={36} />}
               title={c.name}
-              sub={c.type === "walletConnect" ? (phone ? "Open a wallet app" : "Scan with your phone") : c.type === "safe" ? "The Safe you opened this in" : "In this browser"}
+              sub={c.type === "walletConnect" ? (phone ? "Open a wallet app" : "Scan with your phone") : c.type === "safe" ? "This Safe" : "In this browser"}
               end={isPending ? <span className="t-small">…</span> : null}
               onClick={() => void start(c)}
             />
           ))}
         </Rows>
       )}
-      <p className="t-small mt-4 px-1 pb-2">Your wallet asks you before it signs or sends anything.</p>
+      <div className="pb-2" />
     </Sheet>
   )
 }

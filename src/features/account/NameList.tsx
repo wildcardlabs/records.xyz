@@ -71,7 +71,7 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
     )
   }
   if (error) {
-    return <Empty mood="sad" title="Couldn't load the names" body="Our name service didn't answer." action={<Btn tone="white" onClick={onRetry}>Try again</Btn>} />
+    return <Empty mood="sad" title="Couldn't load the names" action={<Btn tone="white" onClick={onRetry}>Try again</Btn>} />
   }
   if (names.length === 0) {
     return (
@@ -140,9 +140,7 @@ function NameList({ names, loading, error, onRetry, indexed, yours }: Props) {
 /** without an indexer only the primary name is known */
 function NoIndex({ className }: { className?: string }) {
   return (
-    <Note tone="info" art="🔭" className={className} title="Only the primary name shows here">
-      We can't list other names on this network yet.
-    </Note>
+    <Note tone="info" art="🔭" className={className} title="Only the primary name shows here" />
   )
 }
 

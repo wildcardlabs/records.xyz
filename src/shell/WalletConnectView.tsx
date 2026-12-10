@@ -165,12 +165,12 @@ function WalletList({ uri, android, onOpen }: { uri: string | null; android: boo
       <div className={android ? "max-h-[32dvh] overflow-y-auto" : "max-h-[42dvh] overflow-y-auto"}>
         {!uri || !shown ? (
           failed ? (
-            <p className="t-small px-1 py-3">The wallet list didn't load. Copy the link into your wallet instead.</p>
+            <p className="t-small px-1 py-3">Wallet list didn't load. Copy the link instead.</p>
           ) : (
             <div className="flex flex-col gap-2 py-1">{[0, 1, 2, 3].map((i) => <Skel key={i} className="h-12 !rounded-inner" />)}</div>
           )
         ) : shown.length === 0 ? (
-          <p className="t-small px-1 py-3">No wallet by that name. Copy the link into your wallet instead.</p>
+          <p className="t-small px-1 py-3">No match. Copy the link instead.</p>
         ) : (
           <div className="flex flex-col">
             {shown.map((w) => (
@@ -227,7 +227,7 @@ function WalletConnectView({ pairing, onRetry }: { pairing: Pairing; onRetry: ()
         </div>
         <p className="t-small text-center">Scan with your phone's wallet app.</p>
         <CopyLink uri={uri} />
-        <p className="t-small text-center">For Safe, Ledger Live and other wallet apps, copy the link and paste it there.</p>
+        <p className="t-small text-center">For Safe or Ledger Live, copy the link.</p>
       </div>
     )
   }

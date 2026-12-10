@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import type { Address } from "viem"
 import { cn } from "cn"
-import { Addr, Art, Btn, Chip, Empty, Faq, Hero, Note, Rows, Screen, Shelf, Skel, TopBar } from "@/kit"
+import { Art, Btn, Chip, Empty, Faq, Hero, Note, Rows, Screen, Shelf, Skel, TopBar } from "@/kit"
 import { sfx } from "@/game"
 import { ACCOUNT_CHAINS } from "@/lib/ens/chains"
 import { daysUntil, sameAddr } from "@/lib/format"
@@ -71,7 +71,7 @@ export default function WalletsApp() {
           <Note tone="err" art="📡" className="mt-4" title={`Couldn't reach ${chainLook(m.recordsChainId).title}`} action={<Btn size="sm" tone="white" onClick={() => m.record.refetch()}>Try again</Btn>} />
         ) : null}
         {m.data?.chains.some((c) => c.malformed) ? (
-          <Note tone="wait" art="🧩" className="mt-4" title="Some wallets couldn't be read">The owner can fix this by publishing again.</Note>
+          <Note tone="wait" art="🧩" className="mt-4" title="Some wallets couldn't be read">Publishing again fixes it.</Note>
         ) : null}
         {expiredBlock ? <EditNote className="mt-4" /> : null}
 
@@ -79,9 +79,7 @@ export default function WalletsApp() {
         {loading || m.record.isError || !m.canAddAccount ? null : !m.isConnected ? (
           <EditNote className="mt-5" />
         ) : deciding && !related ? null : !related ? (
-          <Note tone="info" art="👀" className="mt-5" title="Nothing for you to sign">
-            {m.name} isn't yours and doesn't point to your wallet.
-          </Note>
+          <Note tone="info" art="👀" className="mt-5" title="Nothing for you to sign" />
         ) : (
           <MyWallet rows={myRows} onProve={() => openProve()} onRenew={(r) => openProve(r.chainId, r.account)} />
         )}
@@ -162,7 +160,6 @@ function Scoreboard() {
         className="!pt-4 !pb-2"
         mood={cant ? "think" : "wave"}
         title={cant ? `${m.name} can't hold proven wallets` : "No proven wallets yet"}
-        body={cant ? (m.data?.noResolver ? "It isn't set up in the ENS App yet." : "It isn't set up for this.") : undefined}
       />
     )
   }
@@ -267,10 +264,10 @@ function MyWallet({ rows, onProve, onRenew }: { rows: WalletRow[]; onProve: () =
   }
   return (
     <>
-      <Hero className="mt-5" art="🤝" title="Prove Your Wallet" sub={`Sign to verify it belongs to ${m.name}`} onClick={onProve} />
+      <Hero className="mt-5" art="🤝" title="Prove Your Wallet" onClick={onProve} />
       {m.can.accounts.allowed ? null : (
         <p className="t-small mt-2.5 flex items-center justify-center gap-1.5 text-center">
-          <Art e="🚀" size={16} /> Then the owner of {m.name} publishes it.
+          <Art e="🚀" size={16} /> The owner publishes it
         </p>
       )}
     </>
@@ -288,7 +285,7 @@ function WalletsFaq() {
           q: "Where do I send money?",
           a: (
             <div className="grid gap-3">
-              <p>To the addresses on the profile. These wallets only prove they belong to {m.name}.</p>
+              <p>To the addresses on the profile.</p>
               <div><Btn size="sm" tone="white" to={`/${m.name}/profile`}>See the profile</Btn></div>
             </div>
           ),
@@ -310,11 +307,8 @@ function WalletsFaq() {
               ),
             }]
           : []),
-        { art: "✍️", q: "Who can add a wallet?", a: <p>Any wallet can sign for {m.name}. Only the owner can add it to the list.</p> },
-        { art: "⏳", q: "Can I take a signature back?", a: <p>No. It stays valid until it ends. The owner can remove the wallet at any time.</p> },
-        ...(m.data?.resolver && m.data.supportsData
-          ? [{ art: "🗄️", q: "Where is this kept?", a: <p>In the contract that holds {m.name}'s records, <Addr value={m.data.resolver} explorer={m.explorer} />.</p> }]
-          : []),
+        { art: "✍️", q: "Who can add a wallet?", a: <p>Any wallet can sign. Only the owner can publish it.</p> },
+        { art: "⏳", q: "Can I take a signature back?", a: <p>No. It lasts until it ends.</p> },
         ...(m.hasLinks ? [SHARED_WALLETS_FAQ] : []),
       ]}
     />

@@ -15,7 +15,7 @@ export default function StickerBook() {
           <div className="min-w-0 flex-1">
             <div className="t-h2">{got} of {STICKERS.length} stickers</div>
             <Meter value={got} max={STICKERS.length} className="mt-2" />
-            <div className="t-small mt-2">{got === STICKERS.length ? "You got them all!" : "Do the things below to get stickers"}</div>
+            {got === STICKERS.length ? <div className="t-small mt-2">You got them all!</div> : null}
           </div>
         </div>
         <Rail plain className="mt-6">

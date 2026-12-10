@@ -75,7 +75,7 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
   }
 
   if (!enabled) {
-    return <Empty mood="think" title="No history here" body="History isn't available on this network." />
+    return <Empty mood="think" title="No history on this network" />
   }
 
   const first = actions[actions.length - 1]
@@ -115,7 +115,7 @@ function Story({ name, address, recordsChainId, explorer, title, badge }: StoryP
       {q.isLoading ? (
         <Loading />
       ) : isError && !actions.length ? (
-        <Empty mood="sad" title="Couldn't load the history" body="The history service didn't answer." action={<Btn tone="white" onClick={() => q.refetch()}>Try again</Btn>} />
+        <Empty mood="sad" title="Couldn't load the history" action={<Btn tone="white" onClick={() => q.refetch()}>Try again</Btn>} />
       ) : filtered.length === 0 ? (
         streaming ? (
           <Loading short />

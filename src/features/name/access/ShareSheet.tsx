@@ -81,7 +81,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Share the Profile" art="🧩" sub="Two names, one profile. Change it from either.">
+    <Sheet open={open} onOpenChange={onOpenChange} title="Share the Profile" art="🧩">
       <div className="grid gap-5 pb-4">
         <div>
           <Field label="Which name?" placeholder={picks.length > MAX_PICKS ? `Type to find one of your ${picks.length} names` : "alice.eth"} value={other} autoCapitalize="none" autoComplete="off" spellCheck={false} onChange={(e) => setOther(e.target.value)} error={error} />
@@ -93,7 +93,7 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
                   {n}
                 </Pick>
               ))}
-              {matches.length === 0 ? <span className="t-small px-1">None of yours match. Any name on the same resolver works.</span> : null}
+              {matches.length === 0 ? <span className="t-small px-1">None of yours match.</span> : null}
             </div>
           ) : m.address && mine.isLoading ? (
             <p className="t-small mt-2 px-1">Finding your names…</p>
@@ -122,20 +122,17 @@ function ShareSheet({ open, initial, onOpenChange }: { open: boolean; initial: s
         {/* a proven wallet signed for one name: say which proofs stop counting, only when there are any to lose */}
         {direction === "theirs-to-mine" ? (
           m.verified.length > 0 ? (
-            <Note tone="wait" art="✍️" title={`${shown} won't get ${m.name}'s proven wallets`}>
-              It shows them, but they count only for {m.name}.
-            </Note>
+            <Note tone="wait" art="✍️" title={`${shown} won't get ${m.name}'s proven wallets`} />
           ) : null
         ) : other.trim() ? (
           <Note tone="wait" art="✍️" title={`${m.name} won't get ${other.trim()}'s proven wallets`}>
-            It shows them, but they count only for {other.trim()}.{m.verified.length > 0 ? ` ${m.name}'s own proven wallets stop showing.` : ""}
+            {m.verified.length > 0 ? `${m.name}'s own proven wallets stop showing.` : null}
           </Note>
         ) : null}
 
         <Btn block size="lg" disabled={busy || !other.trim()} onClick={() => void stage()}>
           {busy ? "Checking…" : <><Art e="🧩" size={24} /> Link them</>}
         </Btn>
-        <p className="t-small -mt-2 text-center">Nothing changes until you publish.</p>
       </div>
     </Sheet>
   )

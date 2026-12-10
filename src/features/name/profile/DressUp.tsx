@@ -84,16 +84,14 @@ function RecordField({ def, w, m, focus, onUploaded }: { def: RecordDef; w: Ward
       : PLACEHOLDER[id] ?? (def.kind === "text" && def.placeholder ? sentence(def.placeholder) : def.placeholder)
   const nft = id === "text:avatar" && /^eip155:/i.test(value.trim())
   const hint =
-    id === "text:avatar" ? (nft ? "NFT pictures show after you publish" : "A square picture works best. An NFT like eip155:1/erc721:0x…/1 works too.")
-    : id === "text:header" ? "A wide picture for the top of your profile"
-    : def.kind === "address" && def.arg === COIN_TYPE_DEFAULT ? "Used on chains with no address of their own"
+    id === "text:avatar" ? (nft ? "NFT pictures show after you publish" : "Or an NFT: eip155:1/erc721:0x…/1")
+    : def.kind === "address" && def.arg === COIN_TYPE_DEFAULT ? "For chains without their own"
     : def.kind === "address" ? (def.longName && def.longName.toLowerCase() !== title.toLowerCase() ? def.longName : undefined)
-    : def.kind === "contenthash" ? (isRedirectSite(value) ? undefined : siteFor(m.name, value.trim()) ? `Opens at ${m.name}.limo` : "Opens in browsers that support ENS")
+    : def.kind === "contenthash" ? (isRedirectSite(value) ? undefined : siteFor(m.name, value.trim()) ? `Opens at ${m.name}.limo` : undefined)
     : def.kind === "abi" ? "Hex bytes starting with 0x"
     : def.kind === "interface" ? "The contract that implements it"
     : key && ["com.twitter", "com.github", "xyz.farcaster", "org.telegram", "com.discord", "com.linkedin", "com.reddit"].includes(key) ? "Just the username, no @"
     : key && canon && canon !== key ? `Apps look for “${canon}”, not “${key}”`
-    : key && def.label === key && !canon ? "Shows under Extra Info on the profile"
     : undefined
   const upload: ImageKind | null = id === "text:avatar" ? "avatar" : id === "text:header" ? "header" : null
   const mono = def.kind !== "text" || (key !== null && !canon && def.label === key)
@@ -187,7 +185,7 @@ function UploadButton({ kind, name, published, onUploaded }: { kind: ImageKind; 
       sfx.yay()
       onUploaded(url, file)
       // uploading again replaces the picture behind the same link
-      setDone(published?.trim() === url ? "Uploaded. Your name already uses this link, so it's live. Apps may take a while to show it." : "Uploaded. Publish to put it on your name.")
+      setDone(published?.trim() === url ? "Uploaded. It's live." : "Uploaded. Publish to save it.")
     } catch (e) {
       sfx.oops()
       setError((e as Error).message)
@@ -256,7 +254,7 @@ function Swatches({ w }: { w: Wardrobe }) {
         })}
         {custom && isHexColor(value) ? <span className="grid size-11 place-items-center rounded-full ring-4 ring-primary ring-offset-2" style={{ background: value }} title={value} /> : null}
       </div>
-      <p className="t-small mt-2 px-1">Shows when there's no banner picture</p>
+      <p className="t-small mt-2 px-1">Shows without a banner</p>
     </div>
   )
 }
@@ -317,7 +315,7 @@ function RecordSearch({ m, w, only, placeholder, onPick }: { m: NameModel; w: Wa
             })}
           </ul>
         ) : (
-          <p className="t-small mt-2 px-1">Nothing called “{q.trim()}”. Keys use letters, numbers, dots and dashes.</p>
+          <p className="t-small mt-2 px-1">Nothing called “{q.trim()}”</p>
         )
       ) : null}
     </div>
@@ -461,7 +459,6 @@ function DressUp({ m, w, step, setStep, onDone }: { m: NameModel; w: Wardrobe; s
           </span>
           <div className="min-w-0 flex-1">
             <h2 className="t-h2">{partial(step) ? named(step).join(", ") : s.title}</h2>
-            {partial(step) ? null : <p className="t-small mt-0.5">{s.sub}</p>}
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2 pl-1">

@@ -79,7 +79,7 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
       tone={shining ? "mint" : "sun"}
       visual={<ChainMark target={target} size={72} className="mx-1" />}
       title={shining ? "Your Default" : waiting ? "Default Not Shown" : "Set as Your Default"}
-      sub={shining ? `Apps on other chains show ${name}` : waiting ? `Apps on other chains don't show ${name}` : "Used on chains with no name of their own"}
+      sub={shining ? `Other chains show ${name}` : waiting ? `Other chains don't show ${name}` : "For chains without their own"}
       onClick={onOpen}
       go={tx.phase === "mining" ? <Art e="⏳" size={30} className="animate-pulse-soft" /> : shining ? <Art e="✅" size={30} /> : waiting ? <Art e="⚠️" size={30} /> : undefined}
     />
@@ -113,15 +113,13 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
               { label: "Writes", value: <span className="mono">setName("{name}")</span> },
               { label: "Contract", value: <span className="inline-flex flex-col items-end"><span>{l.registrar}</span><Addr value={target.registrar} explorer={target.explorer} className="text-sub text-soft" /></span> },
               { label: "For", value: <Addr value={address} explorer={target.explorer} /> },
-              { label: "Cost", value: `Gas only, in ETH on ${target.chain.id === 1 ? "Ethereum" : l.title}` },
+              { label: "Cost", value: `Gas on ${target.chain.id === 1 ? "Ethereum" : l.title}` },
             ]}
           />
 
           {pointsBack === false ? (
             <Note tone="wait" art="⚠️" className="mt-3" title={`${name} doesn't point to your wallet on ${sun ? "other chains" : l.title}`}>
-              {sun
-                ? "Apps there won't show it yet. You can still set it."
-                : `${pointsTo ? `It points to ${shortAddr(pointsTo)} there.` : "It has no address there."} Apps won't show it yet. You can still set it.`}
+              {sun ? null : pointsTo ? `It points to ${shortAddr(pointsTo)} there.` : "It has no address there."}
             </Note>
           ) : null}
           {keepOwn.length ? (
@@ -136,14 +134,14 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
             {done ? (
               <Btn block size="lg" tone="green" onClick={onClose}>Yay!</Btn>
             ) : tx.phase === "mining" ? (
-              <p className="t-small py-2 text-center">You can close this. It keeps going.</p>
+              <p className="t-small py-2 text-center">You can close this</p>
             ) : (
               <>
                 <Btn block size="lg" disabled={tx.phase === "sign" || blocked} onClick={sign}>
                   {tx.phase === "sign" ? "Check your wallet…" : <><Art e="✍️" size={24} /> {tx.phase === "failed" ? "Try again" : isSet ? "Set it again" : "Set it"}</>}
                 </Btn>
                 <p className="t-small mt-2.5 text-center">
-                  {blocked ? "Finish the other transaction first." : walletChainId !== target.chain.id ? `Your wallet will switch to ${target.chain.id === 1 ? "Ethereum" : l.title}.` : `One transaction on ${target.chain.id === 1 ? "Ethereum" : l.title}.`}
+                  {blocked ? "Finish the other transaction first" : walletChainId !== target.chain.id ? `Your wallet switches to ${target.chain.id === 1 ? "Ethereum" : l.title}` : null}
                 </p>
               </>
             )}

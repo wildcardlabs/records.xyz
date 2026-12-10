@@ -45,15 +45,15 @@ export default function NameHub() {
   const hero = m.expired
     ? m.expired.status === "grace"
       ? { tone: "sun" as const, art: "⌛", title: `Extend ${m.name}`, sub: `Grace period · extend by ${fmtDate(m.expired.graceEnds!).replace(/ /g, "\u00a0")}`, to: `/renew/${m.name}` }
-      : { tone: "sun" as const, art: "⌛", title: `${m.name} Has Expired`, sub: "It's too late to extend it", to: `/renew/${m.name}` }
+      : { tone: "sun" as const, art: "⌛", title: `${m.name} Has Expired`, to: `/renew/${m.name}` }
     : staged > 0
-      ? { tone: "sun" as const, art: "📝", title: `${staged} ${staged === 1 ? "Change" : "Changes"} to Publish`, sub: "Review and publish them", to: `/${m.name}/${counts.records ? "profile" : counts.accounts ? "wallets" : counts.access ? "access" : "shared"}` }
+      ? { tone: "sun" as const, art: "📝", title: `${staged} ${staged === 1 ? "Change" : "Changes"} to Publish`, to: `/${m.name}/${counts.records ? "profile" : counts.accounts ? "wallets" : counts.access ? "access" : "shared"}` }
       : v1Upgradable
-        ? { tone: "primary" as const, art: "🌟", title: "Upgrade to ENSv2", sub: "Move it to the new ENS, profile and all", to: `/${m.name}/upgrade` }
+        ? { tone: "primary" as const, art: "🌟", title: "Upgrade to ENSv2", to: `/${m.name}/upgrade` }
       : nextQuest && ready
         ? { tone: "primary" as const, art: nextQuest.art, title: questHeadline(nextQuest.title), sub: `Next quest · ${stars} of ${quests.length} stars`, to: nextQuest.to, quest: true }
         : address && (mine || isMyAddress) && m.canAddAccount && !walletOnRecord && !m.record.isLoading
-          ? { tone: "mint" as const, art: "🤝", title: "Prove Your Wallet", sub: `Sign to verify it belongs to ${m.name}`, to: `/${m.name}/wallets` }
+          ? { tone: "mint" as const, art: "🤝", title: "Prove Your Wallet", to: `/${m.name}/wallets` }
           : null
 
   // nobody owns it: a .eth name that isn't registered (the old registry may still list a holder,
@@ -69,7 +69,7 @@ export default function NameHub() {
           <Empty
             mood="wave"
             title={`Nobody owns ${m.name} yet`}
-            body={eth2ld ? "Anyone can register it." : "Its parent name hasn't created it."}
+            body={eth2ld ? undefined : "Its parent name hasn't created it."}
             action={eth2ld ? <Btn to={`/register/${m.name}`}><Art e="✨" size={22} /> Register it</Btn> : <Btn tone="white" to={`/${m.name.split(".").slice(1).join(".")}`}>Open {m.name.split(".").slice(1).join(".")}</Btn>}
           />
         </div>
@@ -143,7 +143,7 @@ export default function NameHub() {
             // the next quest: the mascot points at it
             visual={"quest" in hero ? <Mascot size="clamp(64px, 18vw, 92px)" mood="point" className="shrink-0" /> : undefined}
             title={hero.title}
-            sub={hero.sub}
+            sub={"sub" in hero ? hero.sub : undefined}
             to={hero.to}
           />
         ) : null}

@@ -1,5 +1,4 @@
 import * as React from "react"
-import { useConnection } from "wagmi"
 import { type Address, encodeFunctionData, getAddress, isAddress } from "viem"
 import { normalize } from "viem/ens"
 import { Art, Btn, Dots, Field, Segmented, Sheet } from "@/kit"
@@ -17,10 +16,10 @@ import { Choice, Pick } from "./parts"
 
 type Kind = "text" | "address" | "data" | "link"
 const KINDS: { kind: Kind; power: Power; art: string; title: string; sub: string; whole?: boolean }[] = [
-  { kind: "text", power: "text", art: "📝", title: "Text records", sub: "Bio, picture, links, any text" },
-  { kind: "address", power: "address", art: "💰", title: "Payment addresses", sub: "Where people send money, per chain" },
-  { kind: "data", power: "data", art: "🤝", title: "Proven wallets", sub: "The list of proven wallets", whole: true },
-  { kind: "link", power: "link", art: "🧩", title: "Shared profile", sub: "Which profile each name shows", whole: true },
+  { kind: "text", power: "text", art: "📝", title: "Text records", sub: "Bio, picture, links" },
+  { kind: "address", power: "address", art: "💰", title: "Payment addresses", sub: "Per chain" },
+  { kind: "data", power: "data", art: "🤝", title: "Proven wallets", sub: "", whole: true },
+  { kind: "link", power: "link", art: "🧩", title: "Shared profile", sub: "", whole: true },
 ]
 
 /** what's picked for one kind: all of it, or some records (text keys or coin types) */
@@ -44,7 +43,6 @@ type Line = { art: string; title: string; detail: string; already: boolean }
  */
 function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange: (o: boolean) => void; holders: Holder[] }) {
   const m = useName()
-  const { address: me } = useConnection()
   const [step, setStep] = React.useState(0)
   const [input, setInput] = React.useState("")
   const [who, setWho] = React.useState<{ address: Address; name?: string } | null>(null)
@@ -189,7 +187,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
   }
 
   const whoLabel = who?.name ?? shortAddr(who?.address ?? "0x", 4)
-  const sub = step === 0 ? "Who should be able to edit?" : step === 1 ? `What can ${whoLabel} change?` : "Check it before you add it"
+  const sub = step === 0 ? "Who?" : step === 1 ? `What can ${whoLabel} change?` : "Review"
 
   return (
     <Sheet open={open} onOpenChange={close} title="Give a Key" art="🔑" sub={sub}>
@@ -205,7 +203,6 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
           }}
         >
           <Field label="Wallet address or name" placeholder="0x… or alice.eth" value={input} autoComplete="off" autoCapitalize="none" spellCheck={false} onChange={(e) => setInput(e.target.value)} error={error} inputClassName="tabular" />
-          {me && !input ? <p className="t-small px-1">Tip: give one to a second wallet of yours, in case you lose one.</p> : null}
           <Btn type="submit" block size="lg" disabled={busy || !input.trim()}>{busy ? "Looking it up…" : "Next"}</Btn>
         </form>
       ) : (
@@ -222,12 +219,11 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
           {step === 1 ? (
             <>
               <div className="grid gap-2" aria-label="what they can change">
-                <p className="px-1 text-sub font-semibold">Pick as many as you like</p>
                 {KINDS.map((k) => {
                   const p = picks[k.kind]
                   return (
                     <div key={k.kind} className="grid gap-2">
-                      <Choice multi art={k.art} title={k.title} sub={k.whole ? `${k.sub}. Given whole.` : k.sub} on={p.on} onClick={() => pick(k.kind, (x) => ({ ...x, on: !x.on }))} />
+                      <Choice multi art={k.art} title={k.title} sub={k.whole ? "Given whole" : k.sub} on={p.on} onClick={() => pick(k.kind, (x) => ({ ...x, on: !x.on }))} />
                       {p.on && !k.whole ? (
                         <div className="ml-3 grid gap-3 border-l-[3px] border-lilac pl-3">
                           <Segmented
@@ -262,7 +258,7 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
               </div>
 
               {anyWhole ? (
-                <Choice multi art="👑" title="They can give these to others" sub="Only what's given whole: all text records, all payment addresses, proven wallets, shared profile" on={withAdmin} onClick={() => setWithAdmin((v) => !v)} />
+                <Choice multi art="👑" title="They can give these to others" sub="Only what's given whole" on={withAdmin} onClick={() => setWithAdmin((v) => !v)} />
               ) : null}
 
               {plan?.incomplete ? <p className="rounded-inner bg-err-bg p-3 text-sub font-semibold text-err">{plan.incomplete}</p> : null}
@@ -296,7 +292,6 @@ function GiveKey({ open, onOpenChange, holders }: { open: boolean; onOpenChange:
                   <Art e="🔑" size={22} /> {plan && plan.lines.length > 1 ? "Add the keys" : "Add the key"}
                 </Btn>
               </div>
-              <p className="t-small -mt-2 text-center">Nothing changes until you publish.</p>
             </>
           )}
         </div>

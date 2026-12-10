@@ -88,7 +88,7 @@ function Body({ wallet, failing, onClose, here }: { wallet: Address; failing: Pr
   return (
     <div className="space-y-3">
       <p className="t-body px-1">
-        Sets {fixes.length === 1 ? "this address" : "these addresses"} on {m.name} to your wallet, <span className="mono text-[0.9em] text-ink">{shortAddr(wallet)}</span>.
+        To <span className="mono text-[0.9em] text-ink">{shortAddr(wallet)}</span>
       </p>
       <Rows>
         {fixes.map((f) => {
@@ -98,7 +98,7 @@ function Body({ wallet, failing, onClose, here }: { wallet: Address; failing: Pr
               key={f.coinType}
               lead={t ? <ChainMark target={t} size={40} /> : <Art e="🌐" size={40} />}
               title={f.where}
-              sub={f.covers.length > 1 || f.covers[0] !== f.where ? `Shows your name on ${listJoin(f.covers)}` : "Shows your name there"}
+              sub={f.covers.length > 1 || f.covers[0] !== f.where ? `Covers ${listJoin(f.covers)}` : undefined}
             />
           )
         })}

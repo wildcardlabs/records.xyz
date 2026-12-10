@@ -26,7 +26,7 @@ type Mode = "budget" | "duration"
 const PROFILE: { id: string; key: string; label: string; art: string; placeholder: string; area?: boolean; hint?: string }[] = [
   { id: "text:description", key: "description", label: "Bio", art: "📝", placeholder: "A line or two about you", area: true },
   { id: "text:url", key: "url", label: "Website", art: "🌐", placeholder: "https://…" },
-  { id: "text:com.twitter", key: "com.twitter", label: "X", art: "🐦", placeholder: "username", hint: "Just the username, no @" },
+  { id: "text:com.twitter", key: "com.twitter", label: "X", art: "🐦", placeholder: "username" },
   { id: "text:com.github", key: "com.github", label: "GitHub", art: "🐙", placeholder: "username" },
 ]
 
@@ -166,9 +166,7 @@ export default function RegisterApp() {
             ) : null}
           </label>
           <div className="mt-3 min-h-8 px-1">
-            {!typed.trim() ? (
-              <Line art="👆">Type the name you want</Line>
-            ) : !read?.ok || !name ? (
+            {!typed.trim() ? null : !read?.ok || !name ? (
               <Line art="🙅">{read && !read.ok ? read.problem : null}</Line>
             ) : free.isLoading ? (
               <Skel className="h-7 w-56 !rounded-full" />
@@ -252,7 +250,7 @@ export default function RegisterApp() {
                 <Art e="🪄" size={44} className="shrink-0" />
                 <span className="min-w-0 flex-1">
                   <span className="t-h3 block">Add a profile now?</span>
-                  <span className="t-small block">Optional. A bio and your links, saved with the name.</span>
+                  <span className="t-small block">Optional</span>
                 </span>
                 <Icon name={profileOpen ? "close" : "arrow"} className={cn("text-[22px] text-soft", !profileOpen && "rotate-90")} />
               </button>
@@ -306,15 +304,13 @@ export default function RegisterApp() {
                     <Art e="✨" size={24} /> Register {shortName(name!, 16)}
                   </Btn>
                 )}
-                <p className="mt-3 text-center text-sub font-medium text-soft">
-                  {!isConnected
-                    ? "Connect the wallet that will own it"
-                    : tooShort
-                      ? <span className="text-err">The shortest registration is {minDays} days</span>
-                    : amount !== undefined && balance.data !== undefined && !enough
-                      ? <span className="text-err">Not enough {token.symbol} in {shortAddr(address!, 4)}</span>
-                      : "Two steps a minute apart: reserve it, then register it. It's yours, in this wallet."}
-                </p>
+                {isConnected && (tooShort || (amount !== undefined && balance.data !== undefined && !enough)) ? (
+                  <p className="mt-3 text-center text-sub font-medium text-err">
+                    {tooShort ? `At least ${minDays} days` : `Not enough ${token.symbol} in ${shortAddr(address!, 4)}`}
+                  </p>
+                ) : isConnected ? (
+                  <p className="mt-3 text-center text-sub font-medium text-soft">Two transactions, a minute apart</p>
+                ) : null}
               </div>
             </section>
           </>
@@ -335,9 +331,9 @@ function Line({ art, tone, children }: { art: string; tone?: "err"; children: Re
 /* ---------------------------------------------------------------------------------- the three steps */
 
 const WHAT_SIGN: Record<Stage["what"], string> = {
-  batch: "Confirm in your wallet: reserve the name and save the profile",
-  approve: "Approve the payment in your wallet",
-  commit: "Reserve the name in your wallet",
+  batch: "Confirm in your wallet",
+  approve: "Approve in your wallet",
+  commit: "Reserve it in your wallet",
   setup: "Save the profile in your wallet",
   register: "Register it in your wallet",
 }
@@ -377,9 +373,9 @@ function Progress({ name, flow, setup, onRegister, onRecommit, onRetrySetup, onA
   }
 
   const steps = [
-    { art: "🔖", title: "Reserve it", sub: "Locks the name in for you, secretly" },
-    { art: "⏳", title: "Wait a minute", sub: "So nobody can jump ahead of you" },
-    { art: "✨", title: "Register it", sub: "Pays and makes it yours" },
+    { art: "🔖", title: "Reserve it" },
+    { art: "⏳", title: "Wait a minute" },
+    { art: "✨", title: "Register it" },
   ]
   return (
     <section className="card mt-5 p-5">
@@ -396,10 +392,7 @@ function Progress({ name, flow, setup, onRegister, onRecommit, onRetrySetup, onA
               <span className={cn("grid size-12 shrink-0 place-items-center rounded-full bg-white", now && "animate-pulse-soft")}>
                 {done ? <Art e="✅" size={26} /> : <Art e={s.art} size={26} />}
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="t-h3 block">{s.title}</span>
-                <span className="t-small block">{s.sub}</span>
-              </span>
+              <span className="t-h3 min-w-0 flex-1">{s.title}</span>
               {i === 1 && flow.kind === "waiting" ? <Countdown until={flow.readyAt} /> : null}
             </li>
           )
@@ -409,7 +402,7 @@ function Progress({ name, flow, setup, onRegister, onRecommit, onRetrySetup, onA
       {/* the profile and resolver, saved during the wait when the wallet didn't batch them */}
       {setup.state !== "idle" && setup.state !== "done" ? (
         <Note className="mt-4" tone={setup.state === "failed" ? "err" : "wait"} art="🪄" title={setup.state === "failed" ? "Couldn't save the profile" : setup.state === "sign" ? WHAT_SIGN.setup : WHAT_MINING.setup} action={setup.state === "failed" ? <Btn size="sm" tone="white" onClick={onRetrySetup}>Try again</Btn> : undefined}>
-          {setup.state === "failed" ? setup.error : "It sets the name up to point to your wallet, while the minute passes."}
+          {setup.state === "failed" ? setup.error : null}
         </Note>
       ) : null}
 
@@ -427,10 +420,10 @@ function Progress({ name, flow, setup, onRegister, onRecommit, onRetrySetup, onA
           </Btn>
         ) : flow.kind === "expired" ? (
           <Note tone="wait" art="⌛" title="The reservation ran out" action={<Btn size="sm" onClick={onRecommit}>Reserve again</Btn>}>
-            It lasts a day. Nothing was paid yet.
+            Nothing was paid.
           </Note>
         ) : null}
-        {flow.kind === "ready" ? <p className="t-small mt-3 text-center">Ready. The reservation lasts a day.</p> : null}
+        {flow.kind === "ready" ? <p className="t-small mt-3 text-center">Reserved for a day</p> : null}
         {flow.kind === "ready" || flow.kind === "waiting" || flow.kind === "expired" ? (
           <button type="button" className="t-small mt-3 w-full font-semibold" onClick={onAbandon}>Start over</button>
         ) : null}

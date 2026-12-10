@@ -82,7 +82,7 @@ function InboxSheet() {
                 )
               })}
             </ul>
-            <p className="t-small mt-3 px-1">{m.can.accounts.allowed ? "Add them, then publish." : `Only the owner of ${m.name} can publish them.`}</p>
+            <p className="t-small mt-3 px-1">{m.can.accounts.allowed ? "Add them, then publish." : "Only the owner can publish them."}</p>
             <div className="mt-4 grid grid-cols-[auto_1fr] gap-3">
               <Btn tone="white" size="lg" onClick={() => { sfx.pop(); close() }}>Not now</Btn>
               <Btn size="lg" tone="green" disabled={good.length === 0} onClick={add}>

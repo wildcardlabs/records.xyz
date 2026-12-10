@@ -23,7 +23,7 @@ export function readTypedName(typed: string): TypedName | null {
   } catch (e) {
     return { ok: false, problem: plainProblem(e) }
   }
-  if (!name.endsWith(".eth") || name.split(".").length !== 2) return { ok: false, problem: "Only names like alice.eth can be registered here." }
+  if (!name.endsWith(".eth") || name.split(".").length !== 2) return { ok: false, problem: "Only names like alice.eth" }
   // capitals aside, does the name differ from what's on screen? (an emoji shown with its FE0F is the same)
   const display = ens_beautify(name)
   const seen = full.toLowerCase()
@@ -42,7 +42,7 @@ export function plainProblem(e: unknown): string {
     return m[1] === '" "' ? "Spaces can't be used in ENS names." : m[1] ? `${m[1]} can't be used in ENS names.` : `It has an invisible character (U+${m[2].padStart(4, "0")}) that can't be used in ENS names.`
   if ((m = why.match(/^illegal mixture: (\S+) \+ (?:(\S+) )?("[^"]*")/)))
     return m[2] ? `It mixes alphabets: ${m[3]} is ${m[2]}, the rest is ${m[1]}. Lookalike letters from another alphabet aren't allowed.` : `${m[3]} can't be used with ${m[1]} letters.`
-  if ((m = why.match(/^whole-script confusable: (\S+)\/(\S+)/))) return `Every letter is ${m[1]} but looks ${m[2]}, so it could pass for a different name.`
+  if ((m = why.match(/^whole-script confusable: (\S+)\/(\S+)/))) return `Every letter is ${m[1]} but looks ${m[2]}.`
   if (why.startsWith("underscore")) return "An underscore can only go at the very start."
   if (why.startsWith("invalid label extension")) return "Names can't have “--” as the 3rd and 4th characters."
   if (why.startsWith("empty label")) return "There's nothing between two dots."

@@ -149,7 +149,6 @@ function openWallet(p: UniversalProvider, pending: Promise<unknown>) {
   const id = "wallet-request"
   toast(`${name} has a request waiting`, {
     id,
-    description: "Open it to approve, then come back here.",
     duration: Infinity,
     action: { label: "Open", onClick: () => void (window.location.href = link) },
   })
@@ -163,7 +162,7 @@ export async function walletRequest(chainId: number, method: string, params: unk
   const session = p.session
   if (!session) throw Object.assign(new Error("WalletConnect isn't connected. Connect again."), { code: 4900 })
   // a session made before a method was added to WALLET_METHODS doesn't allow it
-  if (!session.namespaces.eip155?.methods.includes(method)) throw Object.assign(new Error("Your wallet connection doesn't allow this yet. Disconnect, then connect again."), { code: 4200 })
+  if (!session.namespaces.eip155?.methods.includes(method)) throw Object.assign(new Error("Reconnect your wallet to allow this."), { code: 4200 })
   const pending = p.client.request({ topic: session.topic, chainId: caip(chainId), request: { method, params: params as unknown[] } })
   openWallet(p, pending)
   return pending

@@ -95,7 +95,7 @@ export default function RedirectApp() {
       <Screen>
         <TopBar title="Redirect" art="🪧" sub={m.name} back={`/${m.name}`} />
         <div className="col">
-          <Empty mood="think" title="Redirects need a .eth name on Ethereum" body={m.basename ? "The redirect page can't read Basenames yet." : "It works through eth.limo, which only serves .eth names."} />
+          <Empty mood="think" title="Redirects need a .eth name on Ethereum" />
         </div>
       </Screen>
     )
@@ -134,7 +134,7 @@ export default function RedirectApp() {
               <Btn size="sm" tone="white" onClick={copy}>Copy site link</Btn>
             </div>
           }>
-            It can take a few minutes to work.
+            Takes a few minutes.
           </Note>
         ) : null}
 
@@ -160,14 +160,14 @@ export default function RedirectApp() {
             autoCorrect="off"
             spellCheck={false}
             error={destError}
-            hint="This is also the website on your profile."
+            hint="Also sets your profile's website"
           />
         </section>
         ) : null}
 
         {on && otherSite ? (
           <Danger className="mt-4" title={`This replaces ${m.name}'s onchain site`}>
-            Now it opens {siteName.length > 40 ? `${siteName.slice(0, 36)}…` : siteName}. After you publish, it goes to the redirect.
+            Now it opens {siteName.length > 40 ? `${siteName.slice(0, 36)}…` : siteName}.
           </Danger>
         ) : null}
 

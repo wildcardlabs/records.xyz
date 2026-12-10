@@ -9,13 +9,13 @@ import { imageSrc } from "./site"
 /** The six steps of dressing up a name. Every record a name can carry lives in exactly one. */
 export type StepId = "picture" | "about" | "links" | "pay" | "site" | "more"
 
-export const STEPS: { id: StepId; art: string; tile: string; title: string; sub: string; tint: Tint }[] = [
-  { id: "picture", art: "🖼️", tile: "Picture", title: "Pick a Picture", sub: "A face and a banner", tint: "rose" },
-  { id: "about", art: "✍️", tile: "Bio", title: "Write Your Bio", sub: "Your name, a line about you", tint: "butter" },
-  { id: "links", art: "🔗", tile: "Links", title: "Add Your Links", sub: "Where people can find you", tint: "ice" },
-  { id: "pay", art: "🪙", tile: "Addresses", title: "Where to Pay You", sub: "An address for each chain", tint: "mint" },
-  { id: "site", art: "🪐", tile: "Site", title: "Your Onchain Site", sub: "A site that opens at this name", tint: "aqua" },
-  { id: "more", art: "🧰", tile: "Extras", title: "Extras", sub: "Custom keys, ABI and more", tint: "lilac" },
+export const STEPS: { id: StepId; art: string; tile: string; title: string; tint: Tint }[] = [
+  { id: "picture", art: "🖼️", tile: "Picture", title: "Pick a Picture", tint: "rose" },
+  { id: "about", art: "✍️", tile: "Bio", title: "Write Your Bio", tint: "butter" },
+  { id: "links", art: "🔗", tile: "Links", title: "Add Your Links", tint: "ice" },
+  { id: "pay", art: "🪙", tile: "Addresses", title: "Where to Pay You", tint: "mint" },
+  { id: "site", art: "🪐", tile: "Site", title: "Your Onchain Site", tint: "aqua" },
+  { id: "more", art: "🧰", tile: "Extras", title: "Extras", tint: "lilac" },
 ]
 export const stepById = (id: string | null | undefined) => STEPS.find((s) => s.id === id)
 

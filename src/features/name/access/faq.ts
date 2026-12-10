@@ -4,5 +4,5 @@ import type { FaqItem } from "@/kit"
 export const SHARED_WALLETS_FAQ: FaqItem = {
   art: "🧩",
   q: "Do proven wallets show on every name sharing the profile?",
-  a: "Yes. But each wallet signed for one name, and only counts for that name.",
+  a: "Yes, but each only counts for the name it signed for.",
 }

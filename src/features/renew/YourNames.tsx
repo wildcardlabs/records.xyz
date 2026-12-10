@@ -27,7 +27,7 @@ export function YourNames({ open, onOpenChange, current, onPick }: { open: boole
   }, [all, q])
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title="Pick a Name" art="🗂️" sub={all.length ? `${all.length} .eth ${all.length === 1 ? "name" : "names"}, soonest to expire first` : undefined} tall={all.length > PAGE}>
+    <Sheet open={open} onOpenChange={onOpenChange} title="Pick a Name" art="🗂️" sub={all.length ? `${all.length} .eth ${all.length === 1 ? "name" : "names"}` : undefined} tall={all.length > PAGE}>
       {all.length > PAGE ? (
         <div className="sticky top-0 z-[1] -mx-6 bg-white px-6 pb-3">
           <label className="flex min-h-[52px] items-center gap-2 rounded-inner bg-paper px-4 focus-within:ring-[3px] focus-within:ring-primary/40">

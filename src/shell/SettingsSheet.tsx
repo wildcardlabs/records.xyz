@@ -19,7 +19,6 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <Art e={muted ? "🔇" : "🔊"} size={36} />
           <div className="min-w-0 flex-1">
             <div className="t-h3">Sounds</div>
-            <div className="t-small">For taps and finished changes</div>
           </div>
           <Switch label="Sounds" on={!muted} onChange={(on) => { setMuted(!on); if (on) sfx.yay() }} />
         </div>
@@ -39,7 +38,7 @@ function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o
           <Art e="📜" size={36} />
           <div className="min-w-0 flex-1">
             <div className="t-h3">Recent</div>
-            <div className="t-small">Names you opened · this browser only</div>
+            <div className="t-small">This browser only</div>
           </div>
           <Btn size="sm" tone="white" onClick={() => { forgetRecent(); toast("Recent names cleared") }}>Clear</Btn>
         </div>

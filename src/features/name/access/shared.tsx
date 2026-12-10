@@ -6,7 +6,6 @@ import { Addr, Art, Avatar, Btn, Chip, Empty, Faq, Hero, HeroSkel, Note, Screen,
 import { sfx } from "@/game"
 import { type LinkChange, ROOT_NAME, type ResolverLink } from "@/lib/ens/links"
 import { EditNote } from "../EditNote"
-import { chainName } from "../profile/site"
 import { SHARED_WALLETS_FAQ } from "./faq"
 import { PublishDock } from "../PublishDock"
 import { useName } from "../model"
@@ -52,7 +51,7 @@ export default function SharedProfile() {
       <Screen>
         <TopBar title="Shared Profile" art="🧩" sub={m.name} back={`/${m.name}`} />
         <div className="col">
-          <Empty mood="think" title="Can't share here" body={`${m.name} can't share a profile with other names.`} action={<Btn to={`/${m.name}`}>Open {m.name}</Btn>} />
+          <Empty mood="think" title="Can't share here" action={<Btn to={`/${m.name}`}>Open {m.name}</Btn>} />
         </div>
       </Screen>
     )
@@ -77,15 +76,6 @@ export default function SharedProfile() {
             <div className="relative flex flex-col items-center">
               <TeamCard names={team.map((t) => t.name)} me={m.name} avatar={m.profile.data?.avatarUrl} empty={myId === "0"} />
               <h2 className="t-title mt-8 break-words">{headline}</h2>
-              {others > 0 || canLink ? (
-                <p className="t-body mt-1.5 max-w-[40ch] !text-ink/75">
-                  {myId === "0"
-                    ? "Write a profile first, or show another name's profile."
-                    : others === 0
-                      ? "Link another name to show the same profile."
-                      : "Edit it from any of them."}
-                </p>
-              ) : null}
               <div className="mt-3 flex flex-wrap justify-center gap-1.5">
                 {myId !== "0" ? <Chip tone="white">Profile #{myId}</Chip> : null}
                 {isDefault ? <Chip tone="white"><Art e="🏠" size={16} /> Default profile</Chip> : null}
@@ -99,17 +89,15 @@ export default function SharedProfile() {
         {m.isConnected && (loading || m.checkingLink || m.editBlock?.kind === "checking") ? (
           <HeroSkel className="mt-4" />
         ) : canLink ? (
-          <Hero className="mt-4" art="🧩" title={myId === "0" ? "Use Another Profile" : "Share the Profile"} sub={myId === "0" ? `Show another name's profile on ${m.name}` : "Link it with another name"} onClick={() => openShare()} />
+          <Hero className="mt-4" art="🧩" title={myId === "0" ? "Use Another Profile" : "Share the Profile"} onClick={() => openShare()} />
         ) : m.editBlock ? (
           <EditNote className="mt-4" />
         ) : !loading && m.isConnected && !m.checkingLink ? (
-          <Note className="mt-4" art="👀" title="You can look, not change">Only a wallet with the shared profile key can link names.</Note>
+          <Note className="mt-4" art="👀" title="You can look, not change" />
         ) : null}
 
         {m.links.isError ? (
-          <Note className="mt-4" tone="err" title="Couldn't read the links" action={<Btn size="sm" tone="white" onClick={() => m.links.refetch()}>Try again</Btn>}>
-            {chainName(m.recordsChain.label)} didn't answer.
-          </Note>
+          <Note className="mt-4" tone="err" title="Couldn't read the links" action={<Btn size="sm" tone="white" onClick={() => m.links.refetch()}>Try again</Btn>} />
         ) : null}
 
         {/* the names sharing it */}
@@ -205,7 +193,6 @@ export default function SharedProfile() {
                 )
               })}
             </div>
-            <p className="t-small mt-2.5 px-1">{canLink ? "They use the same resolver. Tap one to share this profile with it." : "They use the same resolver, but not this profile."}</p>
           </Shelf>
         ) : null}
 
@@ -215,7 +202,7 @@ export default function SharedProfile() {
         {!loading && foreign.length > 0 ? (
           <Shelf title="Signed for Another Name" art="✍️">
             <div className="card p-4">
-              <p className="text-sub leading-snug">These wallets show here, but only count for the name they signed for.</p>
+              <p className="text-sub leading-snug">They only count for the name they signed for.</p>
               {foreign.length > 0 ? (
                 <ul className="mt-3 grid gap-2">
                   {foreign.map((a) => (
@@ -235,7 +222,7 @@ export default function SharedProfile() {
 
         <Faq
           items={[
-            { art: "👋", q: "What happens to the profile a name leaves?", a: "It stays saved. The name then shows the default profile, or nothing." },
+            { art: "👋", q: "What happens to the profile a name leaves?", a: "It stays saved." },
             SHARED_WALLETS_FAQ,
             { art: "🔑", q: "Who can link names?", a: <>A wallet with the shared profile key.{m.hasRoles ? <> See <Link className="font-semibold text-primary" to={`/${m.name}/access`}>Who Can Edit</Link>.</> : null}</> },
           ]}

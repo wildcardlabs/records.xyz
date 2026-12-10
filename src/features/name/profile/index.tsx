@@ -87,7 +87,7 @@ export default function ProfileApp() {
     sfx.pop()
     nav(`/${m.name}/profile`)
     window.scrollTo({ top: 0, behavior: "smooth" })
-    if (m.pending.records.length) toast.success("Looking good! Publish below to save it.")
+    if (m.pending.records.length) toast.success("Publish below to save it")
   }
 
   // a quest link opened from elsewhere lands on Dress Up, at the top of the page
@@ -168,7 +168,7 @@ export default function ProfileApp() {
               className="mt-5"
               art="🪄"
               title={mine ? "Dress Up Your Name" : `Dress Up ${m.name}`}
-              sub={m.pending.records.length ? `${m.pending.records.length} ${m.pending.records.length === 1 ? "change" : "changes"} ready to publish` : empty ? "It's empty. Let's start!" : nextProfileQuest ? `Next: ${nextProfileQuest.title.toLowerCase()}` : "Picture, bio, links and more"}
+              sub={m.pending.records.length ? `${m.pending.records.length} ${m.pending.records.length === 1 ? "change" : "changes"} ready to publish` : nextProfileQuest ? `Next: ${nextProfileQuest.title.toLowerCase()}` : undefined}
               to={editAt(nextProfileQuest ? QUEST_STEP[nextProfileQuest.id]! : "picture")}
             />
           )
@@ -181,7 +181,6 @@ export default function ProfileApp() {
             <Art e="⭐" size={44} />
             <span className="min-w-0 flex-1">
               <span className="t-h3 block">{primaryOn ? "It's your primary name" : "Set it as your primary name"}</span>
-              <span className="t-small block">{primaryOn ? "See where it's set" : `Apps then show ${m.name} for your wallet`}</span>
             </span>
             <ChevronRight className="size-5 shrink-0 text-soft" strokeWidth={2.6} />
           </Link>
@@ -194,7 +193,7 @@ export default function ProfileApp() {
             canEdit ? null : mine ? (
               <Empty mood="wave" title="Nothing here yet" className="!pb-2" />
             ) : (
-              <Empty mood="think" title="Nothing here yet" body={m.data?.noResolver ? `${m.name} isn't set up to hold a profile yet.` : `${m.name} hasn't set up a profile.`} action={<Holders m={m} />} />
+              <Empty mood="think" title="Nothing here yet" body={m.data?.noResolver ? `${m.name} isn't set up to hold a profile yet.` : undefined} action={<Holders m={m} />} />
             )
           ) : (
             <>

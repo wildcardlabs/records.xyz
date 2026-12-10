@@ -146,7 +146,7 @@ function ConnectFirst() {
     <Screen>
       <TopBar title="Your Names" art="🗂️" />
       <div className="col">
-        <ConnectCard art="🗂️" title="See Your Names" body="Connect your wallet to see its names and their history.">
+        <ConnectCard art="🗂️" title="See Your Names" body="Connect a wallet to see its names.">
           <span className="pill"><Art e="🗂️" size={22} /> Names</span>
           <span className="pill"><Art e="📜" size={22} /> History</span>
         </ConnectCard>

@@ -41,7 +41,7 @@ export async function fitImage(file: File, kind: ImageKind): Promise<File> {
   try {
     bitmap = await createImageBitmap(file)
   } catch {
-    throw new Error("That file isn't a picture this browser can open. Try a JPG or PNG.")
+    throw new Error("Can't open that file. Try a JPG or PNG.")
   }
   const scale = Math.min(1, MAX_SIDE[kind] / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement("canvas")
@@ -64,7 +64,7 @@ function plain(code: string | undefined, msg: string, name: string): Error {
     return new Error(`Only the owner or manager of ${name} can upload its pictures.`)
   }
   if (/FILE|FORMAT|TOO_LARGE/.test(c)) return new Error("That picture can't be used. Try a JPG or PNG.")
-  if (/SIGNATURE|NONCE|AUTH/.test(c)) return new Error("The upload service didn't accept the signature. Try again.")
+  if (/SIGNATURE|NONCE|AUTH/.test(c)) return new Error("Signature not accepted. Try again.")
   return new Error(msg.slice(0, 160) || "The upload didn't work. Try again.")
 }
 
@@ -82,7 +82,7 @@ async function nonce(address: Address, kind: ImageKind): Promise<string> {
   try {
     res = await fetch(`${API}/auth/nonce`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address, scope: kind }) })
   } catch {
-    throw { status: 0, message: "Couldn't reach the upload service. Check your connection and try again." } satisfies Failure
+    throw { status: 0, message: "Couldn't reach the upload service." } satisfies Failure
   }
   const body = await res.json().catch(() => null)
   if (!res.ok || typeof body?.nonce !== "string") throw failure(res.status, body)
@@ -106,7 +106,7 @@ function send(path: string, form: FormData, onProgress: (pct: number) => void): 
       if (xhr.status >= 200 && xhr.status < 300 && body) resolve(body as { url?: string })
       else reject(failure(xhr.status, body))
     }
-    const offline = () => reject({ status: 0, message: "Couldn't reach the upload service. Check your connection and try again." } satisfies Failure)
+    const offline = () => reject({ status: 0, message: "Couldn't reach the upload service." } satisfies Failure)
     xhr.onerror = offline
     xhr.ontimeout = offline
     xhr.send(form)

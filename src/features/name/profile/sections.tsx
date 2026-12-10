@@ -94,9 +94,7 @@ function SiteShelf({ p, name }: { p: Profile; name: string }) {
           <Btn block href={site} className="sm:!w-auto">
             <Art e="🪐" size={22} /> Open {siteKind(ch).replace(/ site$/, "")} site
           </Btn>
-        ) : (
-          <p className="t-small">Opens in browsers that support ENS.</p>
-        )}
+        ) : null}
       </div>
     </Shelf>
   )

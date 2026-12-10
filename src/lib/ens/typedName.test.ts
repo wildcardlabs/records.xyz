@@ -63,7 +63,7 @@ describe("readTypedName (ENSIP-15)", () => {
     expect(problem("\u0303a")).toBe("A name can't start with an accent mark.")
     expect(problem("💩\u0303")).toBe("An accent mark can't follow an emoji.")
     expect(problem("a\u03B1")).toBe('It mixes alphabets: "\u03B1" is Greek, the rest is Latin. Lookalike letters from another alphabet aren\'t allowed.')
-    expect(problem("\u0430\u0440\u0440\u04CF\u0435")).toBe("Every letter is Cyrillic but looks Latin, so it could pass for a different name.")
+    expect(problem("\u0430\u0440\u0440\u04CF\u0435")).toBe("Every letter is Cyrillic but looks Latin.")
     expect(problem("\u0622\u064D\u064D")).toBe("The same accent mark is there twice in a row.")
     expect(problem("\u0625\u0610\u0611\u0612\u0613")).toBe("Too many accent marks in a row.")
   })

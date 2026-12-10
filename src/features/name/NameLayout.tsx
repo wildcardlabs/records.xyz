@@ -23,7 +23,7 @@ export default function NameLayout() {
   }, [name])
 
   if (!name || !/\./.test(name)) {
-    return <Lost title={`"${raw}" can't be an ENS name`} body="Check the spelling and the ending, like alice.eth." />
+    return <Lost title={`"${raw}" can't be an ENS name`} />
   }
   return (
     <NameProvider key={name} name={name}>

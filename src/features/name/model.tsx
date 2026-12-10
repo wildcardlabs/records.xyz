@@ -175,21 +175,20 @@ function useNameModel(name: string) {
 
   const renewInfo = useRenewInfo(isEthSecondLevel(name) ? name : null)
   const expired = renewInfo.data && (renewInfo.data.status === "grace" || renewInfo.data.status === "expired") ? renewInfo.data : null
-  const whoCanEdit = `Only the owner${data?.capabilities?.roles ? " or a wallet with a key" : owner.data?.manager ? " or manager" : ""} can edit.`
-  const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: ownerAddr ? `Owned by ${shortAddr(ownerAddr)}` : "Owned by another wallet", body: whoCanEdit, owner: ownerAddr }
+  const ownerBlock: EditBlock = { kind: "not-yours", art: "🔒", tone: "info", title: ownerAddr ? `Owned by ${shortAddr(ownerAddr)}` : "Owned by another wallet", owner: ownerAddr }
   const unregistered = renewInfo.data?.status === "unregistered"
   const editBlock: EditBlock | null = unregistered
-    ? { kind: "gone", art: "🌱", tone: "info", title: `${name} isn't registered`, body: "Anyone can register it in the ENS App." }
+    ? { kind: "gone", art: "🌱", tone: "info", title: `${name} isn't registered` }
     : expired
     ? expired.status === "grace"
-      ? { kind: "expired", art: "⌛", tone: "err", title: `Grace period · extend by ${fmtDate(expired.graceEnds!).replace(/ /g, "\u00a0")}`, body: `It expired on ${fmtDate(expired.expiry!).replace(/ /g, "\u00a0")}.` }
-      : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}`, body: "It's too late to extend it." }
+      ? { kind: "expired", art: "⌛", tone: "err", title: `Grace period · extend by ${fmtDate(expired.graceEnds!).replace(/ /g, "\u00a0")}` }
+      : { kind: "gone", art: "⌛", tone: "err", title: `${name} expired on ${fmtDate(expired.expiry!)}` }
     : !isConnected
-      ? { kind: "connect", art: "👛", tone: "info", title: `Is ${name} yours?`, body: "Connect the wallet that owns it to edit." }
+      ? { kind: "connect", art: "👛", tone: "info", title: `Is ${name} yours?` }
       : notYours
         ? ownerBlock
         : data?.noResolver
-          ? { kind: "no-resolver", art: "🛠️", tone: "info", title: `${name} isn't set up for a profile yet`, body: "Set it up in the ENS App, then edit it here." }
+          ? { kind: "no-resolver", art: "🛠️", tone: "info", title: `${name} isn't set up for a profile yet` }
           : !profileWritable
             ? { kind: "unsupported", art: "🔒", tone: "info", title: basename ? "This Basename's profile can't be edited here" : "This name's profile can't be edited here" }
             : checkingEdit

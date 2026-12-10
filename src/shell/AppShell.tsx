@@ -50,7 +50,7 @@ function AppShell() {
     return onIndexerFallback(() => {
       if (told) return
       told = true
-      toast("Some names or history may be missing", { description: "Our name service isn't answering right now.", duration: 7000 })
+      toast("Some names or history may be missing", { duration: 7000 })
     })
   }, [])
 

@@ -134,7 +134,7 @@ function Connected({ address, name: asked, raw, setName }: { address: Address; n
         ) : (
           <>
             {raw ? (
-              <Note tone="err" className="mb-3" title={`“${raw}” isn't a name`}>Pick one of yours, or type a full name like alice.eth.</Note>
+              <Note tone="err" className="mb-3" title={`“${raw}” isn't a name`} />
             ) : null}
             {mine.isLoading ? (
               <Rail>
@@ -221,12 +221,10 @@ function WhyWarn({ rows, shownOn, mine, wallet }: { rows?: PrimaryRow[]; shownOn
   const where = listJoin([...mine1.filter((r) => r.target.kind !== "default").map((r) => look(r.target).title), ...(mine1.some((r) => r.target.kind === "default") ? ["other chains"] : [])])
   const fix = names.length === 1 && mine.includes(name) ? <PointBackButton name={name} wallet={wallet} failing={mine1.map((r) => r.target)} /> : undefined
   return (
-    <Note tone="wait" art="⚠️" className="mt-3" title={names.length === 1 ? `Why apps don't show ${name}` : "Why apps don't show your names"} action={fix}>
+    <Note tone="wait" art="⚠️" className="mt-3" title={names.length === 1 ? `Not shown on ${where}` : "Not shown on the ⚠️ chains"} action={fix}>
       {names.length === 1
-        ? mine.includes(name)
-          ? `${name} must point to your wallet. On ${where} it doesn't yet.`
-          : `${name} must point to your wallet, and on ${where} it doesn't. You don't own it, so only its owner can change that. Pick a name you own instead.`
-        : "Each name must point to your wallet. On the ⚠️ chains it doesn't yet."}
+        ? `${name} doesn't point to your wallet there.${mine.includes(name) ? "" : " Only its owner can change that."}`
+        : "These names don't point to your wallet there."}
     </Note>
   )
 }
@@ -236,7 +234,7 @@ function Stuck({ name, pointsTo, elsewherePrimary, onPick }: { name: string; poi
   const other = pointsTo ? shortAddr(getAddress(pointsTo)) : null
   return (
     <Note tone="err" title={`${name} can't be your primary name`} action={<Btn size="sm" tone="white" onClick={onPick}>Pick another</Btn>}>
-      {other ? (elsewherePrimary ? `It's the primary name of ${other}.` : `It points to ${other}, not your wallet.`) : "It doesn't point to any wallet."} Only its owner can change that, so apps wouldn't show it for you.
+      {other ? (elsewherePrimary ? `It's the primary name of ${other}.` : `It points to ${other}, not your wallet.`) : "It doesn't point to any wallet."} Only its owner can change that.
     </Note>
   )
 }
@@ -253,29 +251,29 @@ function PointsNote({ name, mine, error, onRetry, back, wallet, elsewhere, elsew
     const other = shortAddr(getAddress(elsewhere))
     return (
       <Note tone="err" title={`${name} points to another wallet`} action={fix}>
-        {elsewherePrimary ? `It's the primary name of ${other}. To change that, connect ${other}.` : `It points to ${other}. Apps show it only for that wallet.`}
-        {mine ? " Or point it to this wallet instead." : " Its owner can change that."}
+        {elsewherePrimary ? `It's the primary name of ${other}.` : `It points to ${other}.`}
+        {mine ? "" : " Only its owner can change that."}
       </Note>
     )
   }
   if (back(home) === false) {
     return (
       <Note tone="err" title={`${name} doesn't point to your wallet`} action={fix}>
-        Apps show it only when it does.{mine ? "" : " Its owner can change that."}
+        {mine ? null : "Only its owner can change that."}
       </Note>
     )
   }
   const where = listJoin([...fails.filter((t) => t.kind !== "default").map((t) => look(t).title), ...(fails.some((t) => t.kind === "default") ? ["other chains"] : [])])
   return (
     <Note tone="wait" art="⚠️" title={`Apps on ${where} won't show it yet`} action={fix}>
-      {name} doesn't point to your wallet there.{mine ? "" : " Its owner can change that."}
+      {name} doesn't point to your wallet there.{mine ? "" : " Only its owner can change that."}
     </Note>
   )
 }
 
 function Disconnected({ name }: { name: string | null }) {
   return (
-    <ConnectCard art="⭐" title="Set Your Primary Name" body={name ? `Connect the wallet ${name} points to. Then set it as your primary name.` : "Apps show your primary name instead of 0x…"}>
+    <ConnectCard art="⭐" title="Set Your Primary Name" body={name ? `Connect the wallet ${name} points to.` : undefined}>
         {/* the arrow stays with the address, so a narrow screen breaks before the name */}
         <span className="flex items-center gap-2">
           <span className="pill mono text-soft">0x8f3c…21ab</span>
