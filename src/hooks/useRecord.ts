@@ -43,6 +43,9 @@ export type RecordData = {
 
 const registryResolverAbi = [{ type: "function", name: "resolver", stateMutability: "view", inputs: [{ type: "bytes32" }], outputs: [{ type: "address" }] }] as const
 const registryResolverAbi2 = [{ type: "function", name: "recordExists", stateMutability: "view", inputs: [{ type: "bytes32" }], outputs: [{ type: "bool" }] }] as const
+const registryOwnerAbi = [{ type: "function", name: "owner", stateMutability: "view", inputs: [{ type: "bytes32" }], outputs: [{ type: "address" }] }] as const
+/** where ENSv1 entries go when their names move to ENSv2 (UPGRADE.graveyard in lib/ens/upgrade) */
+const GRAVEYARD = "0xda021a2c1c2f99574d861ef8c6fa745851beb7f6"
 
 async function accountKind(chainId: number, account: Address): Promise<AccountKind> {
   try {
@@ -81,13 +84,17 @@ export async function fetchRecord(name: string, recordsChainId: number): Promise
   if (caps.writeFlavour === null && caps.profileWrite === null) {
     // "no resolver" only when the name has its own registry entry with none set; a name with no entry
     // at all (a wildcard subname such as jesse.base.eth) is answered by its parent's resolver
-    const [v1, ownEntry] = await Promise.all([
+    const [v1, ownEntry, v1Owner] = await Promise.all([
       client.readContract({ address: ENS_REGISTRY, abi: registryResolverAbi, functionName: "resolver", args: [node] }).catch(() => null),
       client.readContract({ address: ENS_REGISTRY, abi: registryResolverAbi2, functionName: "recordExists", args: [node] }).catch(() => true),
+      client.readContract({ address: ENS_REGISTRY, abi: registryOwnerAbi, functionName: "owner", args: [node] }).catch(() => null),
     ])
+    // a name that moved to ENSv2 left an empty v1 entry behind: its resolver is the ENSv2 one found
+    // above, so the v1 entry says nothing about it (no "no resolver", no v1 resolver to fall back on)
+    const onV2 = v1Owner?.toLowerCase() === GRAVEYARD
     // (an unowned name has no entry either, but then nothing answers for it: the resolver found is zero)
-    if (v1 && /^0x0{40}$/.test(v1) && (ownEntry || /^0x0{40}$/.test(resolver))) base.noResolver = true
-    if (v1 && !/^0x0{40}$/.test(v1) && v1.toLowerCase() !== resolver.toLowerCase()) {
+    if (!onV2 && v1 && /^0x0{40}$/.test(v1) && (ownEntry || /^0x0{40}$/.test(resolver))) base.noResolver = true
+    if (!onV2 && v1 && !/^0x0{40}$/.test(v1) && v1.toLowerCase() !== resolver.toLowerCase()) {
       const v1caps = await resolverCapabilities(client, name, v1)
       if (v1caps.writeFlavour !== null || v1caps.profileWrite !== null) {
         resolver = v1

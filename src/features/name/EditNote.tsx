@@ -1,10 +1,11 @@
 import { Addr, Btn, Note } from "@/kit"
 import { useShell } from "@/shell/context"
 import { useName } from "./model"
+import { SwitchResolver } from "./SwitchResolver"
 
 /**
  * Why the connected wallet can't edit this name, as a friendly note with the one thing to do about
- * it: connect, extend, or see who owns it. Renders nothing when editing is allowed. Every name mini
+ * it: connect, extend, change resolver, or see who owns it. Renders nothing when editing is allowed. Every name mini
  * app says "connect first" with this same note.
  */
 function EditNote({ className }: { className?: string }) {
@@ -28,6 +29,9 @@ function EditNote({ className }: { className?: string }) {
           <Btn size="sm" tone="butter" to={`/renew/${m.name}`}>Extend it</Btn>
         ) : b.kind === "no-resolver" ? (
           <Btn size="sm" tone="white" href={`https://app.ens.domains/${m.name}`}>Open the ENS App</Btn>
+        ) : b.kind === "unsupported" && m.isOwnerOrManager && !m.basename ? (
+          // a resolver that can't hold a profile: the holder can move the name to one that can
+          <SwitchResolver />
         ) : undefined
       }
     >

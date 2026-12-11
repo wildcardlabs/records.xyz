@@ -190,7 +190,7 @@ function useNameModel(name: string) {
         : data?.noResolver
           ? { kind: "no-resolver", art: "🛠️", tone: "info", title: `${name} isn't set up for a profile yet` }
           : !profileWritable
-            ? { kind: "unsupported", art: "🔒", tone: "info", title: basename ? "This Basename's profile can't be edited here" : "This name's profile can't be edited here" }
+            ? { kind: "unsupported", art: "🔒", tone: "info", title: basename ? "This Basename's profile can't be edited here" : "Unsupported resolver" }
             : checkingEdit
               ? { kind: "checking", art: "⏳", tone: "wait", title: "Checking permissions…" }
               : !canEditProfile
@@ -347,7 +347,7 @@ function useNameModel(name: string) {
   /** may the connected wallet publish this group, and can the resolver take it at all */
   const can: Record<PublishGroup, { allowed: boolean; checking: boolean; capable: boolean; incapable?: string }> = {
     accounts: { allowed: canPublishAccounts, checking: accountsAuthority.isLoading, capable: !!data?.supportsData, incapable: "This name can't hold proven wallets." },
-    records: { allowed: basename ? canEditProfile : recordsAuthority.data?.canPublish ?? false, checking: basename ? l2.isLoading : recordsAuthority.isLoading, capable: profileWritable, incapable: basename ? (l2Target?.resolver ? "This Basename's profile can't be edited here." : `${name} isn't set up for a profile on Base yet.`) : data?.noResolver ? `${name} isn't set up for a profile yet.` : "This name's profile can't be edited here." },
+    records: { allowed: basename ? canEditProfile : recordsAuthority.data?.canPublish ?? false, checking: basename ? l2.isLoading : recordsAuthority.isLoading, capable: profileWritable, incapable: basename ? (l2Target?.resolver ? "This Basename's profile can't be edited here." : `${name} isn't set up for a profile on Base yet.`) : data?.noResolver ? `${name} isn't set up for a profile yet.` : "Unsupported resolver." },
     access: { allowed: accessAuthority.data?.canPublish ?? false, checking: accessAuthority.isLoading, capable: hasRoles },
     links: { allowed: canLink, checking: linkAuthority.isLoading, capable: hasLinks },
   }
