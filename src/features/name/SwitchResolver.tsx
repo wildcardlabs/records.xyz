@@ -94,7 +94,7 @@ function SwitchResolver() {
                 { label: "Signatures", value: switchCalls(p).length === 1 ? "1" : "1 or 2" },
               ]}
             />
-            <Note tone="wait" art="⚠️" title="What the current resolver serves stops working" />
+            <Note tone="wait" art="⚠️" title="Records on the current resolver won't carry over" />
             {phase !== "idle" ? <TxSteps phase={phase} hash={hash} explorer={m.explorer} error={error} /> : null}
             {phase === "done" ? (
               <Btn block size="lg" tone="green" onClick={() => { setOpen(false); setPhase("idle") }}>Done</Btn>
