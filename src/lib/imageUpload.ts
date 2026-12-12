@@ -60,9 +60,11 @@ export async function fitImage(file: File, kind: ImageKind): Promise<File> {
 function plain(code: string | undefined, msg: string, name: string): Error {
   const c = (code ?? "").toUpperCase()
   if (/reject|denied|cancel/i.test(msg)) return new Error("You cancelled in your wallet.")
-  if (/OWNER|UNAUTHORI[SZ]ED|FORBIDDEN/.test(c) || /not (the )?owner|does not own|not authori[sz]ed/i.test(msg)) {
-    return new Error(`Only the owner or manager of ${name} can upload its pictures.`)
-  }
+  // the service says so outright only with NOT_SUBNAME_OWNER or an owner message; a bare UNAUTHORIZED
+  // can be its signature check or a name it doesn't handle (DNS names such as alice.com), so don't
+  // claim it's about ownership
+  if (/OWNER/.test(c) || /not (the )?owner|does not own/i.test(msg)) return new Error(`Only the owner or manager of ${name} can upload its pictures.`)
+  if (/UNAUTHORI[SZ]ED|FORBIDDEN/.test(c) || /not authori[sz]ed/i.test(msg)) return new Error("The picture service didn't accept this. Paste a picture link instead.")
   if (/FILE|FORMAT|TOO_LARGE/.test(c)) return new Error("That picture can't be used. Try a JPG or PNG.")
   if (/SIGNATURE|NONCE|AUTH/.test(c)) return new Error("Signature not accepted. Try again.")
   return new Error(msg.slice(0, 160) || "The upload didn't work. Try again.")
