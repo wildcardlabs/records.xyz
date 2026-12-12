@@ -12,7 +12,7 @@ import { shortAddr } from "@/lib/format"
 import { asChainId } from "@/lib/wagmi"
 import { Check, ConnectButton, Step } from "@/features/primary/bits"
 import { useTx } from "@/features/primary/tx"
-import { HOME, fetchChecks, homeRegistrarAbi, safeAbi, safeExecArgs, setNameForAddrData } from "./calls"
+import { HOME, fetchChecks, homeRegistrarAbi, safeAbi, safeExecArgs, setNameData, setNameForAddrData } from "./calls"
 
 /** The value, once it has stopped changing for `ms`. */
 function useSettled<T>(value: T, ms: number) {
@@ -39,8 +39,9 @@ const tidy = (s: string) => {
  */
 export default function ContractNamesApp() {
   const { address, chainId: walletChainId } = useConnection()
-  const [contractText, setContractText] = useState("")
-  const [name, setName] = useState("")
+  // ?contract=0x…&name=… fills both in (the Open in Safe link brings them along)
+  const [contractText, setContractText] = useState(() => new URLSearchParams(window.location.search).get("contract") ?? "")
+  const [name, setName] = useState(() => new URLSearchParams(window.location.search).get("name") ?? "")
   const contract = isAddress(contractText) ? (contractText as Address) : null
   const settledName = useSettled(name, 350)
   const typing = settledName !== name
@@ -68,10 +69,15 @@ export default function ContractNamesApp() {
   const safe = data?.safe ?? null
   const isSigner = !!address && !!safe && safe.signers.some((s) => isAddressEqual(s, address))
   const viaSafe = !isOwner && isSigner && safe!.threshold === 1n
+  // the contract is itself a Safe: it names itself, sent from inside it (a Safe App) or by a signer of a 1-of-N
+  const self = data?.self ?? null
+  const isSelf = !!self && !!address && !!contract && isAddressEqual(address, contract)
+  const selfSigner = !!self && !isSelf && !!address && self.threshold === 1n && self.signers.some((s) => isAddressEqual(s, address))
+  const canSign = isOwner || viaSafe || isSelf || selfSigner
   const forwardOk = !!contract && !!data?.forward && isAddressEqual(data.forward, contract)
   const busy = tx.phase === "sign" || tx.phase === "mining"
   const reading = !!contract && (checks.isLoading || (checks.isFetching && !data))
-  const ready = !!contract && !!name.trim() && !typing && (isOwner || viaSafe) && forwardOk && !busy
+  const ready = !!contract && !!name.trim() && !typing && canSign && forwardOk && !busy
   const trimmed = name.trim()
 
   const nameOn = (kind: "home" | "default") => current.data?.find((r) => r.target.kind === kind)
@@ -81,9 +87,9 @@ export default function ContractNamesApp() {
   const done = tx.phase === "done"
 
   // the quest: 1 contract (owner read), 2 name points to it, 3 you may sign, 4 signed and mined
-  const s1 = !!contract && !!owner
+  const s1 = !!contract && (!!owner || !!self)
   const s2 = !typing && forwardOk
-  const s3 = s1 && s2 && (isOwner || viaSafe)
+  const s3 = s1 && s2 && canSign
   const flags = [s1, s2, s3, done]
   const lead = flags.findIndex((f) => !f)
   const at = lead === -1 ? 4 : lead
@@ -97,8 +103,19 @@ export default function ContractNamesApp() {
   }
 
   async function sign() {
-    if (!contract || !address || !data?.owner) return
+    if (!contract || !address || !data) return
     const target = HOME
+    if (isSelf || selfSigner) {
+      sent.current = { contract, name: trimmed }
+      await tx.run(target.chain.id, async () => {
+        if (walletChainId !== target.chain.id) await switchChainAsync({ chainId: asChainId(target.chain.id) })
+        return isSelf
+          ? writeContractAsync({ address: target.registrar, abi: homeRegistrarAbi, functionName: "setName", args: [trimmed], chainId: asChainId(target.chain.id) })
+          : writeContractAsync({ address: contract, abi: safeAbi, functionName: "execTransaction", args: safeExecArgs(setNameData(trimmed), address), chainId: asChainId(target.chain.id) })
+      })
+      return
+    }
+    if (!data.owner) return
     const ownerNow = data.owner
     const inner = setNameForAddrData(contract, ownerNow, data.resolver, trimmed)
     sent.current = { contract, name: trimmed }
@@ -166,6 +183,10 @@ export default function ContractNamesApp() {
               onRetry={() => checks.refetch()}
               owner={owner}
               safe={safe}
+              self={self}
+              isSelf={isSelf}
+              selfSigner={selfSigner}
+              name={trimmed}
               address={address}
               isOwner={isOwner}
               viaSafe={viaSafe}
@@ -214,7 +235,18 @@ export default function ContractNamesApp() {
             </div>
           ) : (
             <div className="card p-4">
-              {contract && owner && data && (isOwner || viaSafe) ? (
+              {contract && data && (isSelf || selfSigner) ? (
+                <Facts
+                  className="mb-4"
+                  items={[
+                    { label: "Sent by", value: isSelf ? "This Safe" : <span className="flex flex-col items-end"><span>The Safe</span><Addr value={contract} chars={4} className="text-sub text-soft" /></span> },
+                    { label: "Calls", value: <span className="flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-sub text-soft" /></span> },
+                    { label: "Writes", value: <span className="mono break-all">setName</span> },
+                    { label: "Name", value: trimmed || "…" },
+                    { label: "Cost", value: "Gas on Ethereum" },
+                  ]}
+                />
+              ) : contract && owner && data && (isOwner || viaSafe) ? (
                 <Facts
                   className="mb-4"
                   items={[
@@ -228,7 +260,7 @@ export default function ContractNamesApp() {
                     { label: "Owner", value: <Addr value={owner} chars={4} /> },
                     { label: "Name saved in", value: <span className="flex flex-col items-end"><span>Default ENS contract</span><Addr value={data.resolver} chars={4} className="text-sub text-soft" /></span> },
                     ...(viaSafe ? [{ label: "Safe approval", value: "Yours, sent with it" }] : []),
-                    { label: "Cost", value: "Gas only, in ETH on Ethereum" },
+                    { label: "Cost", value: "Gas on Ethereum" },
                   ]}
                 />
               ) : null}
@@ -239,13 +271,13 @@ export default function ContractNamesApp() {
                 <ConnectButton />
               ) : tx.phase === "mining" ? null : (
                 <Btn block size="lg" tone={alreadyNamed && tx.phase === "idle" ? "white" : "primary"} disabled={!ready || tx.phase === "sign"} onClick={sign}>
-                  {tx.phase === "sign" ? "Check your wallet…" : <><Art e={viaSafe ? "🔐" : "✍️"} size={24} /> {tx.phase === "failed" ? "Try again" : alreadyNamed ? "Set it again" : viaSafe ? "Name it through the Safe" : "Name it on Ethereum"}</>}
+                  {tx.phase === "sign" ? "Check your wallet…" : <><Art e={viaSafe || selfSigner ? "🔐" : "✍️"} size={24} /> {tx.phase === "failed" ? "Try again" : alreadyNamed ? "Set it again" : viaSafe || selfSigner ? "Name it through the Safe" : "Name it on Ethereum"}</>}
                 </Btn>
               )}
               {/* only what the checks above don't already say */}
               {tx.phase === "mining" ? (
                 <p className="t-small mt-3 text-center">You can leave this screen</p>
-              ) : !ready && tx.phase === "idle" && contract && (reading || (s1 && address && (isOwner || viaSafe) && trimmed && s2)) ? (
+              ) : !ready && tx.phase === "idle" && contract && (reading || (s1 && address && canSign && trimmed && s2)) ? (
                 <p className="t-small mt-3 text-center">Checking…</p>
               ) : null}
             </div>
@@ -255,6 +287,12 @@ export default function ContractNamesApp() {
       </div>
     </Screen>
   )
+}
+
+/** This page, opened as a Safe App inside the Safe at `safe` on Ethereum, with the contract and name filled in. */
+const openInSafe = (safe: Address, name: string) => {
+  const app = `https://records.xyz/contract-names?contract=${safe}${name ? `&name=${encodeURIComponent(name)}` : ""}`
+  return `https://app.safe.global/apps/open?safe=eth:${safe}&appUrl=${encodeURIComponent(app)}`
 }
 
 function OwnerCheck(p: {
@@ -268,10 +306,21 @@ function OwnerCheck(p: {
   isOwner: boolean
   viaSafe: boolean
   isSigner: boolean
+  self: { signers: Address[]; threshold: bigint } | null
+  isSelf: boolean
+  selfSigner: boolean
+  name: string
 }) {
   if (!p.contract) return <Check state="idle" title="Who owns it?" />
   if (p.reading) return <Check state="wait" title="Checking the contract…" />
   if (p.error) return <Check state="err" title="Couldn't check the contract" action={<Btn size="sm" tone="white" onClick={p.onRetry}>Try again</Btn>} />
+  if (p.self) {
+    // a Safe names itself: from inside it, by a signer of a 1-of-N, or else opened in the Safe app
+    const kind = `${p.self.threshold.toString()}-of-${p.self.signers.length} Safe`
+    if (p.isSelf) return <Check state="ok" title="You're in this Safe" sub={kind} />
+    if (p.selfSigner) return <Check state="ok" title="You sign for this Safe" sub={kind} />
+    return <Check state="warn" title={`It's a ${kind}`} action={<Btn size="sm" tone="white" href={openInSafe(p.contract, p.name)}>Open in Safe</Btn>} />
+  }
   if (!p.owner) return <Check state="err" title="It has no owner" />
   const safe = p.safe
   const owner = <Addr value={p.owner} chars={4} />

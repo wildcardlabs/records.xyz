@@ -41,7 +41,7 @@ export default function UpgradeApp() {
 
   return (
     <Screen>
-      <TopBar title="Upgrade to ENSv2" sub={m.name} art="🌟" />
+      <TopBar title="Upgrade" sub={m.name} art="🌟" />
       <div className="col">
         {!m.isConnected ? (
           <ConnectCard art="🌟" title={`Upgrade ${m.name}`} body="Connect the wallet that holds it.">

@@ -12,10 +12,13 @@ import { primaryTargets } from "@/lib/ens/primary"
  * (The DefaultReverseRegistrar's `setNameForAddr` is controller-only, so there is no default here.)
  * When the owner is a Safe, a signer sends it through the Safe's `execTransaction` with a
  * pre-approved signature (v = 1, r = the sender), which is enough when the threshold is 1.
+ * A Safe itself has no owner: it names itself, calling the registrar's `setName(name)` as the Safe
+ * (from inside it as a Safe App, or by a signer of a 1-of-N Safe through `execTransaction`).
  */
 export const ownableAbi = [{ type: "function", name: "owner", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] }] as const
 export const homeRegistrarAbi = [
   { type: "function", name: "defaultResolver", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
+  { type: "function", name: "setName", stateMutability: "nonpayable", inputs: [{ name: "name", type: "string" }], outputs: [{ type: "bytes32" }] },
   {
     type: "function",
     name: "setNameForAddr",
@@ -60,6 +63,17 @@ export type Checks = {
   forward: Address | null
   resolver: Address
   safe: { signers: Address[]; threshold: bigint } | null
+  /** the contract is itself a Safe: who signs for it */
+  self: { signers: Address[]; threshold: bigint } | null
+}
+
+/** A Safe's signers and threshold, or null when the address isn't a Safe. */
+async function safeOf(client: ReturnType<typeof publicClient>, at: Address): Promise<Checks["safe"]> {
+  const [signers, threshold] = await Promise.all([
+    client.readContract({ address: at, abi: safeAbi, functionName: "getOwners" }).catch(() => null),
+    client.readContract({ address: at, abi: safeAbi, functionName: "getThreshold" }).catch(() => null),
+  ])
+  return signers && threshold !== null ? { signers: [...signers], threshold } : null
 }
 
 /** Who owns the contract (and, for a Safe, who signs for it), where the name points, and the registrar's default resolver. */
@@ -76,21 +90,17 @@ export async function fetchChecks(contract: Address, name: string): Promise<Chec
     normalized ? client.getEnsAddress({ name: normalized }).catch(() => null) : Promise.resolve(null),
     client.readContract({ address: HOME.registrar, abi: homeRegistrarAbi, functionName: "defaultResolver" }),
   ])
-  // an owner that is itself a Safe: who may sign for it
-  let safe: Checks["safe"] = null
-  if (owner) {
-    const [signers, threshold] = await Promise.all([
-      client.readContract({ address: owner, abi: safeAbi, functionName: "getOwners" }).catch(() => null),
-      client.readContract({ address: owner, abi: safeAbi, functionName: "getThreshold" }).catch(() => null),
-    ])
-    if (signers && threshold !== null) safe = { signers: [...signers], threshold }
-  }
-  return { owner, forward, resolver, safe }
+  // an owner that is itself a Safe: who may sign for it; no owner at all: maybe the contract is a Safe
+  const [safe, self] = await Promise.all([owner ? safeOf(client, owner) : null, owner ? null : safeOf(client, contract)])
+  return { owner, forward, resolver, safe, self }
 }
 
 /** The registrar call: name `contract`, owned by `owner`, through `resolver`. */
 export const setNameForAddrData = (contract: Address, owner: Address, resolver: Address, name: string) =>
   encodeFunctionData({ abi: homeRegistrarAbi, functionName: "setNameForAddr", args: [contract, owner, resolver, name] })
+
+/** The registrar call a contract makes to name itself (msg.sender is the contract). */
+export const setNameData = (name: string) => encodeFunctionData({ abi: homeRegistrarAbi, functionName: "setName", args: [name] })
 
 /** A Safe signature that says "the sender approves": r = sender, s = 0, v = 1. Valid when the sender is an owner and sends the tx itself. */
 export const preApprovedSignature = (sender: Address): Hex => concat([pad(sender, { size: 32 }), pad("0x0", { size: 32 }), "0x01"])

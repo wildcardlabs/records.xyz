@@ -41,7 +41,8 @@ function TopBar({ title, art, back, sub, right }: { title: React.ReactNode; art?
           </Round>
         ) : null}
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          {art ? <Art e={art} size={34} className="shrink-0" /> : null}
+          {/* on the narrowest phones the title needs the room more than its picture */}
+          {art ? <Art e={art} size={34} className="shrink-0 max-[359px]:hidden" /> : null}
           <div className="min-w-0">
             <h1 className="t-h2 clamp-1">{title}</h1>
             {sub ? <div className="t-small clamp-1">{sub}</div> : null}

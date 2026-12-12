@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { decodeFunctionData, encodeFunctionData } from "viem"
-import { HOME, homeRegistrarAbi, preApprovedSignature, safeAbi, safeExecArgs, setNameForAddrData } from "./calls"
+import { HOME, homeRegistrarAbi, preApprovedSignature, safeAbi, safeExecArgs, setNameData, setNameForAddrData } from "./calls"
 
 const contract = "0x61cC5a4aa6748E55b89E8a6d49366DA96598a804"
 const safe = "0xbc9c0000000000000000000000000000000c5308"
@@ -14,6 +14,14 @@ describe("contract names calls", () => {
     const d = decodeFunctionData({ abi: homeRegistrarAbi, data })
     expect(d.functionName).toBe("setNameForAddr")
     expect(d.args.map((a) => a.toLowerCase())).toEqual([contract, safe, resolver, "enscodes.eth"].map((a) => a.toLowerCase()))
+  })
+
+  it("encodes setName(name), the call a Safe makes to name itself", () => {
+    const data = setNameData("wallet.ensdao.eth")
+    expect(data.slice(0, 10)).toBe("0xc47f0027")
+    const d = decodeFunctionData({ abi: homeRegistrarAbi, data })
+    expect(d.functionName).toBe("setName")
+    expect(d.args).toEqual(["wallet.ensdao.eth"])
   })
 
   it("pre-approves with r = sender, s = 0, v = 1", () => {
