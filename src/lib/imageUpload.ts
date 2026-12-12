@@ -60,10 +60,10 @@ export async function fitImage(file: File, kind: ImageKind): Promise<File> {
 function plain(code: string | undefined, msg: string, name: string): Error {
   const c = (code ?? "").toUpperCase()
   if (/reject|denied|cancel/i.test(msg)) return new Error("You cancelled in your wallet.")
-  // a bare UNAUTHORIZED is its signature check, not ownership
   // the service's own ownership check said no (NOT_SUBNAME_OWNER); it misses some owners, such as a
   // DNS name's (enscodes.com), so say it's the service's view and offer the way that always works
   if (/OWNER/.test(c) || /not (the )?owner|does not own/i.test(msg)) return new Error(`The picture service doesn't see this wallet as ${name}'s owner. Paste a picture link instead.`)
+  // a bare UNAUTHORIZED is its signature check, not ownership
   if (/UNAUTHORI[SZ]ED|FORBIDDEN/.test(c) || /not authori[sz]ed/i.test(msg)) return new Error("The picture service didn't accept this. Paste a picture link instead.")
   if (/FILE|FORMAT|TOO_LARGE/.test(c)) return new Error("That picture can't be used. Try a JPG or PNG.")
   if (/SIGNATURE|NONCE|AUTH/.test(c)) return new Error("Signature not accepted. Try again.")
