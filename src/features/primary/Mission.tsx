@@ -113,7 +113,7 @@ function Mission({ target, row, rows, name, address, pointsBack, pointsTo, open,
           <Facts
             items={[
               { label: "Writes", value: <span className="mono">setName("{name}")</span> },
-              { label: "Contract", value: <span className="inline-flex flex-col items-end"><span>{l.registrar}</span><Addr value={target.registrar} explorer={target.explorer} className="text-sub text-soft" /></span> },
+              { label: "Contract", value: <span className="flex flex-col items-end"><span>{l.registrar}</span><Addr value={target.registrar} explorer={target.explorer} className="text-sub text-soft" /></span> },
               { label: "For", value: <Addr value={address} explorer={target.explorer} /> },
               { label: "Cost", value: `Gas on ${target.chain.id === 1 ? "Ethereum" : l.title}` },
             ]}

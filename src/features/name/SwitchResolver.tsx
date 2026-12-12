@@ -89,8 +89,9 @@ function SwitchResolver() {
           <div className="grid gap-4">
             <Facts
               items={[
-                { label: "Now", value: p.from ? <Addr value={p.from} explorer={m.explorer} /> : "None" },
-                { label: "New", value: p.on === "v2" ? <span className="inline-flex flex-col items-end"><span>Your resolver</span><Addr value={p.to.address} explorer={m.explorer} className="text-sub text-soft" /></span> : <span className="inline-flex flex-col items-end"><span>ENS Public Resolver</span><Addr value={p.to.address} explorer={m.explorer} className="text-sub text-soft" /></span> },
+                // one line each, every value ending at the same edge
+                { label: "Current", value: p.from ? <Addr value={p.from} explorer={false} /> : "None" },
+                { label: p.on === "v2" ? "Your resolver" : "Public Resolver", value: <Addr value={p.to.address} explorer={false} /> },
                 { label: "Signatures", value: switchCalls(p).length === 1 ? "1" : "1 or 2" },
               ]}
             />

@@ -219,14 +219,14 @@ export default function ContractNamesApp() {
                   className="mb-4"
                   items={[
                     viaSafe
-                      ? { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>Its Safe</span><Addr value={owner} chars={4} className="text-sub text-soft" /></span> }
-                      : { label: "Sends to", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-sub text-soft" /></span> },
-                    ...(viaSafe ? [{ label: "Then calls", value: <span className="inline-flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-sub text-soft" /></span> }] : []),
+                      ? { label: "Sends to", value: <span className="flex flex-col items-end"><span>Its Safe</span><Addr value={owner} chars={4} className="text-sub text-soft" /></span> }
+                      : { label: "Sends to", value: <span className="flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-sub text-soft" /></span> },
+                    ...(viaSafe ? [{ label: "Then calls", value: <span className="flex flex-col items-end"><span>ENS primary names</span><Addr value={HOME.registrar} chars={4} className="text-sub text-soft" /></span> }] : []),
                     { label: "Writes", value: <span className="mono break-all">setNameForAddr</span> },
                     { label: "Contract", value: <Addr value={contract} chars={4} /> },
                     { label: "Name", value: trimmed || "…" },
                     { label: "Owner", value: <Addr value={owner} chars={4} /> },
-                    { label: "Name saved in", value: <span className="inline-flex flex-col items-end"><span>Default ENS contract</span><Addr value={data.resolver} chars={4} className="text-sub text-soft" /></span> },
+                    { label: "Name saved in", value: <span className="flex flex-col items-end"><span>Default ENS contract</span><Addr value={data.resolver} chars={4} className="text-sub text-soft" /></span> },
                     ...(viaSafe ? [{ label: "Safe approval", value: "Yours, sent with it" }] : []),
                     { label: "Cost", value: "Gas only, in ETH on Ethereum" },
                   ]}
